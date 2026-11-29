@@ -24,12 +24,43 @@ local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 
 local LobbyPanels = require(script.Parent.LobbyPanels)
+local RewardPopup = require(script.Parent.RewardPopup)
 
 local LobbyRoulettes = {}
 
 local player = Players.LocalPlayer
 local RC = Config.LobbyRoulettes
 local DIAMOND = "💎"
+
+local SOUNDS = Config.Sounds.Roulette
+
+-- Clics de la lengueta. Al arrancar la rueda pasan ~40 clavijas por segundo: si un
+-- solo Sound se reiniciaba en cada una, se cortaba antes de oirse y solo sonaba al
+-- final. Ahora hay varios Sound que se turnan (un clic no corta al anterior) y un
+-- tope de clics por segundo: rapido suena a traqueteo, y se espacia al frenar.
+local TICK_POOL = 8
+local MIN_TICK_GAP = 0.045 -- segundos entre clics (maximo ~22 por segundo)
+
+type TickPool = { sounds: { Sound }, index: number }
+
+local function playTick(pool: TickPool, speed: number)
+	pool.index = pool.index % #pool.sounds + 1
+	local s = pool.sounds[pool.index]
+	s.PlaybackSpeed = speed
+	s.TimePosition = 0
+	s:Play()
+end
+
+-- Clics para quien gira: sin posicion (suenan igual este donde este la camara)
+local myTicks: TickPool = { sounds = {}, index = 0 }
+for i = 1, TICK_POOL do
+	local s = Instance.new("Sound")
+	s.Name = "RouletteTick" .. i
+	s.SoundId = SOUNDS.Tick.Id
+	s.Volume = SOUNDS.Tick.Volume
+	s.Parent = game:GetService("SoundService")
+	table.insert(myTicks.sounds, s)
+end
 
 local BULB_ON = Color3.fromRGB(255, 226, 160)
 local BULB_OFF = Color3.fromRGB(95, 70, 40)
@@ -50,7 +81,7 @@ type Wheel = {
 	labels: { [number]: SurfaceGui },
 	prompt: ProximityPrompt?,
 	screen: { [string]: TextLabel },
-	tick: Sound,
+	ticks: TickPool,
 	win: Sound,
 	spinning: boolean,
 	handledSpin: number,
@@ -144,6 +175,23 @@ local function showResult(w: Wheel)
 	local color = rarityColor(rarity)
 	local order = if type(rarity) == "string" and Config.Rarities[rarity] then Config.Rarities[rarity].Order else 1
 	local mine = model:GetAttribute("SpinnerId") == player.UserId
+
+	-- Ventana con el premio (solo a quien giro), tras un instante para ver la rueda parada
+	if mine then
+		local item = model:GetAttribute("ResultItem")
+		local skin = model:GetAttribute("ResultSkin")
+		local reward: RewardPopup.Reward = {
+			Kind = if w.kind == "Classes" then "Class" else "Skin",
+			Rarity = if type(rarity) == "string" then rarity else nil,
+			ItemId = if type(item) == "string" then item else nil,
+			SkinId = if type(skin) == "string" then skin else nil,
+			ClassName = if type(item) == "string" then item else nil,
+			Duplicate = model:GetAttribute("ResultDuplicate") == true,
+		}
+		task.delay(0.7, function()
+			RewardPopup.Show(reward)
+		end)
+	end
 
 	-- Sonido y confeti
 	w.win.PlaybackSpeed = 0.85 + order * 0.08
@@ -247,11 +295,13 @@ local function runSpin(w: Wheel)
 
 	w.spinning = true
 	refreshTexts(w)
+	local mine = model:GetAttribute("SpinnerId") == player.UserId
 	local sa = w.sectorAngle
 	local function pegIndex(angle: number): number
 		return math.floor((angle - sa / 2) / sa)
 	end
 	local lastPeg = pegIndex(from)
+	local lastTick = 0
 	local conn: RBXScriptConnection
 	conn = RunService.RenderStepped:Connect(function(dt)
 		local t = math.clamp((now() - start) / duration, 0, 1)
@@ -264,9 +314,15 @@ local function runSpin(w: Wheel)
 		if peg ~= lastPeg then
 			lastPeg = peg
 			w.flap = 30
-			w.tick.PlaybackSpeed = 0.95 + math.random() * 0.15
-			w.tick.TimePosition = 0
-			w.tick:Play()
+			local clock = os.clock()
+			if clock - lastTick >= MIN_TICK_GAP then
+				lastTick = clock
+				local speed = 0.95 + math.random() * 0.15
+				playTick(w.ticks, speed)
+				if mine then
+					playTick(myTicks, speed)
+				end
+			end
 		end
 		w.flap = math.max(0, w.flap - dt * 220)
 		placeFlapper(w)
@@ -371,7 +427,13 @@ local function setup(model: Instance)
 		labels = labels,
 		prompt = model:FindFirstChild("SpinPrompt", true) :: ProximityPrompt?,
 		screen = screen,
-		tick = sound(pointerPart, "rbxasset://sounds/clickfast.wav", 0.6),
+		ticks = (function(): TickPool
+			local pool: TickPool = { sounds = {}, index = 0 }
+			for _ = 1, TICK_POOL do
+				table.insert(pool.sounds, sound(pointerPart, SOUNDS.Tick.Id, 0.8))
+			end
+			return pool
+		end)(),
 		win = sound(pointerPart, "rbxasset://sounds/electronicpingshort.wav", 0.8),
 		spinning = false,
 		handledSpin = -1,

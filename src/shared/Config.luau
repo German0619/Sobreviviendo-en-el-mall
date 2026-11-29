@@ -35,8 +35,12 @@ Config.Debug = {
 	-- SOLO en Studio:
 	StudioStartCash = 0, -- billetes al empezar cada partida (ej. 5000 para probar la tienda)
 	-- Diamantes que se suman al entrar (ej. 1000 para probar la ruleta).
-	-- Ojo: con API Services activado se guardan en tus datos de verdad.
-	StudioBonusDiamonds = 0,
+	-- Ojo: con API Services activado se guardan en tus datos de verdad (salvo con
+	-- StudioReadOnlyData).
+	StudioBonusDiamonds = 10000,
+	-- true: en Studio tus datos se leen pero NUNCA se guardan (ni se bloquea la sesion).
+	-- Para probar con diamantes, maestria, bestiario... sin tocar tu cuenta real.
+	StudioReadOnlyData = true,
 	-- Noches de maestria minimas para TODAS las clases al entrar (ej. 7: nivel 1, a una
 	-- noche del nivel 2). Ojo: con API Services activado se guardan en tus datos de verdad.
 	StudioMasteryNights = nil :: number?,
@@ -2849,7 +2853,7 @@ end
 Config.Sounds = {
 	FadeSeconds = 2, -- fundido entre pistas de musica
 	Music = {
-		Lobby = snd("rbxassetid://135587479626467", 0.14), -- "Rooftop Isolation" (DistroKid); bajada al 40 % (sonaba muy fuerte)
+		Lobby = snd("rbxassetid://135587479626467", 0.07), -- "Rooftop Isolation" (DistroKid); bajada otra vez a la mitad (seguia fuerte)
 		Preparation = snd("rbxassetid://139053896078359", 0.18), -- "Eerie Music Box" (APM)
 		Night = snd("rbxassetid://138890398994853", 0.35), -- "Horror Cinematic Dark Scary Ambience" (DistroKid)
 		LateNight = snd("rbxassetid://102615842265981", 0.35), -- desde LateNightFrom
@@ -2902,6 +2906,15 @@ Config.Sounds = {
 		EnemyKill = snd("rbxasset://sounds/HalloweenGhost.wav", 0.7, 1.3), -- un enemigo muere
 		ClawGrab = snd("rbxassetid://9113980319", 0.9, 0.75), -- La Garra se agarra a alguien
 		ClawKill = snd("rbxassetid://9113980319", 1, 0.55), -- La Garra mata (se acabo el minuto)
+	},
+	-- Ruletas de la plaza (client/LobbyRoulettes) y ventana del premio (client/RewardPopup)
+	Roulette = {
+		-- Clic de cada clavija que pasa por la lengueta: en 3D en la rueda para todos y,
+		-- para quien gira, tambien sin distancia (lo oye claro este donde este la camara)
+		Tick = snd("rbxasset://sounds/clickfast.wav", 0.55),
+		-- Al abrirse la ventana del premio (solo quien gano)
+		Win = snd("rbxassetid://96659579913194", 0.7), -- "PathComplete" (comunidad), 1.6 s: tipo logro de Minecraft
+		-- (antes: "Everything Works Out - Tag2" de APM, rbxassetid://1848281810)
 	},
 	-- Bucles 3D de las misiones (suenan en su sitio mientras la tarea esta activa)
 	Missions = {

@@ -38,6 +38,7 @@ local ACCENT = Color3.fromRGB(255, 90, 180)
 local C = Config.Cosmetics
 local RARITY_ORDER = { "Common", "Rare", "Epic", "Legendary", "Mythic" }
 local ROW_ASPECT = 4.3 -- ancho / alto de cada fila de tarjetas de la coleccion
+local ROW_MIN_HEIGHT = 150 -- alto minimo de cada fila (unidades de diseno; en telefonos se desplaza)
 
 local boxWindow: Frame
 local collectionWindow: Frame
@@ -53,7 +54,8 @@ local robuxButton: TextButton
 local restrictedNote: TextLabel
 local noneButton: TextButton
 local tabButtons: { [string]: TextButton } = {}
-local cards: { [string]: { Button: TextButton, Viewport: ViewportFrame } } = {} -- [skin]
+local tabSkins: { [string]: string } = {} -- [objeto] = skin que muestra la miniatura de la pestana ("" = sin skin)
+local cards: { [string]: { Button: TextButton, Viewport: ViewportFrame, Badge: TextLabel } } = {} -- [skin]
 local selectedItem = C.Items[1]
 local previewsBuilt = false
 local spinning = false
@@ -120,6 +122,16 @@ local function setPreview(viewport: ViewportFrame, itemId: string, skinId: strin
 	previews[viewport] = { Model = model, Center = cf.Position }
 end
 
+-- Igual pero quieta, de tres cuartos (miniaturas de las pestanas)
+local function setStillPreview(viewport: ViewportFrame, itemId: string, skinId: string?)
+	setPreview(viewport, itemId, skinId)
+	local p = previews[viewport]
+	previews[viewport] = nil
+	if p then
+		p.Model:PivotTo(CFrame.Angles(0, math.rad(35), 0) * CFrame.Angles(math.rad(-12), 0, 0) * CFrame.new(-p.Center))
+	end
+end
+
 local function newViewport(parent: Instance, size: UDim2, position: UDim2): ViewportFrame
 	local v = Instance.new("ViewportFrame")
 	v.Name = "Preview"
@@ -154,30 +166,51 @@ local function refresh()
 		return -- la coleccion se actualiza al revelar el resultado
 	end
 	for itemId, tab in tabButtons do
-		local hasSkin = player:GetAttribute("Skin_" .. itemId) ~= nil
-		tab.BackgroundColor3 = if itemId == selectedItem then COLORS.RowSelected else COLORS.Row
-		tab.TextColor3 = if itemId == selectedItem then COLORS.Text else COLORS.Dim
-		tab.Text = C.ItemNames[itemId] .. (if hasSkin then "  •" else "")
+		local worn = player:GetAttribute("Skin_" .. itemId)
+		local selected = itemId == selectedItem
+		tab.BackgroundColor3 = if selected then ACCENT:Lerp(COLORS.Window, 0.62) else COLORS.Row
+		local name = tab:FindFirstChild("Name") :: TextLabel
+		name.TextColor3 = if selected then COLORS.Text else COLORS.Dim
+		local s = tab:FindFirstChild("Border") :: UIStroke
+		s.Transparency = if selected then 0.05 else 1
+		;(tab:FindFirstChild("Marker") :: Frame).Visible = selected
+		;(tab:FindFirstChild("Worn") :: Frame).Visible = worn ~= nil
+		-- Miniatura con la skin que llevas puesta (solo se rehace si cambia)
+		local shown = if type(worn) == "string" then worn else ""
+		if tabSkins[itemId] ~= shown then
+			tabSkins[itemId] = shown
+			setStillPreview(tab:FindFirstChild("Preview") :: ViewportFrame, itemId, if shown ~= "" then shown else nil)
+		end
 	end
 	local owned = ownedSet()
 	local equipped = player:GetAttribute("Skin_" .. selectedItem)
-	noneButton.Text = if equipped == nil then "SIN SKIN · PUESTA" else "Quitar skin"
-	noneButton.BackgroundColor3 = if equipped == nil then COLORS.Good else COLORS.Off
+	noneButton.Text = if equipped == nil then "✓ SIN SKIN" else "Quitar skin"
+	noneButton.BackgroundColor3 = if equipped == nil then COLORS.Good:Lerp(COLORS.Window, 0.35) else COLORS.Off
 	for skinId, card in cards do
 		local cell = card.Button
 		local key = selectedItem .. ":" .. skinId
+		local badge = card.Badge
+		badge.Visible = true
+		card.Viewport.ImageColor3 = Color3.new(1, 1, 1)
 		if equipped == skinId then
-			cell.Text = "PUESTA"
-			cell.BackgroundColor3 = COLORS.Good
+			cell.Text = "✓ PUESTA"
+			cell.BackgroundColor3 = COLORS.Good:Lerp(COLORS.Window, 0.2)
+			badge.Text = "✓"
+			badge.TextColor3 = COLORS.Good
 		elseif owned[key] then
-			cell.Text = "Usar"
+			cell.Text = "USAR"
 			cell.BackgroundColor3 = rarityOf(skinId).Color:Lerp(COLORS.Row, 0.45)
+			badge.Visible = false
 		elseif confirmKey == key then
 			cell.Text = "¿Comprar?"
 			cell.BackgroundColor3 = COLORS.Buy
+			badge.Text = "🔒"
 		else
 			cell.Text = string.format("%d %s", C.DirectPrice[Config.Skins[skinId].Rarity] or 0, DIAMOND)
 			cell.BackgroundColor3 = COLORS.Off
+			badge.Text = "🔒"
+			-- Las que no tienes, un poco apagadas
+			card.Viewport.ImageColor3 = Color3.fromRGB(165, 165, 180)
 		end
 	end
 end
@@ -392,6 +425,12 @@ local function buildCard(parent: Frame, skinId: string, position: UDim2, size: U
 	end
 
 	local viewport = newViewport(card, UDim2.fromScale(1, 0.56), UDim2.fromScale(0, 0.02))
+	-- Distintivo arriba a la izquierda: 🔒 si no la tienes, ✓ si la llevas puesta
+	local badge = label(card, "Badge", UDim2.fromScale(0.2, 0.16), UDim2.fromScale(0.04, 0.04), 18, {
+		Font = Enum.Font.GothamBlack,
+		ZIndex = 4,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
 	label(card, "Name", UDim2.fromScale(0.92, 0.15), UDim2.fromScale(0.04, 0.57), 16, {
 		Text = UIupper(skin.DisplayName),
 		Font = Enum.Font.GothamBlack,
@@ -430,24 +469,74 @@ local function buildCard(parent: Frame, skinId: string, position: UDim2, size: U
 			end)
 		end
 	end)
-	cards[skinId] = { Button = cell, Viewport = viewport }
+	cards[skinId] = { Button = cell, Viewport = viewport, Badge = badge }
 end
 
 local function buildCollection(body: Frame)
-	local panel = frame(body, "Collection", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), COLORS.Panel)
-	corner(panel, 0.03)
+	local panel = frame(body, "Collection", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), COLORS.Ink)
+	panel.BackgroundTransparency = 0.35
+	NativeUI.cornerPx(panel, 12)
+	stroke(panel, ACCENT, 0.8, 1.5)
 
-	-- Pestañas: un objeto cada una
+	-- Pestañas: un objeto cada una, con su miniatura (con la skin que llevas)
 	local tabs = frame(panel, "Tabs", UDim2.fromScale(0.17, 0.86), UDim2.fromScale(0.012, 0.02))
 	label(tabs, "TabsTitle", UDim2.fromScale(1, 0.07), UDim2.fromScale(0, 0), 14, {
 		Text = "OBJETO",
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	local tabHeight = 0.9 / #C.Items
+	-- Lista de pestañas: llenan el alto si caben; si no (telefonos), cada una mide al
+	-- menos TAB_MIN_HEIGHT y la lista se desplaza
+	local TAB_MIN_HEIGHT, TAB_GAP = 46, 6
+	local tabList = Instance.new("ScrollingFrame")
+	tabList.Name = "List"
+	tabList.Size = UDim2.fromScale(1, 0.92)
+	tabList.Position = UDim2.fromScale(0, 0.08)
+	tabList.BackgroundTransparency = 1
+	tabList.BorderSizePixel = 0
+	tabList.ScrollBarThickness = 4
+	tabList.ScrollBarImageColor3 = ACCENT
+	tabList.ScrollingDirection = Enum.ScrollingDirection.Y
+	tabList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	tabList.CanvasSize = UDim2.new()
+	tabList.Parent = tabs
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.Padding = UDim.new(0, TAB_GAP)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Parent = tabList
+	local function fitTabs()
+		local s = NativeUI.scaleOf(tabList)
+		local h = tabList.AbsoluteSize.Y / s
+		local fit = (h - TAB_GAP * (#C.Items - 1)) / #C.Items
+		local scrolls = fit < TAB_MIN_HEIGHT
+		local height = math.floor(if scrolls then TAB_MIN_HEIGHT else fit)
+		for _, tab in tabButtons do
+			tab.Size = UDim2.new(1, if scrolls then -8 else 0, 0, height)
+		end
+	end
+	tabList:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitTabs)
+	task.defer(fitTabs)
 	for i, itemId in C.Items do
-		local tab = button(tabs, "Tab_" .. itemId, UDim2.fromScale(1, tabHeight * 0.86), UDim2.fromScale(0, 0.08 + (i - 1) * tabHeight), COLORS.Row, 16)
-		tab.Text = C.ItemNames[itemId]
+		local tab = button(tabList, "Tab_" .. itemId, UDim2.new(1, 0, 0, TAB_MIN_HEIGHT), UDim2.new(), COLORS.Row, 16)
+		tab.LayoutOrder = i
+		tab:FindFirstChildOfClass("UIPadding"):Destroy() -- se colocan a mano la miniatura y el nombre
+		local border = stroke(tab, ACCENT, 1, 2)
+		border.Name = "Border"
+		local marker = frame(tab, "Marker", UDim2.new(0, 4, 0.6, 0), UDim2.fromScale(0, 0.2), ACCENT)
+		corner(marker, 0.5)
+		local thumb = newViewport(tab, UDim2.fromScale(0.36, 0.92), UDim2.fromScale(0.04, 0.04))
+		local thumbAspect = Instance.new("UIAspectRatioConstraint")
+		thumbAspect.DominantAxis = Enum.DominantAxis.Height
+		thumbAspect.Parent = thumb
+		label(tab, "Name", UDim2.new(0.59, -12, 0.5, 0), UDim2.fromScale(0.41, 0.25), 16, { -- (deja sitio al punto verde)
+			Text = C.ItemNames[itemId],
+			Font = Enum.Font.GothamBlack,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+		-- Punto verde: este objeto lleva una skin puesta
+		local worn = frame(tab, "Worn", UDim2.fromOffset(8, 8), UDim2.new(1, -5, 0, 5), COLORS.Good)
+		worn.AnchorPoint = Vector2.new(1, 0)
+		corner(worn, 0.5)
 		tab.Activated:Connect(function()
 			if itemId ~= selectedItem then
 				selectItem(itemId)
@@ -484,13 +573,16 @@ local function buildCollection(body: Frame)
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
 	scroll.Parent = right
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 8)
+	list.Padding = UDim.new(0, 12)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = scroll
-	-- Alto de cada fila segun el ancho (en un ScrollingFrame no vale la escala en Y)
+	-- Alto de cada fila segun el ancho (en un ScrollingFrame no vale la escala en Y),
+	-- en unidades de diseno (la ventana puede estar escalada) y nunca por debajo de
+	-- ROW_MIN_HEIGHT: en telefonos las tarjetas no se aplastan, se desplaza la lista
 	local rows: { Frame } = {}
 	local function fitRows()
-		local height = math.floor((scroll.AbsoluteSize.X - 10) / ROW_ASPECT)
+		local width = scroll.AbsoluteSize.X / NativeUI.scaleOf(scroll)
+		local height = math.max(math.floor((width - 10) / ROW_ASPECT), ROW_MIN_HEIGHT)
 		for _, row in rows do
 			row.Size = UDim2.new(1, -10, 0, height)
 		end
@@ -510,12 +602,23 @@ local function buildCollection(body: Frame)
 			local row = frame(scroll, "Row_" .. rarityId, UDim2.new(1, -10, 0, 120), UDim2.new())
 			row.LayoutOrder = r
 			table.insert(rows, row)
-			label(row, "Rarity", UDim2.fromScale(0.13, 0.5), UDim2.fromScale(0, 0.25), 16, {
-				Text = UIupper(rarity.DisplayName) .. "\n" .. string.format("%d %s", C.DirectPrice[rarityId] or 0, DIAMOND),
-				Font = Enum.Font.GothamBlack,
-				TextColor3 = rarity.Color,
-				TextXAlignment = Enum.TextXAlignment.Left,
+			-- Placa de la rareza: nombre y precio de compra directa
+			local plaque = frame(row, "Rarity", UDim2.fromScale(0.125, 0.9), UDim2.fromScale(0, 0.05), Color3.new(1, 1, 1))
+			NativeUI.cornerPx(plaque, 10)
+			NativeUI.gradient(plaque, rarity.Color:Lerp(COLORS.Window, 0.6), rarity.Color:Lerp(COLORS.Window, 0.88))
+			stroke(plaque, rarity.Color, 0.35, 1.5)
+			local stars = string.rep("★", rarity.Order or r)
+			label(plaque, "Stars", UDim2.fromScale(0.86, 0.14), UDim2.fromScale(0.07, 0.16), 14, {
+				Text = stars,
+				TextColor3 = rarity.Color:Lerp(Color3.new(1, 1, 1), 0.3),
 			})
+			label(plaque, "Name", UDim2.fromScale(0.86, 0.2), UDim2.fromScale(0.07, 0.33), 16, {
+				Text = UIupper(rarity.DisplayName),
+				Font = Enum.Font.GothamBlack,
+				TextColor3 = rarity.Color:Lerp(Color3.new(1, 1, 1), 0.15),
+			})
+			local _, priceText = NativeUI.chip(plaque, "Price", UDim2.fromScale(0.86, 0.2), UDim2.fromScale(0.07, 0.62), COLORS.Diamond, 14)
+			priceText.Text = string.format("%d %s", C.DirectPrice[rarityId] or 0, DIAMOND)
 			local cardWidth = 0.86 / 3
 			for k, skinId in skins do
 				buildCard(row, skinId, UDim2.fromScale(0.14 + (k - 1) * cardWidth, 0), UDim2.fromScale(cardWidth * 0.95, 1))
@@ -524,7 +627,7 @@ local function buildCollection(body: Frame)
 	end
 
 	collectionStatus = label(panel, "Footer", UDim2.fromScale(0.94, 0.06), UDim2.fromScale(0.03, 0.93), 13, {
-		Text = "Solo estética: se ven en tus manos en el mall, con su brillo y sus partículas. Compra directa: toca dos veces. Skins al azar: ruleta de skins.",
+		Text = "Solo estética  ·  compra directa: toca dos veces  ·  skins al azar: ruleta de skins",
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
@@ -532,8 +635,8 @@ local function buildCollection(body: Frame)
 end
 
 -- Una ventana con cabecera (titulo, diamantes, + y X) y su cuerpo.
-local function makeWindow(gui: ScreenGui, title: string, color: Color3): (Frame, Frame)
-	local w, diamonds, close, plus = NativeUI.window(gui, title, color)
+local function makeWindow(gui: ScreenGui, title: string, color: Color3, subtitle: string): (Frame, Frame)
+	local w, diamonds, close, plus = NativeUI.window(gui, title, color, subtitle)
 	table.insert(diamondsLabels, diamonds)
 	close.Activated:Connect(function()
 		CosmeticsPanel.Close()
@@ -549,9 +652,9 @@ end
 
 local function build(gui: ScreenGui)
 	local boxBody, collectionBody
-	boxWindow, boxBody = makeWindow(gui, "CAJA DE SKINS", Color3.fromRGB(60, 220, 255))
+	boxWindow, boxBody = makeWindow(gui, "CAJA DE SKINS", Color3.fromRGB(60, 220, 255), "Una skin al azar para tu linterna o un arma")
 	buildBox(boxBody)
-	collectionWindow, collectionBody = makeWindow(gui, "SKINS", ACCENT)
+	collectionWindow, collectionBody = makeWindow(gui, "SKINS", ACCENT, "Tu colección · solo estética, se lucen en tus manos")
 	buildCollection(collectionBody)
 	window = collectionWindow
 end

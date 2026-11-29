@@ -93,6 +93,10 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 	local message: string
 	local rarity: string?
 	local resultText: string
+	-- Para la ventana del premio del cliente (vista 3D del objeto con su skin)
+	local resultItem: string? -- objeto (skins) o clase (clases)
+	local resultSkin: string?
+	local resultDuplicate = false
 	if kind == "Classes" then
 		local ok, msg, className = ClassService.Spin(player)
 		if not ok or type(className) ~= "string" then
@@ -101,6 +105,7 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 		key, message = className, msg
 		rarity = Config.Classes[className].Rarity
 		resultText = Config.Classes[className].DisplayName
+		resultItem = className
 	else
 		local ok, msg, itemId, skinId, duplicate = CosmeticsService.Spin(player)
 		if not ok or type(skinId) ~= "string" then
@@ -109,6 +114,7 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 		key, message = skinId, msg
 		rarity = Config.Skins[skinId].Rarity
 		resultText = string.format("%s · %s%s", Config.Cosmetics.ItemNames[itemId :: string] or "", Config.Skins[skinId].DisplayName, if duplicate then " (+💎)" else "")
+		resultItem, resultSkin, resultDuplicate = itemId, skinId, duplicate == true
 	end
 
 	-- Angulo final: varias vueltas y frena dentro del sector (no siempre en su centro)
@@ -142,13 +148,18 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 	model:SetAttribute("Result", resultText)
 	model:SetAttribute("ResultRarity", rarity)
 	model:SetAttribute("ResultSector", sector)
+	model:SetAttribute("ResultItem", resultItem)
+	model:SetAttribute("ResultSkin", resultSkin)
+	model:SetAttribute("ResultDuplicate", resultDuplicate)
 	model:SetAttribute("SpinId", ((model:GetAttribute("SpinId") :: number?) or 0) + 1)
 
 	task.delay(start + duration - now, function()
 		-- Deja la rueda en su angulo final para quien entre despues
 		model:SetAttribute("Angle", to % 360)
 		RouletteBuilder.SetAngle(model, to % 360)
-		if player.Parent then
+		-- Las skins las anuncia la ventana del premio (client/RewardPopup); las clases
+		-- tambien llevan este aviso porque dice a quien reemplazo y en que slot.
+		if player.Parent and kind == "Classes" then
 			notify(player, message, "good")
 		end
 		task.wait(1.2)

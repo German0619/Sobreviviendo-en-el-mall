@@ -295,7 +295,16 @@ end
 
 local function onPlayerAdded(player: Player)
 	local data: PlayerData
-	if store then
+	if store and RunService:IsStudio() and Config.Debug.StudioReadOnlyData then
+		-- Pruebas en Studio sin tocar tus datos de verdad: se leen (sin bloquear la
+		-- sesion) y nunca se guardan. Lo que ganes o gastes se pierde al parar.
+		local ok, loaded = pcall(function()
+			return (store :: DataStore):GetAsync(keyFor(player.UserId))
+		end)
+		data = if ok and type(loaded) == "table" then loaded else Util.deepCopy(Config.DefaultData)
+		data.SessionLock = nil
+		canSave[player] = false
+	elseif store then
 		local ok, loaded = loadFromStore(player.UserId)
 		if not ok or not loaded then
 			player:Kick("No pudimos cargar tus datos. Vuelve a entrar en un momento.")

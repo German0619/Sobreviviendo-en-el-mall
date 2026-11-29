@@ -2,8 +2,9 @@
 --
 --   Arriba   puntos de mejora (del reinicio) y el boton REINICIAR (Robux, producto
 --            PermanentReset): devuelve todo lo gastado como puntos para repartir.
---   Tarjetas una por mejora (Config.PermanentUpgradeOrder): nivel, efecto actual y
---            siguiente, y el boton de comprar (pide confirmar con un segundo toque).
+--   Tarjetas una por mejora (Config.PermanentUpgradeOrder), cada una con su icono y su
+--            color: nivel, barra de niveles, efecto actual -> siguiente y el boton de
+--            comprar (pide confirmar con un segundo toque).
 --            Se paga primero con puntos y lo que falte con diamantes.
 --
 -- Estado en atributos del Player (DataService): Perm_<id>, UpgradePoints, Diamonds.
@@ -27,9 +28,21 @@ local PermanentPanel = {}
 
 local player = Players.LocalPlayer
 local DIAMOND = "💎"
-local POINTS = "✦"
+local POINTS = "⭐" -- (el ✦ no existe en la letra de Roblox: salia un cuadro vacio)
 local ACCENT = Color3.fromRGB(120, 200, 255)
-local POINTS_COLOR = Color3.fromRGB(190, 150, 255)
+local POINTS_COLOR = Color3.fromRGB(255, 205, 80)
+local RESET_COLOR = Color3.fromRGB(205, 150, 30)
+
+-- Icono y color de cada mejora (solo interfaz)
+local LOOK: { [string]: { Icon: string, Color: Color3 } } = {
+	Health = { Icon = "❤", Color = Color3.fromRGB(255, 90, 110) },
+	Stamina = { Icon = "⚡", Color = Color3.fromRGB(255, 200, 60) },
+	Battery = { Icon = "🔋", Color = Color3.fromRGB(110, 230, 140) },
+	WalkSpeed = { Icon = "👟", Color = Color3.fromRGB(90, 200, 255) },
+	StartCash = { Icon = "💵", Color = Color3.fromRGB(150, 220, 90) },
+	StarterKit = { Icon = "🎒", Color = Color3.fromRGB(255, 150, 70) },
+}
+local DEFAULT_LOOK = { Icon = "⬆", Color = ACCENT }
 
 local window: Frame
 local diamondsLabel: TextLabel
@@ -67,7 +80,7 @@ local function setStatus(text: string, good: boolean?)
 	statusLabel.TextColor3 = if good == true then COLORS.Good elseif good == false then COLORS.Bad else COLORS.Dim
 end
 
--- "180 💎", "180 ✦" o "50 ✦ + 130 💎" segun los puntos que tengas.
+-- "180 💎", "180 ⭐" o "50 ⭐ + 130 💎" segun los puntos que tengas.
 local function priceText(cost: number): string
 	local fromPoints = math.min(points(), cost)
 	local fromDiamonds = cost - fromPoints
@@ -79,6 +92,10 @@ local function priceText(cost: number): string
 	return string.format("%d %s + %d %s", fromPoints, POINTS, fromDiamonds, DIAMOND)
 end
 
+local function hex(c: Color3): string
+	return "#" .. c:ToHex()
+end
+
 ----------------------------------------------------------------------
 -- Refresco
 ----------------------------------------------------------------------
@@ -88,53 +105,60 @@ local function refresh()
 		return
 	end
 	diamondsLabel.Text = string.format("%s %d", DIAMOND, diamonds())
-	pointsLabel.Text = string.format("%s %d puntos de mejora", POINTS, points())
+	pointsLabel.Text = tostring(points())
 	pointsLabel.TextColor3 = if points() > 0 then POINTS_COLOR else COLORS.Dim
 
 	local spent = spentTotal()
 	resetButton.Text = if spent > 0
-		then string.format("Reiniciar (+%d %s) · %s", spent, POINTS, resetPrice)
-		else "Reiniciar · nada que devolver"
-	resetButton.BackgroundColor3 = if spent > 0 then Color3.fromRGB(200, 150, 30) else COLORS.Off
+		then string.format("🔄 Reiniciar  (+%d %s)  ·  %s", spent, POINTS, resetPrice)
+		else "🔄 Reiniciar · nada que devolver"
+	resetButton.BackgroundColor3 = if spent > 0 then RESET_COLOR else COLORS.Off
 
 	for _, upgradeId in Config.PermanentUpgradeOrder do
 		local upgrade = Config.PermanentUpgrades[upgradeId]
+		local look = LOOK[upgradeId] or DEFAULT_LOOK
 		local card = cards[upgradeId]
 		local level = levelOf(upgradeId)
 		local maxLevel = #upgrade.Costs
 		local cost = Config.getPermanentCost(upgradeId, level)
 
-		;(card:FindFirstChild("Level") :: TextLabel).Text = string.format("Nivel %d / %d", level, maxLevel)
-		-- Puntos de nivel (llenos = comprados)
-		local pips = card:FindFirstChild("Pips") :: Frame
-		for n = 1, maxLevel do
-			local pip = pips:FindFirstChild(tostring(n)) :: Frame
-			pip.BackgroundColor3 = if n <= level then ACCENT else Color3.fromRGB(20, 22, 34)
-		end
-		local effect = card:FindFirstChild("Effect") :: TextLabel
+		local top = card:FindFirstChild("Top") :: Frame
+		local info = top:FindFirstChild("Info") :: Frame
+		;((info:FindFirstChild("Level") :: Frame):FindFirstChild("Text") :: TextLabel).Text = string.format("NV %d/%d", level, maxLevel)
+		NativeUI.setMeter(info:FindFirstChild("Pips") :: Frame, level, look.Color)
+
+		-- Efecto: ahora (apagado) -> siguiente (del color de la mejora)
+		local effect = info:FindFirstChild("Effect") :: TextLabel
 		if cost then
-			effect.Text = string.format("%s  →  %s", Config.getPermanentEffectText(upgradeId, level), Config.getPermanentEffectText(upgradeId, level + 1))
+			effect.Text = string.format(
+				'<font color="%s">%s</font>  →  <font color="%s">%s</font>',
+				hex(COLORS.Dim),
+				Config.getPermanentEffectText(upgradeId, level),
+				hex(look.Color:Lerp(Color3.new(1, 1, 1), 0.3)),
+				Config.getPermanentEffectText(upgradeId, level + 1)
+			)
 		else
-			effect.Text = Config.getPermanentEffectText(upgradeId, level) .. "  (máximo)"
+			effect.Text = string.format('<font color="%s">%s</font>', hex(COLORS.Gold), Config.getPermanentEffectText(upgradeId, level))
 		end
 
 		local b = card:FindFirstChild("Buy") :: TextButton
-		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
+		local s = card:FindFirstChild("Border") :: UIStroke
 		if not cost then
-			b.Text = "✓ Máximo"
-			b.BackgroundColor3 = COLORS.Off
-			s.Color = COLORS.Good
-			s.Transparency = 0.4
+			b.Text = "✓ NIVEL MÁXIMO"
+			b.BackgroundColor3 = COLORS.Gold:Lerp(COLORS.Window, 0.45)
+			s.Color = COLORS.Gold
+			s.Transparency = 0.25
 		elseif confirmId == upgradeId then
-			b.Text = "¿Confirmar?"
+			b.Text = "¿Confirmar?  " .. priceText(cost)
 			b.BackgroundColor3 = COLORS.Buy
-			s.Color = ACCENT
-			s.Transparency = 0.1
+			s.Color = Color3.new(1, 1, 1)
+			s.Transparency = 0
 		else
 			local affordable = points() + diamonds() >= cost
-			b.Text = "Mejorar · " .. priceText(cost)
-			b.BackgroundColor3 = if affordable then COLORS.Buy else Color3.fromRGB(45, 48, 70)
-			s.Transparency = 1
+			b.Text = "MEJORAR  ·  " .. priceText(cost)
+			b.BackgroundColor3 = if affordable then COLORS.Buy else COLORS.Locked
+			s.Color = look.Color
+			s.Transparency = 0.7
 		end
 	end
 end
@@ -173,47 +197,60 @@ end
 -- Construccion
 ----------------------------------------------------------------------
 
-local function buildCard(grid: Frame, upgradeId: string, order: number)
+--  [icono]  Nombre ................ [NV 2/5]
+--           Descripcion
+--           ▰▰▱▱▱            ahora → siguiente
+--  [=============== MEJORAR · 90 💎 ===============]
+local function buildCard(grid: ScrollingFrame, upgradeId: string, order: number)
 	local upgrade = Config.PermanentUpgrades[upgradeId]
-	local card = frame(grid, upgradeId, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), COLORS.Panel)
+	local look = LOOK[upgradeId] or DEFAULT_LOOK
+	local card = frame(grid, upgradeId, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Color3.new(1, 1, 1))
 	card.LayoutOrder = order
-	corner(card, 0.1)
-	stroke(card, ACCENT, 1, 1.5)
+	NativeUI.cornerPx(card, 12)
+	NativeUI.gradient(card, look.Color:Lerp(COLORS.Panel, 0.86), COLORS.Panel:Lerp(COLORS.Window, 0.5))
+	local border = stroke(card, look.Color, 0.7, 1.5)
+	border.Name = "Border"
+	-- Filo de color a la izquierda
+	local edge = frame(card, "Edge", UDim2.new(0, 4, 0.7, 0), UDim2.fromScale(0, 0.15), look.Color)
+	corner(edge, 0.5)
 
-	label(card, "Name", UDim2.fromScale(0.6, 0.22), UDim2.fromScale(0.03, 0.06), 20, {
+	local top = frame(card, "Top", UDim2.fromScale(0.95, 0.6), UDim2.fromScale(0.03, 0.07))
+	local row = Instance.new("UIListLayout")
+	row.FillDirection = Enum.FillDirection.Horizontal
+	row.Padding = UDim.new(0, 10)
+	row.SortOrder = Enum.SortOrder.LayoutOrder
+	row.Parent = top
+	local icon = NativeUI.medallion(top, "Icon", UDim2.fromScale(0.3, 0.92), UDim2.new(), look.Icon, look.Color)
+	icon.LayoutOrder = 1
+
+	local info = frame(top, "Info", UDim2.fromScale(0, 1), UDim2.new())
+	info.LayoutOrder = 2
+	local fill = Instance.new("UIFlexItem")
+	fill.FlexMode = Enum.UIFlexMode.Fill
+	fill.Parent = info
+	label(info, "Name", UDim2.fromScale(0.74, 0.36), UDim2.fromScale(0, 0), 20, {
 		Text = upgrade.DisplayName,
+		Font = Enum.Font.GothamBlack,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	label(card, "Level", UDim2.fromScale(0.34, 0.18), UDim2.fromScale(0.63, 0.08), 15, {
-		TextColor3 = ACCENT,
-		TextXAlignment = Enum.TextXAlignment.Right,
-	})
-	label(card, "Description", UDim2.fromScale(0.94, 0.2), UDim2.fromScale(0.03, 0.29), 14, {
+	local levelChip = NativeUI.chip(info, "Level", UDim2.fromScale(0.24, 0.3), UDim2.fromScale(1, 0.03), look.Color, 14)
+	levelChip.AnchorPoint = Vector2.new(1, 0)
+	label(info, "Description", UDim2.fromScale(1, 0.24), UDim2.fromScale(0, 0.4), 14, {
 		Text = upgrade.Description,
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextWrapped = true,
 	})
-	-- Puntos de nivel
-	local pips = frame(card, "Pips", UDim2.fromScale(0.36, 0.08), UDim2.fromScale(0.03, 0.53))
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.Padding = UDim.new(0.03, 0)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = pips
-	local maxLevel = #upgrade.Costs
-	for n = 1, maxLevel do
-		local pip = frame(pips, tostring(n), UDim2.fromScale((1 - 0.03 * (maxLevel - 1)) / 5, 1), UDim2.fromScale(0, 0), COLORS.Row)
-		pip.LayoutOrder = n
-		corner(pip, 0.5)
-	end
-	label(card, "Effect", UDim2.fromScale(0.55, 0.14), UDim2.fromScale(0.42, 0.5), 14, {
+	NativeUI.meter(info, "Pips", UDim2.fromScale(0.36, 0.17), UDim2.fromScale(0, 0.78), #upgrade.Costs)
+	label(info, "Effect", UDim2.fromScale(0.62, 0.26), UDim2.fromScale(1, 0.73), 14, {
+		AnchorPoint = Vector2.new(1, 0),
 		Font = Enum.Font.GothamBold,
-		TextColor3 = COLORS.Good,
+		RichText = true,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
-	local b = button(card, "Buy", UDim2.fromScale(0.94, 0.26), UDim2.fromScale(0.03, 0.69), COLORS.Off, 18)
+
+	local b = button(card, "Buy", UDim2.fromScale(0.94, 0.22), UDim2.fromScale(0.03, 0.72), COLORS.Off, 18)
 	b.Activated:Connect(function()
 		task.spawn(onBuy, upgradeId)
 	end)
@@ -222,7 +259,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "MEJORAS", ACCENT)
+	window, diamondsLabel, close, plus = NativeUI.window(gui, "MEJORAS", ACCENT, "Permanentes · valen en todas tus partidas")
 	close.Activated:Connect(function()
 		PermanentPanel.Close()
 	end)
@@ -233,12 +270,22 @@ local function build(gui: ScreenGui)
 	local body = frame(window, "Body", UDim2.fromScale(1, 0.89), UDim2.fromScale(0, 0.11))
 
 	-- Barra de arriba: puntos de mejora y reinicio
-	local top = frame(body, "Top", UDim2.fromScale(1, 0.11), UDim2.fromScale(0, 0), COLORS.Panel)
-	corner(top, 0.2)
-	pointsLabel = label(top, "Points", UDim2.fromScale(0.5, 0.7), UDim2.fromScale(0.02, 0.15), 20, {
+	local top = frame(body, "Top", UDim2.fromScale(1, 0.12), UDim2.fromScale(0, 0), COLORS.Ink)
+	top.BackgroundTransparency = 0.3
+	corner(top, 0.25)
+	stroke(top, POINTS_COLOR, 0.75, 1.5)
+	local star = NativeUI.medallion(top, "Star", UDim2.fromScale(0.3, 0.78), UDim2.fromScale(0.012, 0.11), POINTS, POINTS_COLOR)
+	star.LayoutOrder = 0
+	pointsLabel = label(top, "Points", UDim2.fromScale(0.12, 0.62), UDim2.fromScale(0.075, 0.08), 26, {
+		Font = Enum.Font.GothamBlack,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	resetButton = button(top, "Reset", UDim2.fromScale(0.44, 0.76), UDim2.fromScale(0.55, 0.12), COLORS.Off, 17)
+	label(top, "PointsCaption", UDim2.fromScale(0.4, 0.3), UDim2.fromScale(0.075, 0.64), 12, {
+		Text = "PUNTOS DE MEJORA (se gastan antes que los 💎)",
+		TextColor3 = COLORS.Dim,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	resetButton = button(top, "Reset", UDim2.fromScale(0.42, 0.76), UDim2.fromScale(0.57, 0.12), COLORS.Off, 17)
 	resetButton.Activated:Connect(function()
 		if spentTotal() <= 0 then
 			setStatus("Aún no has comprado mejoras.")
@@ -247,24 +294,25 @@ local function build(gui: ScreenGui)
 		Remotes.event("RequestBuyProduct"):FireServer("PermanentReset")
 	end)
 
-	label(body, "Section", UDim2.fromScale(0.55, 0.05), UDim2.fromScale(0, 0.13), 15, {
-		Text = "Valen en todas tus partidas  ·  toca dos veces para comprar",
+	label(body, "Section", UDim2.fromScale(0.55, 0.045), UDim2.fromScale(0, 0.14), 14, {
+		Text = "Toca dos veces para comprar",
 		TextColor3 = COLORS.Dim,
+		Font = Enum.Font.GothamBold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	statusLabel = label(body, "Status", UDim2.fromScale(0.44, 0.05), UDim2.fromScale(0.56, 0.13), 15, {
+	statusLabel = label(body, "Status", UDim2.fromScale(0.44, 0.045), UDim2.fromScale(0.56, 0.14), 15, {
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
 
-	-- Tarjetas en dos columnas
-	local grid = frame(body, "Grid", UDim2.fromScale(1, 0.8), UDim2.fromScale(0, 0.2))
-	local gridLayout = Instance.new("UIGridLayout")
-	local rows = math.ceil(#Config.PermanentUpgradeOrder / 2)
-	gridLayout.CellPadding = UDim2.fromScale(0.015, 0.02)
-	gridLayout.CellSize = UDim2.fromScale(0.4925, (1 - 0.02 * (rows - 1)) / rows)
-	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	gridLayout.Parent = grid
+	-- Tarjetas en dos columnas (una si la pantalla es estrecha); si no caben a un
+	-- tamano comodo, la cuadricula se desplaza
+	local grid = NativeUI.cardGrid(body, "Grid", UDim2.fromScale(1, 0.8), UDim2.fromScale(0, 0.2), {
+		Columns = 2,
+		MinWidth = 300,
+		MinHeight = 124, -- 3 filas caben justas en la ventana de 600 (PC y consola) sin desplazar
+		Gap = 12,
+	})
 	for i, upgradeId in Config.PermanentUpgradeOrder do
 		buildCard(grid, upgradeId, i)
 	end
