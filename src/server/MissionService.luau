@@ -457,7 +457,7 @@ end
 ----------------------------------------------------------------------
 -- Misiones de evento (EventDirector)
 ----------------------------------------------------------------------
--- No cuentan para la cuota, no pagan y no avanzan el reloj. Se ven en la lista de
+-- No cuentan para la cuota y no pagan. Se ven en la lista de
 -- tareas con otro color (atributo Event). Si caducan, no hay penalizacion: el evento
 -- decide (normalmente sigue activo y crea otra).
 --

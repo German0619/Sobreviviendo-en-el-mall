@@ -582,6 +582,11 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - [HECHO] (probado jugando) Cada muerte da 10 billetes (`Config.Combat.KillReward`, antes 25) al **fondo común** del equipo (`MissionService.AddTeamEarnings`), que se reparte al ganar la noche como las tareas. Aviso: "Mataste a X: +10 billetes para el equipo". En Studio, `[Combate] ... +10 al fondo común` en la salida.
 - Prueba (ya devuelto a lo normal): `Config.Debug.MissionGoalOverride = 2` y `StudioOwnedPasses = { "Pistol" }`.
 
+**Reloj por tiempo y horas extra visibles** (pedido el 2026-11-30, punto 6 de la revisión de jugabilidad: el reloj solo se movía con las tareas y las horas extra no se veían).
+- [HECHO] (probado jugando) El reloj va de 12 AM a 6 AM en `Config.Night.OvertimeSeconds` (480 s) aunque nadie haga nada (`NightManager`). La noche se gana al cumplir la cuota (y vencer al jefe): el reloj salta a las 6 AM.
+- [HECHO] (probado jugando) Si a las 6 AM falta la cuota: horas extra como antes (enemigos +5 %/min), pero ahora el reloj sigue corriendo en rojo latiendo, debajo "¡HORAS EXTRA! · cumplan la cuota" (atributo `Overtime` de GameState, `client/HUD`) y aviso "Son las 6 AM y falta la cuota…". Textos actualizados: "antes de las 6 AM" (inicio de noche, Alerts), aviso de jefe vencido y consejo de la pantalla de carga.
+- Prueba (ya devuelto a lo normal): `Config.Debug.NightLengthOverride = 60` (segundos de 12 AM a 6 AM).
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

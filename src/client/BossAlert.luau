@@ -168,7 +168,7 @@ function BossAlert.Start()
 	folder:GetAttributeChangedSignal("BossDefeated"):Connect(function()
 		if folder:GetAttribute("BossDefeated") == true then
 			stopMusic()
-			show("JEFE VENCIDO", "Completen las tareas para llegar a las 6 AM.", Color3.fromRGB(100, 220, 130), 4)
+			show("JEFE VENCIDO", "Completen las tareas para terminar el turno.", Color3.fromRGB(100, 220, 130), 4)
 		end
 	end)
 end

@@ -219,6 +219,7 @@ end
 local function runNight(night: number): boolean -- devuelve true si todos murieron
 	GameState.Folder:SetAttribute("Night", night)
 	GameState.Folder:SetAttribute("GameHour", 0)
+	GameState.Folder:SetAttribute("Overtime", nil)
 
 	-- Preparacion
 	local prepSeconds = Config.Debug.PreparationSecondsOverride or Config.Night.PreparationSeconds
@@ -272,7 +273,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 		local title = if #bossIds > 1 then "¡DOS JEFES!" else "¡JEFE!"
 		notifyAll(string.format("¡Noche %d: %s %s. %s Y completen %d tareas.", night, title, name, string.gsub(objective, "\n", " "), goal), "bad")
 	else
-		notifyAll(string.format("Noche %d: completen %d tareas en equipo para llegar a las 6 AM.", night, goal), "bad")
+		notifyAll(string.format("Noche %d: completen %d tareas en equipo antes de las 6 AM.", night, goal), "bad")
 	end
 
 	-- Si caen todos, hay unos segundos para revivir con Robux (solo si el producto existe)
@@ -280,37 +281,39 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 	local wipeDeadline: number? = nil
 
 	local startedAt = os.clock()
+	-- Segundos de 12 AM a 6 AM; despues, horas extra
+	local nightLength = Config.Debug.NightLengthOverride or Config.Night.OvertimeSeconds
 	local wiped = false
 	local overtimeLevel = 0
 	while true do
 		local elapsed = os.clock() - startedAt
 
-		-- El reloj avanza con las tareas completadas: la cuota completa = 6 AM
+		-- El reloj avanza con el TIEMPO (2026-11-30): de StartHour a EndHour en OvertimeSeconds.
+		-- Pasadas las 6 AM sigue corriendo al mismo ritmo (horas extra) hasta las 11:59.
+		-- La noche se gana al cumplir la cuota (y vencer al jefe): el reloj salta a las 6 AM.
 		local done, total = MissionService.GetProgress()
-		local hour = Config.Night.StartHour
-			+ (Config.Night.EndHour - Config.Night.StartHour) * math.min(done / math.max(total, 1), 1)
-		-- Con el jefe aun en pie, el reloj se queda en 5:59
+		local span = Config.Night.EndHour - Config.Night.StartHour
+		local hour = math.min(Config.Night.StartHour + span * elapsed / nightLength, 12 - 1 / 60)
 		local bossAlive = isBossNight and not BossService.IsDefeated()
-		if bossAlive then
-			hour = math.min(hour, Config.Night.EndHour - 1 / 60)
-		end
-		GameState.Folder:SetAttribute("GameHour", hour)
 
 		local alive = aliveParticipants()
 		if done >= total and alive > 0 and not bossAlive then
+			GameState.Folder:SetAttribute("GameHour", math.max(hour, Config.Night.EndHour))
 			break -- noche ganada
 		end
+		GameState.Folder:SetAttribute("GameHour", hour)
 
 		-- Horas extra: cada minuto pasado OvertimeSeconds, los enemigos son mas rapidos
-		if elapsed > Config.Night.OvertimeSeconds then
-			local level = math.floor((elapsed - Config.Night.OvertimeSeconds) / 60) + 1
+		if elapsed > nightLength then
+			local level = math.floor((elapsed - nightLength) / 60) + 1
 			if level ~= overtimeLevel then
 				overtimeLevel = level
 				EnemyService.SetOvertime(
 					math.min(level * Config.Night.OvertimeSpeedPerMinute, Config.Night.MaxOvertimeBonus)
 				)
 				if level == 1 then
-					notifyAll("Se hace tarde... las cosas del mall se impacientan.", "bad")
+					GameState.Folder:SetAttribute("Overtime", true) -- (HUD: reloj en rojo, "HORAS EXTRA")
+					notifyAll("Son las 6 AM y falta la cuota: ¡HORAS EXTRA! Las cosas del mall se impacientan.", "bad")
 				end
 			end
 		end
@@ -334,6 +337,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 		task.wait(0.25)
 	end
 	GameState.Folder:SetAttribute("WipeAt", nil)
+	GameState.Folder:SetAttribute("Overtime", nil)
 
 	BossService.StopNight() -- antes que enemigos y misiones: deshacen sus efectos
 	EventDirector.StopNight()

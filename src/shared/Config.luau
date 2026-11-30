@@ -21,7 +21,9 @@ Config.Debug = {
 	StartNight = 1, -- pon 2 (Apagon), 4 (Eco), 7 (Rastro, Estatua) u 8 (Vigilante) para probarlos desde el inicio
 	OnlyEnemies = nil :: { string }?, -- ej. { "Echo" }: solo salen esos tipos (para probar uno)
 	Tier3MaxOverride = nil :: number?, -- ej. 3: permite varios de nivel 3 a la vez (para probarlos)
-	MissionGoalOverride = nil :: number?, -- ej. 2: tareas necesarias para pasar la noche (para probar)
+	MissionGoalOverride = nil :: number?,
+	-- ej. 60: segundos de 12 AM a 6 AM (luego horas extra); normal Config.Night.OvertimeSeconds
+	NightLengthOverride = nil :: number?, -- ej. 2: tareas necesarias para pasar la noche (para probar)
 	OnlyEvents = nil :: { string }?, -- ej. { "Fog" }: solo salen esos eventos (para probarlos)
 	EventDelayOverride = nil :: number?, -- ej. 10: segundos hasta el primer evento y entre eventos
 	-- ej. "Manager" o { "Luni", "Manager" }: TODAS las noches son de ese jefe o pareja (para
@@ -92,12 +94,14 @@ Config.Rooms = {
 ----------------------------------------------------------------------
 
 -- La noche se gana completando la cuota de tareas del equipo (Config.getMissionGoal):
--- el reloj avanza con cada tarea y marca las 6 AM al completarla. Se pierde si
--- cae todo el equipo. Pasado OvertimeSeconds, los enemigos se aceleran cada minuto.
+-- el reloj avanza con el tiempo y salta a las 6 AM al completarla. Se pierde si
+-- cae todo el equipo. Pasado OvertimeSeconds (6 AM), los enemigos se aceleran cada minuto.
 Config.Night = {
 	StartHour = 0, -- 12 AM
 	EndHour = 6, -- 6 AM
-	OvertimeSeconds = 480, -- a partir de aqui los enemigos se impacientan
+	-- El reloj va de 12 AM a 6 AM en estos segundos (por tiempo, no por tareas). Si a las
+	-- 6 AM falta la cuota: horas extra (reloj en rojo) y los enemigos se impacientan.
+	OvertimeSeconds = 480,
 	OvertimeSpeedPerMinute = 0.05, -- +5% de velocidad por minuto extra
 	MaxOvertimeBonus = 0.5,
 	-- Entre noches solo hay preparacion: al ganar se pasa directo a la de la siguiente.

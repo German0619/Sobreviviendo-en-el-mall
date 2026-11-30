@@ -531,7 +531,7 @@ function Alerts.Start()
 				Tag = "TURNO NOCTURNO",
 				Title = "NOCHE " .. tostring(folder:GetAttribute("Night") or 1),
 				Body = if goal > 0
-					then string.format("Completen %d tareas en equipo para llegar a las 6 AM.", goal)
+					then string.format("Completen %d tareas en equipo antes de las 6 AM.", goal)
 					else "Sobrevivan hasta las 6 AM.",
 				Color = C.Accent,
 				Seconds = 4.5,

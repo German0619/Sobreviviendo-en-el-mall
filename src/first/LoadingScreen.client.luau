@@ -35,7 +35,7 @@ local TIPS = {
 	"No mires fijamente el Globo: su estallido atrae a los enemigos.",
 	"Las Polillas se comen la batería de tu linterna. Apágala.",
 	"Si una tarea no está en tu lista, es la Megafonía mintiendo.",
-	"Las tareas completadas acercan el reloj a las 6 AM.",
+	"Cumplan la cuota antes de las 6 AM o empezarán las horas extra.",
 	"Cada 5 noches llega un jefe. Desde la 25, de dos en dos.",
 	"El Cazador va a por el que está más solo. No te separes.",
 	"Si oyes ruido en las rejillas del techo, camina: no corras.",

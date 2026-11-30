@@ -268,6 +268,7 @@ local top: Frame
 local TOAST_TOP = 126 -- donde empiezan los avisos (si no hay evento ni jefe), bajo las habilidades
 local toastTop = -1
 local missionsFrame: Frame
+local clockDefaultColor: Color3 = Color3.new(1, 1, 1) -- (se copia del reloj al crearlo)
 local gui, clockLabel, nightLabel, phaseLabel, moneyLabel, zoneLabel, itemsLabel, sodaLabel, classLabel, barsFrame
 local diamondsLabel, deadSubtitle, reviveButton, spectateButton, missionsTitle, goalFill
 local bars = {}
@@ -314,6 +315,7 @@ local function build()
 		Text = "12:00 AM",
 		Parent = top,
 	})
+	clockDefaultColor = clockLabel.TextColor3
 	nightLabel = text({
 		Position = UDim2.fromOffset(0, 40),
 		Size = UDim2.new(1, 0, 0, 20),
@@ -835,12 +837,20 @@ local function update()
 	local phase = state:GetAttribute("Phase") or "Waiting"
 
 	clockLabel.Text = Util.formatGameHour(state:GetAttribute("GameHour") or 0)
+	-- Horas extra (NightManager): reloj en rojo que late
+	local overtime = phase == "Night" and state:GetAttribute("Overtime") == true
+	clockLabel.TextColor3 = if overtime
+		then COLORS.Bad:Lerp(Color3.new(1, 1, 1), 0.25 * (1 + math.sin(os.clock() * 5)) / 2)
+		else clockDefaultColor
 	nightLabel.Text = "NOCHE " .. tostring(state:GetAttribute("Night") or 1)
 
 	local endsAt = state:GetAttribute("PhaseEndsAt") or 0
 	local phaseText = PHASE_NAMES[phase] or phase
 	if endsAt > 0 and phase ~= "Night" then
 		phaseText ..= "  ·  " .. formatTime(endsAt - now)
+	end
+	if overtime then
+		phaseText = "¡HORAS EXTRA!  ·  cumplan la cuota"
 	end
 	if phase ~= "Night" then
 		-- (las clases solo se cambian en el lobby)
