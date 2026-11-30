@@ -43,6 +43,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
 local EntityModels = require(Shared.EntityModels)
+local SheetDrape = require(script.Parent.SheetDrape) -- sabanas de los maniquies tapados
 
 local MallBuilder = {}
 
@@ -6897,11 +6898,14 @@ local function sheetMannequin(cf: CFrame, missionZone: string)
 	tag(stand, Tags.SheetMannequin, { Zone = missionZone })
 end
 
--- Maniqui tapado con una sabana (decoracion).
+-- Maniqui tapado con una sabana (decoracion): la misma sabana modelada que la mision
+-- Tapar maniquies (SheetDrape, con la forma del maniqui del mall). Un bloque invisible
+-- hace de colision.
 local function coveredMannequin(cf: CFrame)
-	deco("Stand", Vector3.new(2, 0.2, 2), cf * CFrame.new(0, 0.1, 0), M.Metal, DARK)
-	box("CoveredFigure", Vector3.new(2.6, 5.6, 1.8), cf * CFrame.new(0, 3, 0), M.Fabric, SHEET)
-	deco("CoveredHead", Vector3.new(1.6, 1.6, 1.6), cf * CFrame.new(0, 6.2, 0), M.Fabric, SHEET, { Shape = Enum.PartType.Ball })
+	local stand = deco("Stand", Vector3.new(2, 0.2, 2), cf * CFrame.new(0, 0.1, 0), M.Metal, DARK)
+	box("CoveredFigure", Vector3.new(2.6, 5.6, 1.8), cf * CFrame.new(0, 3, 0), M.Fabric, SHEET, { Transparency = 1 })
+	local sheet = SheetDrape.build(stand.Parent or workspace, (cf * CFrame.new(0, 0.2, 0)).Position, SheetDrape.mannequinProfile())
+	sheet.Name = "CoveredMannequin"
 end
 
 -- Mueble tapado con sabana (sofa, cama, perchero...).

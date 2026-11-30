@@ -1,47 +1,30 @@
 -- Mision: Tapar maniquies.
 -- En los grandes almacenes cerrados (a oscuras) alguien ha quitado las sabanas de 3
 -- maniquies (tag SheetMannequin en su peana, atributo Zone). Al empezar la tarea se han
--- girado solos hacia otro lado. Hay que volver a taparlos con su sabana.
+-- girado solos hacia otro lado. Hay que volver a taparlos con su sabana (SheetDrape:
+-- tela modelada que cae de la cabeza al suelo con pliegues).
 -- Las sabanas se quitan (y los maniquies vuelven a su sitio) al empezar la noche siguiente.
 
 local CollectionService = game:GetService("CollectionService")
 local Tags = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Tags)
 local Multi = require(script.Parent.Multi)
-
-local SHEET_COLOR = Color3.fromRGB(226, 224, 216)
+local SheetDrape = require(script.Parent.Parent.SheetDrape)
 
 local function mannequinOf(stand: BasePart): Model?
 	return stand:FindFirstChildWhichIsA("Model")
 end
 
+-- Sabana a la medida del maniqui (lo cubre entero, cabeza y brazos incluidos)
 local function cover(stand: BasePart)
 	if stand:FindFirstChild("Sheet") then
 		return
 	end
 	local model = mannequinOf(stand)
-	local top = stand.Position + Vector3.new(0, 3.3, 0)
-	if model then
-		local cf, size = model:GetBoundingBox()
-		top = cf.Position
-		local sheet = Instance.new("Part")
-		sheet.Name = "Sheet"
-		sheet.Anchored = true
-		sheet.CanCollide = false
-		sheet.CanQuery = false
-		sheet.CanTouch = false
-		sheet.Material = Enum.Material.Fabric
-		sheet.Color = SHEET_COLOR
-		sheet.Size = Vector3.new(size.X + 0.6, size.Y + 0.2, size.Z + 0.6)
-		sheet.CFrame = cf * CFrame.new(0, 0.1, 0)
-		sheet.Parent = stand
-		-- Pico de la sabana sobre la cabeza
-		local peak = sheet:Clone()
-		peak.Name = "SheetPeak"
-		peak.Shape = Enum.PartType.Ball
-		peak.Size = Vector3.new(size.X * 0.7, size.X * 0.7, size.X * 0.7)
-		peak.CFrame = CFrame.new(top + Vector3.new(0, size.Y / 2, 0))
-		peak.Parent = sheet
+	if not model then
+		return
 	end
+	local base, profile = SheetDrape.measure(model)
+	SheetDrape.build(stand, base, profile)
 end
 
 local function uncover(stand: Instance)
