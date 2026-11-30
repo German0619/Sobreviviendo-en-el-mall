@@ -1670,6 +1670,14 @@ Config.MissionSpawn = {
 	GroupFrom = 3,
 	RefillInterval = 4, -- segundos entre una tarea nueva y la siguiente al rellenar la lista
 	RewardPerNight = 0.10, -- +10% de recompensa por noche
+	-- Donde sale cada tarea nueva (2026-11-30): prefiere puntos cerca de algun jugador vivo,
+	-- sin prohibir los lejanos (recorta los peores casos: la otra punta y otra planta).
+	-- Distancia = horizontal + FloorPenalty si esta en otra planta. Un punto a NearDistance
+	-- o menos de alguien pesa 1; uno mas lejos pesa FarWeight. (Medido en el mapa: de una
+	-- tarea a otra hay ~290 studs de media por ruta real, como mucho ~510.)
+	NearDistance = 250,
+	FloorPenalty = 60,
+	FarWeight = 0.25,
 }
 
 function Config.getVisibleMissions(players: number?): number

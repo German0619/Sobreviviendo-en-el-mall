@@ -568,6 +568,11 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - [HECHO] (probado jugando) **Aviso de tarea fallida con el tope**: dice lo que suben DE VERDAD los enemigos tras el tope ("un 4 % más rápido (total esta noche: +12 %)", "… y ya están a su velocidad máxima" o "Los enemigos ya van a su velocidad máxima."). `EnemyService.applySpeed` deja `FailSpeedBonus` y `EnemySpeedCapped` en GameState; `MissionService` dispara `Failed` antes de avisar y La Garra agarra con `task.defer` para que su aviso siga saliendo después.
 - Prueba (ya devuelto a lo normal): `Config.Debug.StartNight = 8`. En la salida, `[Dificultad] Noche 8: velocidad x1.01, dano x0.75`. Dejar caducar tareas y ver que no pasan de ×1,5; correr delante del Cazador o del Vigilante y comprobar que se escapa.
 
+**Tareas cerca de los jugadores** (pedido el 2026-11-30, punto 3 de la revisión de jugabilidad).
+- Medido en el mapa (pathfinding en Edit): 286 puntos de tareas (140 abajo, 146 arriba). De una tarea a otra al azar: mediana 287 studs (~20 s caminando), 10 % más lejano más de 411, máximo 511 (~36 s). Los límites de tiempo son de 110 a 240 s: el camino es un 15-25 % del tiempo, menos de lo que parecía. El usuario eligió un ajuste suave.
+- [HECHO] (probado jugando) Cada tarea nueva elige su tipo como antes, pero el punto se sortea con peso 1 si está a 250 studs o menos de algún jugador vivo (otra planta suma 60) y 0,25 si está más lejos (`Config.MissionSpawn.NearDistance / FloorPenalty / FarWeight`, `MissionService.pickSpot`). Con el grupo separado salen cerca de cualquiera de ellos.
+- Prueba: noche normal; en la salida, `[Tareas] punto CERCA (zona) · N de M puntos libres cerca de alguien`. Con estos valores deberían salir cerca ~4 de cada 5 si la mitad de los puntos están cerca.
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

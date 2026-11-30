@@ -12,6 +12,8 @@
 -- * Se replican al cliente en ReplicatedStorage.GameState.Missions.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -263,6 +265,64 @@ local function countActive(): number
 	return n
 end
 
+-- Posiciones de los jugadores vivos (para sacar las tareas cerca de alguien).
+local function alivePositions(): { Vector3 }
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if player:GetAttribute("Alive") == true and root and humanoid and humanoid.Health > 0 then
+			table.insert(list, root.Position)
+		end
+	end
+	return list
+end
+
+-- Elige un punto: los que estan a NearDistance o menos de algun jugador vivo pesan 1, los
+-- demas FarWeight (Config.MissionSpawn). Otra planta suma FloorPenalty a la distancia.
+local function pickSpot(spots: { BasePart }): BasePart
+	local s = Config.MissionSpawn
+	local positions = alivePositions()
+	if #positions == 0 or #spots == 1 then
+		return spots[rng:NextInteger(1, #spots)]
+	end
+	local total = 0
+	local weights = table.create(#spots, 0)
+	for i, spot in spots do
+		local best = math.huge
+		local floor = Config.getFloor(spot.Position.Y)
+		for _, pos in positions do
+			local flat = Vector3.new(spot.Position.X - pos.X, 0, spot.Position.Z - pos.Z).Magnitude
+			local d = flat + (if Config.getFloor(pos.Y) ~= floor then s.FloorPenalty else 0)
+			best = math.min(best, d)
+		end
+		local w = if best <= s.NearDistance then 1 else s.FarWeight
+		weights[i] = w
+		total += w
+	end
+	local roll = rng:NextNumber() * total
+	local chosen = #spots
+	for i, w in weights do
+		roll -= w
+		if roll <= 0 then
+			chosen = i
+			break
+		end
+	end
+	if RunService:IsStudio() then
+		local near = 0
+		for _, w in weights do
+			if w == 1 then
+				near += 1
+			end
+		end
+		print(string.format("[Tareas] punto %s (%s) · %d de %d puntos libres cerca de alguien",
+			if weights[chosen] == 1 then "CERCA" else "lejos", zoneForSpot(spots[chosen]), near, #spots))
+	end
+	return spots[chosen]
+end
+
 local function trySpawn(): boolean
 	local weights = {}
 	for missionType in handlers do
@@ -275,8 +335,7 @@ local function trySpawn(): boolean
 	if not missionType then
 		return false
 	end
-	local spots = getFreeSpots(missionType)
-	startMission(missionType, spots[rng:NextInteger(1, #spots)])
+	startMission(missionType, pickSpot(getFreeSpots(missionType)))
 	return true
 end
 
