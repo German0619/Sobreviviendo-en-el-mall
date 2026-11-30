@@ -185,6 +185,11 @@ local function promptProduct(player: Player, kind: any, index: any)
 			notify(player, "En tu país el tiro afortunado no está disponible.", "info")
 			return
 		end
+		-- La clase que salga iria al slot equipado: no si esta bloqueado
+		if ClassService.IsSlotLocked(player) then
+			notify(player, ClassService.LockedMessage(player), "info")
+			return
+		end
 		productId = Config.DevProducts.LuckySpin
 	elseif kind == "CosmeticSpin" then
 		-- Objeto aleatorio pagado: no se vende donde esta restringido

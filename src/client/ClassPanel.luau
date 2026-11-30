@@ -281,6 +281,20 @@ local function setStatus(text: string, kind: string?)
 	statusLabel.TextColor3 = if kind == "good" then COLORS.Good elseif kind == "bad" then COLORS.Bad else COLORS.Dim
 end
 
+-- Slot bloqueado (🔒): no se puede girar sobre el. Sin numero = el slot equipado.
+local function slotLocked(slot: number?): boolean
+	return player:GetAttribute("SlotLocked_" .. (slot or player:GetAttribute("EquippedSlot") or 1)) == true
+end
+
+-- true (y avisa) si el slot equipado esta bloqueado
+local function blockedByLock(): boolean
+	if not slotLocked() then
+		return false
+	end
+	setStatus(string.format("El slot %d está bloqueado. Desbloquéalo (🔒) para girar.", player:GetAttribute("EquippedSlot") or 1), "bad")
+	return true
+end
+
 ----------------------------------------------------------------------
 -- Rueda: geometria
 ----------------------------------------------------------------------
@@ -364,6 +378,11 @@ local function refreshSlots()
 		local top = b:FindFirstChild("Top") :: TextLabel
 		local bottom = b:FindFirstChild("Bottom") :: TextLabel
 		local s = b:FindFirstChildOfClass("UIStroke") :: UIStroke
+		local lock = b:FindFirstChild("Lock") :: TextButton
+		lock.Visible = i <= maxSlots
+		lock.Text = if slotLocked(i) then "🔒" else "🔓"
+		lock.BackgroundColor3 = if slotLocked(i) then COLORS.Gold:Lerp(Color3.new(0, 0, 0), 0.35) else COLORS.Row
+		lock.BackgroundTransparency = if slotLocked(i) then 0 else 0.4
 		if i <= maxSlots then
 			local className = shownSlot(i) -- (la anterior hasta que la ruleta se pare)
 			local def = classDef(if type(className) == "string" and className ~= "" then className else nil)
@@ -460,7 +479,11 @@ local function refreshCenter()
 
 	-- Boton GIRAR del centro de la rueda (con su precio debajo)
 	local canPay = spendableDiamonds() >= spinCost()
-	if os.clock() < confirmUntil then
+	if slotLocked() and not animating then
+		spinButton.Text = "🔒"
+		spinButton.BackgroundColor3 = COLORS.Off
+		spinCostLabel.Text = "Slot bloqueado"
+	elseif os.clock() < confirmUntil then
 		spinButton.Text = "¿SEGURO?"
 		spinButton.BackgroundColor3 = COLORS.Bad
 		spinCostLabel.Text = "Pulsa otra vez"
@@ -563,6 +586,9 @@ local function onSpinPressed()
 	if busy or animating or autoOn then
 		return
 	end
+	if blockedByLock() then
+		return
+	end
 	if spendableDiamonds() < spinCost() then
 		setStatus(
 			if isRestricted() and (player:GetAttribute("Diamonds") or 0) >= spinCost()
@@ -594,6 +620,9 @@ local function onAutoPressed()
 		return
 	end
 	if busy or animating then
+		return
+	end
+	if blockedByLock() then
 		return
 	end
 	local target = selectedClass
@@ -699,6 +728,31 @@ local function build(gui: ScreenGui)
 		stroke(b, Color3.new(1, 1, 1), 0.8, 1)
 		label(b, "Top", UDim2.fromScale(0.9, 0.36), UDim2.fromScale(0.05, 0.1), 14, { TextColor3 = COLORS.Dim })
 		label(b, "Bottom", UDim2.fromScale(0.9, 0.42), UDim2.fromScale(0.05, 0.48), 20)
+		-- Candado: bloquea el slot para no reemplazar su clase sin querer al girar
+		local lock = Instance.new("TextButton")
+		lock.Name = "Lock"
+		lock.AnchorPoint = Vector2.new(1, 0)
+		lock.Position = UDim2.fromScale(0.97, 0.06)
+		lock.Size = UDim2.fromScale(0.3, 0.42)
+		lock.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		lock.Text = "🔓"
+		lock.TextScaled = true
+		lock.Font = Enum.Font.GothamBold
+		lock.TextColor3 = Color3.new(1, 1, 1)
+		lock.AutoButtonColor = true
+		lock.ZIndex = 3
+		lock.Parent = b
+		corner(lock, 0.3)
+		lock.Activated:Connect(function()
+			if busy or animating or autoOn then
+				return
+			end
+			busy = true
+			local ok, message = Remotes.func("RequestLockSlot"):InvokeServer(i, not slotLocked(i))
+			busy = false
+			setStatus(message or "", if ok then "good" else "bad")
+			refreshAll()
+		end)
 		b.Activated:Connect(function()
 			if busy or animating or autoOn then
 				return
@@ -915,7 +969,7 @@ local function build(gui: ScreenGui)
 	end)
 	luckyButton = button(center, "Lucky", UDim2.fromScale(1, 0.27), UDim2.fromScale(0, 0.33), COLORS.Lucky, 20)
 	luckyButton.Activated:Connect(function()
-		if busy or animating or autoOn then
+		if busy or animating or autoOn or blockedByLock() then
 			return
 		end
 		Remotes.event("RequestBuyProduct"):FireServer("LuckySpin")
@@ -1013,6 +1067,11 @@ function ClassPanel.Start()
 	for i = 1, Config.Roulette.MaxSlots do
 		player:GetAttributeChangedSignal("Slot_" .. i):Connect(function()
 			snapshotSlots(animating)
+			if window.Visible and not animating then
+				refreshAll()
+			end
+		end)
+		player:GetAttributeChangedSignal("SlotLocked_" .. i):Connect(function()
 			if window.Visible and not animating then
 				refreshAll()
 			end

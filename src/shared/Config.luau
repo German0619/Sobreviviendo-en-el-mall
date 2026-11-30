@@ -37,7 +37,7 @@ Config.Debug = {
 	-- Diamantes que se suman al entrar (ej. 1000 para probar la ruleta).
 	-- Ojo: con API Services activado se guardan en tus datos de verdad (salvo con
 	-- StudioReadOnlyData).
-	StudioBonusDiamonds = 10000,
+	StudioBonusDiamonds = 0,
 	-- true: en Studio tus datos se leen pero NUNCA se guardan (ni se bloquea la sesion).
 	-- Para probar con diamantes, maestria, bestiario... sin tocar tu cuenta real.
 	StudioReadOnlyData = true,
@@ -426,7 +426,7 @@ Config.Roulette = {
 	MaxSlots = 5, -- maximo comprando slots con Robux
 	Weights = {
 		-- Los pesos suman 100, asi que cada uno es su % (el Conserje cede lo de las miticas)
-		Conserje = 22.4499,
+		Conserje = 22.44,
 		Corredor = 20,
 		Atleta = 20,
 		Electricista = 9,
@@ -437,7 +437,7 @@ Config.Roulette = {
 		Sombra = 2.5, -- Legendaria
 		Medico = 1, -- Legendaria
 		GuardianLunar = 0.05, -- Mitica
-		ConserjeExperimentado = 0.0001, -- Mitica: 1 entre un millon
+		ConserjeExperimentado = 0.01, -- Mitica: 1 entre 10.000
 	},
 	-- Tiro afortunado (Robux, Config.DevProducts.LuckySpin): solo sale una clase de
 	-- estas rarezas, con los mismos pesos relativos. Sus % tambien se muestran siempre.
@@ -1351,11 +1351,11 @@ Config.Weapons = {
 	Pistol = {
 		Uses = 12, -- balas por noche (el pase las recarga al empezar cada noche)
 		Cooldown = 0.45,
-		Range = 30,
-		-- Ayuda al apuntar: radio alrededor del cuerpo del enemigo que cuenta como impacto
-		-- (crece un poco con la distancia; asi tambien se puede en telefono)
-		HitRadius = 1.6,
-		HitRadiusPerStud = 0.03,
+		Range = 100,
+		-- Radio alrededor del eje del enemigo que cuenta como impacto. Sin ayuda al apuntar:
+		-- ~el ancho del cuerpo y no crece con la distancia (la bala va solo a la mirilla)
+		HitRadius = 1.2,
+		HitRadiusPerStud = 0,
 		MaxAimAngle = 70, -- grados entre la mirilla y hacia donde mira el personaje (anti-trampas)
 		HitStunSeconds = 0.25,
 	},
@@ -2744,6 +2744,9 @@ Config.DefaultData = {
 	ClassSlots = { Config.DefaultClass }, -- clase en cada slot
 	MaxSlots = Config.Roulette.DefaultSlots,
 	EquippedSlot = 1,
+	-- Slots bloqueados: no se puede girar sobre ellos (evita cambiar la clase sin querer).
+	-- Claves en texto ("1".."5"): el DataStore no guarda bien tablas numericas con huecos.
+	LockedSlots = {},
 	ReviveTokens = 0, -- revivires comprados que no se pudieron usar
 	SodaTokens = 0, -- sodas a eleccion compradas que no se pudieron usar
 	ProcessedReceipts = {}, -- compras de Robux ya entregadas (evita entregarlas dos veces)

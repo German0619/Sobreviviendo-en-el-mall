@@ -44,6 +44,7 @@ local FUNCTIONS = {
 	"RequestPurchase", -- cliente -> servidor: (itemId) -> (ok, mensaje)
 	"RequestSpin", -- cliente -> servidor: () -> (ok, mensaje, className). Reemplaza la clase equipada.
 	"RequestEquipSlot", -- cliente -> servidor: (slot) -> (ok, mensaje)
+	"RequestLockSlot", -- cliente -> servidor: (slot, bloquear) -> (ok, mensaje). Sin giros sobre un slot bloqueado
 	-- Lobby. Las salas se crean y se unen SOLO subiendose a un cuadro (PadService);
 	-- List/Create/Join/JoinByCode/Leave ya no se atienden (quedan del lobby de prueba).
 	"RequestRoomList", -- () -> { salas publicas }

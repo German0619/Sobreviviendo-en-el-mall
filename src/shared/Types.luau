@@ -51,6 +51,7 @@ export type PlayerData = {
 	ClassSlots: { string },
 	MaxSlots: number,
 	EquippedSlot: number,
+	LockedSlots: { [string]: boolean }, -- slot ("1".."5") -> bloqueado
 	ReviveTokens: number,
 	SodaTokens: number,
 	ProcessedReceipts: { string },

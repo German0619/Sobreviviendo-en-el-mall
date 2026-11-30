@@ -68,6 +68,21 @@ end
 -- Ruleta y slots
 ----------------------------------------------------------------------
 
+-- Slot bloqueado: no se puede girar sobre el (evita cambiar la clase sin querer).
+function ClassService.IsSlotLocked(player: Player, slot: number?): boolean
+	local data = DataService.GetData(player)
+	if not data then
+		return false
+	end
+	return (data.LockedSlots or {})[tostring(slot or data.EquippedSlot)] == true
+end
+
+local function lockedMessage(player: Player): string
+	local data = DataService.GetData(player)
+	return string.format("El slot %d está bloqueado. Desbloquéalo (🔒) para girar.", if data then data.EquippedSlot else 1)
+end
+ClassService.LockedMessage = lockedMessage
+
 -- Pone la clase en el slot equipado (sea mejor o peor) y guarda.
 -- Devuelve el mensaje para el jugador.
 local function applySpinResult(player: Player, className: string): string
@@ -94,6 +109,7 @@ local function applySpinResult(player: Player, className: string): string
 end
 
 -- Tiro afortunado (compra con Robux): garantiza una clase Epica o superior.
+-- (No se ofrece con el slot equipado bloqueado; si ya esta pagado, se entrega igual.)
 -- Lo llama MonetizationService al procesar el recibo. false = Roblox lo reintenta
 -- (p. ej. si el jugador no esta en el lobby).
 function ClassService.LuckySpin(player: Player): boolean
@@ -119,6 +135,9 @@ function ClassService.Spin(player: Player): (boolean, string, string?)
 	end
 	if isNight() then
 		return false, "La ruleta no está disponible durante la noche", nil
+	end
+	if ClassService.IsSlotLocked(player) then
+		return false, lockedMessage(player), nil
 	end
 	local cost = Config.getSpinCost(PassService.Owns(player, "VIP")) -- VIP: con descuento
 	if not DataService.TrySpendDiamonds(player, cost, ClassService.IsRestricted(player)) then
@@ -151,6 +170,25 @@ function ClassService.EquipSlot(player: Player, slot: any): (boolean, string)
 	end)
 	PlayerStats.Apply(player)
 	return true, "Clase equipada: " .. Config.Classes[data.ClassSlots[slot]].DisplayName
+end
+
+function ClassService.LockSlot(player: Player, slot: any, locked: any): (boolean, string)
+	local data = DataService.GetData(player)
+	if not data then
+		return false, "Datos no cargados"
+	end
+	if type(slot) ~= "number" or not data.ClassSlots[slot] or type(locked) ~= "boolean" then
+		return false, "Slot vacío"
+	end
+	DataService.Update(player, function(d)
+		d.LockedSlots = d.LockedSlots or {}
+		d.LockedSlots[tostring(slot)] = if locked then true else nil
+	end)
+	local className = Config.Classes[data.ClassSlots[slot]].DisplayName
+	return true,
+		if locked
+			then string.format("Slot %d bloqueado: %s no se puede reemplazar al girar.", slot, className)
+			else string.format("Slot %d desbloqueado: ya puedes girar sobre %s.", slot, className)
 end
 
 ----------------------------------------------------------------------
@@ -230,6 +268,12 @@ function ClassService.Start()
 			return false, "Demasiado rápido"
 		end
 		return ClassService.EquipSlot(player, slot)
+	end
+	Remotes.func("RequestLockSlot").OnServerInvoke = function(player: Player, slot: any, locked: any)
+		if throttled(player) then
+			return false, "Demasiado rápido"
+		end
+		return ClassService.LockSlot(player, slot, locked)
 	end
 
 	Players.PlayerAdded:Connect(loadPolicy)

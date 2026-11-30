@@ -79,6 +79,7 @@ local function pushAttributes(player: Player, data: PlayerData)
 	player:SetAttribute("EquippedClass", equippedClassOf(data))
 	for i = 1, Config.Roulette.MaxSlots do
 		player:SetAttribute("Slot_" .. i, data.ClassSlots[i] or "")
+		player:SetAttribute("SlotLocked_" .. i, (data.LockedSlots or {})[tostring(i)] == true)
 	end
 	-- Logros: estado ("locked" | "claimable" | "claimed") y progreso actual
 	for achievementId, achievement in Config.Achievements do
@@ -172,6 +173,15 @@ local function sanitize(data: PlayerData)
 	if not data.ClassSlots[data.EquippedSlot] then
 		data.EquippedSlot = 1
 	end
+	-- Slots bloqueados: solo los desbloqueados (comprados) y marcados con true
+	local locked = {}
+	for key, value in data.LockedSlots do
+		local index = tonumber(key)
+		if value == true and index and data.ClassSlots[index] then
+			locked[tostring(index)] = true
+		end
+	end
+	data.LockedSlots = locked
 
 	-- Mejoras permanentes: solo las que existen y sin pasar su nivel maximo
 	local permanent = {}

@@ -479,6 +479,13 @@ local function onSpinPrompt(prompt: ProximityPrompt, kind: string)
 	end
 	local title = if kind == "Classes" then "Ruleta de clases" else "Ruleta de skins"
 
+	-- Slot equipado bloqueado (🔒 en el panel CLASES): no se gira
+	local slot = player:GetAttribute("EquippedSlot") or 1
+	if kind == "Classes" and player:GetAttribute("SlotLocked_" .. slot) == true then
+		LobbyPanels.notify(title, string.format("El slot %d está bloqueado. Desbloquéalo (🔒) en el panel de clases para girar.", slot), 4)
+		return
+	end
+
 	-- Proteger las clases Epicas o mejores: la primera pulsacion pide confirmar
 	if kind == "Classes" and w then
 		local equipped = player:GetAttribute("EquippedClass")

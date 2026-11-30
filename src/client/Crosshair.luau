@@ -2,7 +2,7 @@
 --   * Con la pistola en la mano aparece una mirilla en el centro de la pantalla y las
 --     balas que quedan. El juego va en primera persona: se apunta con la camara.
 --   * Al usar la herramienta (clic / tocar) manda UseWeapon("Pistol", direccion de la
---     camara): el servidor dispara hacia la mirilla (con un poco de ayuda al apuntar).
+--     camara): el servidor dispara hacia la mirilla (sin ayuda al apuntar).
 --   * Pequeño retroceso de la mirilla al disparar.
 --   * Sin cursor del raton en el centro de la pantalla mientras juegas en primera persona
 --     (raton bloqueado en el centro); vuelve en cuanto un menu libera el raton.
