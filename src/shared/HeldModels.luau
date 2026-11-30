@@ -167,6 +167,21 @@ builders.Pistol = function(m)
 	piece(m, "RearSight", Vector3.new(0.16, 0.06, 0.05), CFrame.new(0, 0.3, 0.18), DARK, Enum.Material.Metal)
 end
 
+-- Escopeta de corredera: empuñadura en el agarre, cajon, cañon largo con el tubo del
+-- cargador debajo, corredera de madera y culata hacia atras
+builders.Shotgun = function(m)
+	local WOOD = Color3.fromRGB(120, 72, 38)
+	piece(m, "Grip", Vector3.new(0.24, 0.6, 0.32), CFrame.new(0, -0.24, 0.12) * CFrame.Angles(math.rad(-18), 0, 0), DARK, Enum.Material.Rubber)
+	piece(m, "Receiver", Vector3.new(0.3, 0.34, 0.85), CFrame.new(0, 0.12, -0.2), Color3.fromRGB(50, 52, 58), Enum.Material.Metal, { Paint = "Body" })
+	tube(m, "Barrel", 2.3, 0.16, CFrame.new(0, 0.2, -1.75), Color3.fromRGB(70, 72, 80), Enum.Material.Metal, { Paint = "Body" })
+	tube(m, "Magazine", 1.7, 0.13, CFrame.new(0, 0.03, -1.45), Color3.fromRGB(40, 41, 46), Enum.Material.Metal)
+	piece(m, "Pump", Vector3.new(0.24, 0.2, 0.6), CFrame.new(0, 0.03, -1.35), WOOD, Enum.Material.Wood, { Paint = "Accent" })
+	piece(m, "Stock", Vector3.new(0.22, 0.32, 0.9), CFrame.new(0, 0, 0.62) * CFrame.Angles(math.rad(8), 0, 0), WOOD, Enum.Material.Wood, { Paint = "Accent" })
+	piece(m, "ButtPad", Vector3.new(0.23, 0.36, 0.08), CFrame.new(0, -0.06, 1.08) * CFrame.Angles(math.rad(8), 0, 0), DARK, Enum.Material.Rubber)
+	piece(m, "TriggerGuard", Vector3.new(0.06, 0.18, 0.28), CFrame.new(0, -0.13, -0.15), DARK, Enum.Material.Metal)
+	piece(m, "Bead", Vector3.new(0.06, 0.06, 0.06), CFrame.new(0, 0.31, -2.85), Color3.fromRGB(240, 120, 40), Enum.Material.Neon, { Paint = "Glow" })
+end
+
 builders.Battery = function(m)
 	vtube(m, "Body", 0.9, 0.42, CFrame.new(0, 0, 0), Color3.fromRGB(40, 160, 70), nil, { Paint = "Body" })
 	vtube(m, "Top", 0.12, 0.2, CFrame.new(0, 0.5, 0), STEEL, Enum.Material.Metal)

@@ -597,7 +597,7 @@ local function buildOddsBoard(model: Model, frame: CFrame, kind: string, def: an
 			end
 			table.insert(rows, { left = "   " .. table.concat(names, " · "), right = formatPercent(each) .. " c/u", color = Color3.fromRGB(220, 222, 235) })
 		end
-		table.insert(rows, { left = "Objeto al azar (Pistola y Fumigador: con su pase)", right = "", color = Color3.fromRGB(160, 162, 185) })
+		table.insert(rows, { left = "Objeto al azar (armas de pase: con su pase)", right = "", color = Color3.fromRGB(160, 162, 185) })
 	end
 	local top, bottom = 0.1, 0.86
 	local h = (bottom - top) / #rows

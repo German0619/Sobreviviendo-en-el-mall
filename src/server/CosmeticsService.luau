@@ -7,7 +7,7 @@
 --   los objetos aleatorios pagados (PaidRandomRestricted), solo se puede girar con
 --   diamantes ganados jugando, y el giro con Robux no se vende.
 -- * Compra directa: cada skin tiene precio fijo segun su rareza (DirectPrice). Sin azar.
--- * Armas de pase (Pistola, Fumigador: Config.Cosmetics.PassSkins): sin el pase sus skins
+-- * Armas de pase (Pistola, Escopeta, Fumigador: Config.Cosmetics.PassSkins): sin el pase sus skins
 --   no salen en la caja ni se pueden comprar.
 -- * Equipar: una skin por objeto (o ninguna). El mall la lee de Skin_<objeto>.
 -- Datos: data.Skins["<objeto>:<skin>"] = true, data.EquippedSkins[objeto] = skin.

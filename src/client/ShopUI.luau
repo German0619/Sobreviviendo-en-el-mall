@@ -40,6 +40,7 @@ local ICONS = {
 	Mop = { "🧹", Color3.fromRGB(120, 200, 160) },
 	Machete = { "🔪", Color3.fromRGB(200, 200, 210) },
 	Pistol = { "🔫", Color3.fromRGB(200, 200, 210) },
+	Shotgun = { "💥", Color3.fromRGB(220, 160, 90) },
 }
 
 local function priceCaption(money: number, price: number): string

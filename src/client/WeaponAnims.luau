@@ -69,6 +69,24 @@ local ANIMS = {
 			{ 1, I },
 		}),
 	},
+	-- Escopeta: retroceso fuerte y luego el bombeo (la corredera atras y adelante)
+	Shotgun = {
+		Duration = 0.75,
+		View = keys({
+			{ 0, I },
+			{ 0.12, CFrame.new(0, 0.12, 0.5) * CFrame.Angles(rad(26), 0, rad(-4)) },
+			{ 0.4, CFrame.new(0, 0.02, 0.1) * CFrame.Angles(rad(4), 0, 0) },
+			{ 0.55, CFrame.new(0, -0.05, 0.22) * CFrame.Angles(rad(-6), 0, rad(6)) },
+			{ 0.72, CFrame.new(0, -0.02, -0.05) * CFrame.Angles(rad(-2), 0, 0) },
+			{ 1, I },
+		}),
+		Arm = keys({
+			{ 0, I },
+			{ 0.12, CFrame.Angles(rad(28), 0, 0) },
+			{ 0.55, CFrame.new(0, 0, 0.15) },
+			{ 1, I },
+		}),
+	},
 	-- Estocada con chispazo: adelante y una sacudida
 	Taser = {
 		Duration = 0.3,

@@ -77,6 +77,7 @@ local ITEM_RARITY = {
 	UVFlashlight = "Epic",
 	Machete = "Epic",
 	Pistol = "Legendary",
+	Shotgun = "Legendary",
 	Fumigator = "Legendary",
 }
 

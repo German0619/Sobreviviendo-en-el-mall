@@ -710,6 +710,13 @@ Config.ShopItems = {
 		Weapon = true,
 		PassOnly = true,
 	},
+	-- Solo con el pase Escopeta: 6 cartuchos cada noche, corto alcance
+	Shotgun = {
+		DisplayName = "Escopeta",
+		Description = "Mirilla circular: da a todos los enemigos de dentro del círculo (corto alcance). Mata a uno de nivel 1 o 2 de un tiro y de nivel 3 en 2. 6 cartuchos que se recargan cada noche.",
+		Weapon = true,
+		PassOnly = true,
+	},
 
 	-- Exclusivos del Mercader nocturno (MerchantOnly: no salen en la tienda del mall).
 	-- Van en la mochila como los demas (Config.MerchantOrder).
@@ -1072,7 +1079,7 @@ end
 -- concreto: la clave es "<objeto>:<skin>" (p. ej. "Taser:Gold"). Se equipa una por objeto.
 Config.Cosmetics = {
 	-- Objetos con skins (el orden de la coleccion) y su nombre
-	Items = { "Flashlight", "Taser", "Extinguisher", "WetFloorSign", "UVFlashlight", "Mop", "Machete", "Pistol", "Fumigator" },
+	Items = { "Flashlight", "Taser", "Extinguisher", "WetFloorSign", "UVFlashlight", "Mop", "Machete", "Pistol", "Shotgun", "Fumigator" },
 	ItemNames = {
 		Flashlight = "Linterna",
 		Taser = "Taser",
@@ -1082,11 +1089,12 @@ Config.Cosmetics = {
 		Mop = "Trapeador",
 		Machete = "Machete",
 		Pistol = "Pistola",
+		Shotgun = "Escopeta",
 		Fumigator = "Fumigador",
 	},
 	-- Al tener el pase de un arma se regala una skin de esa arma de esta rareza o mejor
 	-- (una vez por pase; tambien a quien ya lo tenia). Pesos relativos de RarityOdds.
-	PassSkins = { Pistol = "Pistol", Fumigator = "Fumigator" }, -- [pase] = objeto
+	PassSkins = { Pistol = "Pistol", Shotgun = "Shotgun", Fumigator = "Fumigator" }, -- [pase] = objeto
 	PassSkinMinRarity = "Epic",
 	-- Caja: 250 diamantes por giro (o el producto CosmeticSpin con Robux). Primero se
 	-- sortea la rareza (RarityOdds, %) y luego un objeto y una skin de esa rareza al azar.
@@ -1384,6 +1392,18 @@ Config.Weapons = {
 		MaxAimAngle = 70, -- grados entre la mirilla y hacia donde mira el personaje (anti-trampas)
 		HitStunSeconds = 0.25,
 	},
+	-- Pase Escopeta: perdigones en cono. Da a TODOS los enemigos cuyo cuerpo quede dentro
+	-- del circulo de la mirilla (SpreadAngle) hasta Range studs, sin paredes de por medio.
+	Shotgun = {
+		Uses = 6, -- cartuchos por noche (el pase los recarga al empezar cada noche)
+		Cooldown = 1.1, -- recarga lenta (bombeo)
+		Range = 25, -- corto alcance (la pistola llega a 100)
+		SpreadAngle = 4.5, -- grados del centro al borde de la mirilla circular (client/Crosshair)
+		BodyRadius = 1.2, -- el cuerpo cuenta si cualquier parte suya entra en el circulo
+		Pellets = 9, -- trazos de perdigones que se ven
+		MaxAimAngle = 70, -- como la pistola (anti-trampas)
+		HitStunSeconds = 0.5,
+	},
 }
 
 -- Armas con dano (Fase 16): vida de los enemigos y lo que pasa al matarlos.
@@ -1392,6 +1412,8 @@ Config.Combat = {
 	HitsToKill = {
 		Machete = { 3, 5, 9 },
 		Pistol = { 2, 3, 6 },
+		-- Triple de dano que la pistola (a cada enemigo dentro del circulo de la mirilla)
+		Shotgun = { 1, 1, 2 },
 	},
 	RespawnSeconds = 60, -- el muerto vuelve a aparecer lejos de los jugadores
 	KillReward = 25, -- billetes para quien lo mata
@@ -2690,6 +2712,7 @@ Config.GamePasses = {
 	InfiniteTaser = 2099530964, -- (199) creado el 2026-11-24
 	Fumigator = 2098846971, -- (350) creado el 2026-11-24
 	Pistol = 2101050207, -- (399) creado el 2026-11-26 (Fase 16)
+	Shotgun = 2102083705, -- (599) creado el 2026-11-30
 }
 
 -- Lo que se muestra en la tienda del lobby para cada pase (orden = Config.GamePassOrder)
@@ -2718,8 +2741,12 @@ Config.GamePassInfo = {
 		DisplayName = "Pistola",
 		Description = "Empiezas cada noche con una pistola de 12 balas. Apunta con la mirilla: mata a los enemigos (no a los jefes ni a la Estatua).",
 	},
+	Shotgun = {
+		DisplayName = "Escopeta",
+		Description = "Empiezas cada noche con una escopeta de 6 cartuchos. Corto alcance: da a todos los de su mirilla circular con el triple de daño que la pistola.",
+	},
 }
-Config.GamePassOrder = { "DoubleMoney", "PremiumFlashlight", "VIP", "InfiniteTaser", "Fumigator", "Pistol" }
+Config.GamePassOrder = { "DoubleMoney", "PremiumFlashlight", "VIP", "InfiniteTaser", "Fumigator", "Pistol", "Shotgun" }
 
 -- Fumigador de entidades (pase Fumigator): una vez por noche, rocia al enemigo que tengas
 -- delante (cerca) sin moverte ni recibir dano y desaparecen TODOS los de su tipo durante
@@ -2931,6 +2958,7 @@ Config.Sounds = {
 		TubeFlicker = snd("rbxassetid://9114238222", 0.35, 1.4), -- chispazo de un tubo que falla
 		Machete = snd("rbxasset://sounds/swordslash.wav", 0.9, 1.15), -- tajo del machete
 		Pistol = snd("rbxassetid://18267120562", 0.8), -- disparo de la pistola ("revolver shot")
+		Shotgun = snd("rbxassetid://18267120562", 1, 0.62), -- escopeta: el mismo disparo, mas grave y fuerte
 		EnemyHit = snd("rbxassetid://9113980319", 0.5, 1.6), -- un enemigo herido
 		EnemyKill = snd("rbxasset://sounds/HalloweenGhost.wav", 0.7, 1.3), -- un enemigo muere
 		ClawGrab = snd("rbxassetid://9113980319", 0.9, 0.75), -- La Garra se agarra a alguien

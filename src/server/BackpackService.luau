@@ -129,7 +129,7 @@ function BackpackService.Sync(player: Player)
 			tool = newTool(player, key, name, item.Description, weaponId, player:GetAttribute("Skin_" .. weaponId), function()
 				-- La pistola dispara desde el cliente (client/Crosshair manda la direccion de la
 				-- mirilla por UseWeapon): aqui no sabriamos hacia donde apunta
-				if weaponId ~= "Pistol" then
+				if weaponId ~= "Pistol" and weaponId ~= "Shotgun" then
 					WeaponService.Use(player, weaponId)
 				end
 			end)

@@ -690,16 +690,28 @@ local function rayDistance(origin: Vector3, dir: Vector3, point: Vector3): (numb
 	return (point - closest).Magnitude, t
 end
 
--- Pistola: disparo hacia la mirilla (aim = direccion de la camara del cliente).
-local function usePistol(player: Player, aim: Vector3?): boolean
-	local def = W.Pistol
+-- Punto de salida del tiro: la camara del cliente (asi va justo al centro de la mirilla),
+-- si esta cerca de su cabeza (anti-trampas); si no, la cabeza.
+local MAX_EYE_OFFSET = 4
+local function shotOrigin(player: Player, root: BasePart, from: Vector3?): Vector3
 	local character = player.Character
-	local root = getRoot(player)
 	local head = character and character:FindFirstChild("Head") :: BasePart?
+	local eye = if head then head.Position else root.Position + Vector3.new(0, 1.5, 0)
+	if typeof(from) == "Vector3" and (from - eye).Magnitude <= MAX_EYE_OFFSET then
+		return from
+	end
+	return eye
+end
+
+-- Pistola: disparo hacia la mirilla (aim = direccion de la camara del cliente, from = su
+-- posicion).
+local function usePistol(player: Player, aim: Vector3?, from: Vector3?): boolean
+	local def = W.Pistol
+	local root = getRoot(player)
 	if not root then
 		return false
 	end
-	local origin = if head then head.Position else root.Position + Vector3.new(0, 1.5, 0)
+	local origin = shotOrigin(player, root, from)
 	-- Direccion: la de la mirilla si es valida (no mas de MaxAimAngle respecto a donde
 	-- mira el personaje), si no hacia delante
 	local forward = root.CFrame.LookVector
@@ -782,30 +794,142 @@ local function usePistol(player: Player, aim: Vector3?): boolean
 	return true -- gasta la bala acierte o no
 end
 
--- Pase Pistola: 12 balas al empezar cada noche (recarga la que lleve o le da una).
-function WeaponService.GivePassPistol(player: Player)
-	if player:GetAttribute("Pass_Pistol") ~= true then
-		return
+-- Escopeta: perdigones en cono hacia la mirilla. Da a TODOS los enemigos cuyo cuerpo entre
+-- en el circulo (SpreadAngle) hasta Range studs y sin pared de por medio.
+local function useShotgun(player: Player, aim: Vector3?, from: Vector3?): boolean
+	local def = W.Shotgun
+	local root = getRoot(player)
+	if not root then
+		return false
 	end
+	local origin = shotOrigin(player, root, from)
+	-- Direccion de la mirilla (como la pistola: si no es valida, hacia delante)
+	local forward = root.CFrame.LookVector
+	local dir = forward
+	if typeof(aim) == "Vector3" and aim.Magnitude > 0.5 then
+		local unit = aim.Unit
+		local flatAim = Vector3.new(unit.X, 0, unit.Z)
+		local flatFwd = Vector3.new(forward.X, 0, forward.Z)
+		if flatAim.Magnitude < 0.05 or flatFwd.Magnitude < 0.05 or flatAim.Unit:Dot(flatFwd.Unit) >= math.cos(math.rad(def.MaxAimAngle)) then
+			dir = unit
+		end
+	end
+	local spread = math.rad(def.SpreadAngle)
+	local params = rayParams(player)
+
+	-- Enemigos alcanzados: algun punto de su cuerpo dentro del cono (contando su anchura)
+	local enemies = enemyService()
+	local hits = {}
+	for _, enemy in DefenseService.GetEnemies() do
+		if enemies.CanBeDamaged(enemy) then
+			local model = enemy.Model :: Model
+			local pivot = model:GetPivot().Position
+			local height = enemy.Height or 6
+			for _, dy in { -height * 0.3, 0, height * 0.3 } do
+				local point = pivot + Vector3.new(0, dy, 0)
+				local offset = point - origin
+				local dist = offset.Magnitude
+				if dist > 0.1 and dist <= def.Range + def.BodyRadius then
+					local angle = math.acos(math.clamp(dir:Dot(offset.Unit), -1, 1))
+					local margin = math.atan(def.BodyRadius / dist)
+					if angle <= spread + margin then
+						-- Sin pared de por medio
+						local wall = Workspace:Raycast(origin, offset, params)
+						if not wall or (wall.Position - origin).Magnitude >= dist - 1.5 then
+							table.insert(hits, { Enemy = enemy, Point = point })
+							break
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- Perdigones: trazos repartidos por el cono, cada uno hasta la pared o el alcance
+	local tracerColor = Color3.fromRGB(255, 215, 120)
+	local flashColor = Color3.fromRGB(255, 185, 90)
+	local gunSkin = Config.getSkinEffect(player, "Shotgun")
+	if gunSkin then
+		tracerColor = tracerColor:Lerp(gunSkin, Config.SkinEffects.TracerTint)
+		flashColor = flashColor:Lerp(gunSkin, Config.SkinEffects.TracerTint)
+	end
+	local mouth = origin + dir * 2.5 -- (por delante de la camara: no tapa la vista)
+	local basis = CFrame.lookAt(Vector3.zero, dir)
+	for i = 1, def.Pellets do
+		-- Angulo al azar dentro del circulo (mas densos hacia el centro)
+		local r = spread * math.sqrt(math.random()) * 0.95
+		local theta = (i / def.Pellets) * math.pi * 2 + math.random() * 0.5
+		local pelletDir = (basis * CFrame.Angles(math.sin(theta) * r, math.cos(theta) * r, 0)).LookVector
+		local wall = Workspace:Raycast(mouth, pelletDir * def.Range, params)
+		local endPoint = if wall then wall.Position else mouth + pelletDir * def.Range
+		local length = (endPoint - mouth).Magnitude
+		local tracer = part({
+			Name = "Pellet",
+			Size = Vector3.new(0.05, 0.05, math.max(length, 0.1)),
+			CFrame = CFrame.lookAt((mouth + endPoint) / 2, endPoint),
+			Material = Enum.Material.Neon,
+			Color = tracerColor,
+			Transparency = 0.3,
+		})
+		tracer.Parent = propsFolder()
+		TweenService:Create(tracer, TweenInfo.new(0.1), { Transparency = 1 }):Play()
+		task.delay(0.12, function()
+			tracer:Destroy()
+		end)
+	end
+	-- Fogonazo grande (siempre) y, con skin, sus destellos en la boca y en cada impacto
+	if not SkinBurst.Emit(player, "Shotgun", mouth, dir, 0.7) then
+		SkinBurst.Flash(mouth, flashColor, 0.6)
+	end
+	local light = Instance.new("PointLight")
+	light.Color = flashColor
+	light.Range = 20
+	light.Brightness = 5
+	local holder = part({ Name = "ShotgunFlash", Size = Vector3.new(0.2, 0.2, 0.2), CFrame = CFrame.new(mouth), Transparency = 1 })
+	light.Parent = holder
+	holder.Parent = propsFolder()
+	task.delay(0.1, function()
+		holder:Destroy()
+	end)
+
+	for _, hit in hits do
+		SkinBurst.Emit(player, "Shotgun", hit.Point, nil, 0.5)
+		local enemy = hit.Enemy
+		local _, killed = enemies.Damage(enemy, "Shotgun", player)
+		if not killed and enemy.Model and enemy.Model.Parent then
+			DefenseService.Stun(enemy.Model, def.HitStunSeconds)
+		end
+	end
+	return true -- gasta el cartucho acierte o no
+end
+
+-- Armas de pase: [pase] = arma. Cada noche empiezas con ella y sus usos llenos.
+local PASS_WEAPONS = { Pistol = "Pistol", Shotgun = "Shotgun" }
+
+-- Pase Pistola / Escopeta: balas al empezar cada noche (recarga la que lleve o le da una).
+function WeaponService.GivePassWeapons(player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	local entry = ownedOf(player).Pistol
-	if entry then
-		entry.Uses = W.Pistol.Uses
-		publish(player, "Pistol")
-	else
-		local previous = WeaponService.Get(player)
-		WeaponService.Equip(player, "Pistol")
-		-- (no le cambia el arma activa que ya tenia)
-		if previous then
-			WeaponService.SetActive(player, previous)
+	for passName, weaponId in PASS_WEAPONS do
+		if player:GetAttribute("Pass_" .. passName) == true then
+			local entry = ownedOf(player)[weaponId]
+			if entry then
+				entry.Uses = W[weaponId].Uses
+				publish(player, weaponId)
+			else
+				local previous = WeaponService.Get(player)
+				WeaponService.Equip(player, weaponId)
+				-- (no le cambia el arma activa que ya tenia)
+				if previous then
+					WeaponService.SetActive(player, previous)
+				end
+			end
 		end
 	end
 end
-
 ----------------------------------------------------------------------
 -- Uso
 ----------------------------------------------------------------------
@@ -818,6 +942,7 @@ local USES = {
 	Mop = useMop,
 	Machete = useMachete,
 	Pistol = usePistol,
+	Shotgun = useShotgun,
 }
 
 -- Sonido de cada arma al usarla (Config.Sounds.Sfx), en 3D desde quien la usa
@@ -829,11 +954,12 @@ local USE_SOUNDS = {
 	Mop = "Mop",
 	Machete = "Machete",
 	Pistol = "Pistol",
+	Shotgun = "Shotgun",
 }
 
 -- weaponId: la de la herramienta que se uso; nil = la activa ([R]).
--- aim: direccion de la mirilla (camara del cliente), solo para la pistola.
-function WeaponService.Use(player: Player, weaponId: string?, aim: Vector3?)
+-- aim / from: direccion y posicion de la camara del cliente (pistola y escopeta).
+function WeaponService.Use(player: Player, weaponId: string?, aim: Vector3?, from: Vector3?)
 	weaponId = weaponId or WeaponService.Get(player)
 	local entry = weaponId and ownedOf(player)[weaponId]
 	if not weaponId or not entry then
@@ -850,7 +976,7 @@ function WeaponService.Use(player: Player, weaponId: string?, aim: Vector3?)
 		return
 	end
 	local fn = USES[weaponId]
-	local ok, used = pcall(fn, player, aim)
+	local ok, used = pcall(fn, player, aim, from)
 	if not ok then
 		warn("[WeaponService] Error usando", weaponId, used)
 		return
@@ -873,21 +999,21 @@ end
 function WeaponService.Start()
 	-- (weaponId, aim): el cliente manda el arma de la herramienta (o nil = la activa) y la
 	-- direccion de su camara (la usa la pistola para apuntar con la mirilla)
-	Remotes.event("UseWeapon").OnServerEvent:Connect(function(player: Player, weaponId: any, aim: any)
+	Remotes.event("UseWeapon").OnServerEvent:Connect(function(player: Player, weaponId: any, aim: any, from: any)
 		local now = os.clock()
 		if lastUse[player] and now - lastUse[player] < 0.2 then
 			return
 		end
 		lastUse[player] = now
 		local id = if type(weaponId) == "string" and W[weaponId] then weaponId else nil
-		WeaponService.Use(player, id, if typeof(aim) == "Vector3" then aim else nil)
+		WeaponService.Use(player, id, if typeof(aim) == "Vector3" then aim else nil, if typeof(from) == "Vector3" then from else nil)
 	end)
 
-	-- Pase Pistola: balas al empezar cada noche (y si lo compra a mitad de noche)
+	-- Pases Pistola / Escopeta: municion al empezar cada noche (y si lo compra a mitad de noche)
 	GameState.Folder:GetAttributeChangedSignal("Phase"):Connect(function()
 		if GameState.Folder:GetAttribute("Phase") == "Night" then
 			for _, player in Players:GetPlayers() do
-				WeaponService.GivePassPistol(player)
+				WeaponService.GivePassWeapons(player)
 			end
 		end
 	end)
@@ -899,11 +1025,13 @@ function WeaponService.Start()
 				WeaponService.SetUV(player, false)
 			end
 		end)
-		player:GetAttributeChangedSignal("Pass_Pistol"):Connect(function()
-			if GameState.Folder:GetAttribute("Phase") == "Night" then
-				WeaponService.GivePassPistol(player)
-			end
-		end)
+		for passName in PASS_WEAPONS do
+			player:GetAttributeChangedSignal("Pass_" .. passName):Connect(function()
+				if GameState.Folder:GetAttribute("Phase") == "Night" then
+					WeaponService.GivePassWeapons(player)
+				end
+			end)
+		end
 		-- Pase Taser infinito comprado durante la partida: el taser que lleva pasa a infinito
 		player:GetAttributeChangedSignal("Pass_InfiniteTaser"):Connect(function()
 			local entry = ownedOf(player).Taser

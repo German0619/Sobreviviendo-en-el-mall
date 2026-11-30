@@ -384,7 +384,7 @@ local function buildBox(body: Frame)
 		end
 	end
 	label(box, "Note", UDim2.fromScale(0.9, 0.06), UDim2.fromScale(0.05, 0.925), 13, {
-		Text = string.format("Objeto al azar (linterna o arma; Pistola y Fumigador solo con su pase). Si sale repetida: +%d %s", C.DuplicateRefund, DIAMOND),
+		Text = string.format("Objeto al azar (linterna o arma; Pistola, Escopeta y Fumigador solo con su pase). Si sale repetida: +%d %s", C.DuplicateRefund, DIAMOND),
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
