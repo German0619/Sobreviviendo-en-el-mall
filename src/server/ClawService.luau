@@ -28,6 +28,7 @@ local MissionService = require(script.Parent.MissionService)
 local DefenseService = require(script.Parent.DefenseService)
 local SfxService = require(script.Parent.SfxService)
 local BestiaryService = require(script.Parent.BestiaryService)
+local RadioHints = require(script.Parent.RadioHints)
 
 local ClawService = {}
 
@@ -254,6 +255,9 @@ local function startNight()
 	fails = 0
 	completedBy = {}
 	debugPrint(string.format("noche %d (%s)", night, if unlocked() then "activa" else "aun no sale"))
+	if unlocked() then
+		RadioHints.EntityAppeared("Claw") -- pista por radio a quien aun no la conozca
+	end
 	-- Prueba: agarrar sola al empezar la noche
 	local delaySeconds = Config.Debug.ClawGrabOnStart
 	if delaySeconds and RunService:IsStudio() then

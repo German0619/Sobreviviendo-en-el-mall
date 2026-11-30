@@ -573,6 +573,11 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - [HECHO] (probado jugando) Cada tarea nueva elige su tipo como antes, pero el punto se sortea con peso 1 si está a 250 studs o menos de algún jugador vivo (otra planta suma 60) y 0,25 si está más lejos (`Config.MissionSpawn.NearDistance / FloorPenalty / FarWeight`, `MissionService.pickSpot`). Con el grupo separado salen cerca de cualquiera de ellos.
 - Prueba: noche normal; en la salida, `[Tareas] punto CERCA (zona) · N de M puntos libres cerca de alguien`. Con estos valores deberían salir cerca ~4 de cada 5 si la mitad de los puntos están cerca.
 
+**Entidades repartidas y pistas por radio** (pedido el 2026-11-30, punto 4 de la revisión de jugabilidad: muchas entidades nuevas juntas en las noches 3-6 y sin pistas).
+- [HECHO] (probado jugando) **Calendario nuevo** (`UnlockNight` en `Config.Enemies`): una entidad nueva por noche hasta la 4 y luego unas dos. Carrito 3, Eco 4, Globo y Cajero 6, Rastro y Estatua 7, Polillas y Vigilante 8, Reflejo y Mímico 9, Ducto y Cazador 11, Megafonía 12. `Config.Bestiary.Order` sigue ese orden y la noche de cada entrada del bestiario se saca del desbloqueo real (no se desfasa si se cambia).
+- [HECHO] (probado jugando) **Pistas por radio** (`server/RadioHints`, `Config.RadioHints`): la primera vez en la partida que aparece una entidad que un jugador aún no tiene en su bestiario, "Seguridad" le dice por radio una frase que insinúa la contramedida sin nombrarla (aviso nuevo tipo `radio` en `client/Alerts`). Una vez por jugador y entidad; si salen varias, van en cola (`Delay` 6 s, `Gap` 8 s). La llaman `EnemyService` al aparecer un enemigo y `ClawService` al empezar una noche en que La Garra ya actúa.
+- Prueba (ya devuelto a lo normal): `Config.Debug.StartNight = 4` y `StudioBestiary = "Empty"`.
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

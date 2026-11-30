@@ -41,6 +41,7 @@ local KINDS = {
 	info = { Color = C.Info, Glyph = "i", Pitch = 1.2 },
 	event = { Color = C.Event, Glyph = "★", Pitch = 1.0 },
 	mission = { Color = C.Accent, Glyph = "+", Pitch = 1.35 },
+	radio = { Color = Color3.fromRGB(120, 205, 175), Glyph = "»", Pitch = 0.9 }, -- pistas de Seguridad (RadioHints)
 }
 
 local EVENT_KINDS = {

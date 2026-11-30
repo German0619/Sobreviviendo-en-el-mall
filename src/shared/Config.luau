@@ -18,7 +18,7 @@ Config.Debug = {
 	BuildTestMap = true, -- construye el mall (MallBuilder) o el lobby si el place no tiene uno propio
 	-- true = la partida empieza sola en cuanto hay alguien (sin esperar a que el anfitrion pulse Iniciar)
 	AutoStart = false,
-	StartNight = 1, -- pon 2 (Apagon), 3 (Eco), 5 (Rastro) o 7 (Vigilante) para probarlos desde el inicio
+	StartNight = 1, -- pon 2 (Apagon), 4 (Eco), 7 (Rastro, Estatua) u 8 (Vigilante) para probarlos desde el inicio
 	OnlyEnemies = nil :: { string }?, -- ej. { "Echo" }: solo salen esos tipos (para probar uno)
 	Tier3MaxOverride = nil :: number?, -- ej. 3: permite varios de nivel 3 a la vez (para probarlos)
 	MissionGoalOverride = nil :: number?, -- ej. 2: tareas necesarias para pasar la noche (para probar)
@@ -1791,7 +1791,7 @@ Config.Enemies = {
 	-- Carrito: si te ve en linea recta tiembla y embiste. Apartate; si choca con una pared queda aturdido.
 	Cart = {
 		DisplayName = "Carrito",
-		UnlockNight = 2,
+		UnlockNight = 3,
 		Tier = 1,
 		MaxPerFloor = 2,
 		Speed = 9, -- buscando / patrullando (x0.6)
@@ -1808,7 +1808,7 @@ Config.Enemies = {
 	-- Reventarlo de lejos (taser, destello, porrazo, trapeador) no hace ruido.
 	Balloon = {
 		DisplayName = "Globo",
-		UnlockNight = 3,
+		UnlockNight = 6,
 		Tier = 1,
 		MaxPerFloor = 2,
 		HoverHeight = 6,
@@ -1826,7 +1826,7 @@ Config.Enemies = {
 	-- Apagar la linterna las despista; una bengala o un petardo las atrae; el destello las dispersa.
 	Moth = {
 		DisplayName = "Polillas",
-		UnlockNight = 4,
+		UnlockNight = 8,
 		Tier = 1,
 		MaxPerFloor = 2,
 		Speed = 6, -- revoloteando
@@ -1843,7 +1843,7 @@ Config.Enemies = {
 	-- instante. Si te alcanza, golpea y se esfuma. (Anda con las animaciones de Roblox, no EnemyAnimator.)
 	Echo = {
 		DisplayName = "Eco",
-		UnlockNight = 3,
+		UnlockNight = 4,
 		Tier = 2,
 		MaxPerFloor = 2,
 		Speed = 8, -- acechando
@@ -1861,7 +1861,7 @@ Config.Enemies = {
 	-- sale y te persigue un rato. La linterna UV lo marca; el destello lo devuelve al cristal.
 	Reflection = {
 		DisplayName = "Reflejo",
-		UnlockNight = 4,
+		UnlockNight = 9,
 		Tier = 2,
 		MaxPerFloor = 1,
 		LurkRange = 45, -- elige vidrios a esta distancia de algun jugador
@@ -1881,7 +1881,7 @@ Config.Enemies = {
 	-- de una rejilla, la hace temblar y cae sobre ti. Caminar sin correr cerca de las rejillas lo evita.
 	Duct = {
 		DisplayName = "Ducto",
-		UnlockNight = 5,
+		UnlockNight = 11,
 		Tier = 2,
 		MaxPerFloor = 1,
 		CrawlSpeed = 14, -- por dentro del techo
@@ -1900,7 +1900,7 @@ Config.Enemies = {
 	-- (destello, porrazo, taser, trapeador) antes de que escape, recuperas el dinero.
 	Cashier = {
 		DisplayName = "Cajero",
-		UnlockNight = 4,
+		UnlockNight = 6,
 		Tier = 2,
 		MaxPerFloor = 1,
 		Speed = 10, -- patrullando
@@ -1919,7 +1919,7 @@ Config.Enemies = {
 	-- una alarma que atrae a los enemigos. Las falsas NO salen en tu lista de tareas.
 	Intercom = {
 		DisplayName = "Megafonía",
-		UnlockNight = 6,
+		UnlockNight = 12,
 		Tier = 2,
 		MaxPerFloor = 1,
 		FirstDelay = 20, -- segundos hasta el primer anuncio
@@ -1935,7 +1935,7 @@ Config.Enemies = {
 	-- Limpiar los derrames lo mantiene a raya. Cada derrame sin limpiar lo hace mas rapido.
 	Tracker = {
 		DisplayName = "Rastro",
-		UnlockNight = 5,
+		UnlockNight = 7,
 		Tier = 2,
 		MaxPerFloor = 1,
 		Speed = 10, -- patrullando
@@ -1952,7 +1952,7 @@ Config.Enemies = {
 	-- el porrazo, el taser ni los petardos: SOLO la frena la luz de una bengala.
 	Statue = {
 		DisplayName = "Estatua",
-		UnlockNight = 6,
+		UnlockNight = 7,
 		Tier = 3,
 		MaxPerFloor = 1,
 		MaxTotal = 1, -- solo hay una estatua
@@ -1976,7 +1976,7 @@ Config.Enemies = {
 	-- luces parpadean y gotea; la linterna UV la delata y el destello la hace enseñar los dientes.
 	Mimic = {
 		DisplayName = "Mímico",
-		UnlockNight = 8,
+		UnlockNight = 9,
 		Tier = 3,
 		MaxPerFloor = 1,
 		MaxTotal = 2,
@@ -1992,7 +1992,7 @@ Config.Enemies = {
 	-- Ignora a los demas. Reunirte con otro jugador (o esconderte lejos de el) rompe la marca.
 	Hunter = {
 		DisplayName = "Cazador",
-		UnlockNight = 9,
+		UnlockNight = 11,
 		Tier = 3,
 		MaxPerFloor = 1,
 		MaxTotal = 1,
@@ -2053,7 +2053,7 @@ Config.Enemies = {
 	-- Esquiva sus haces rojos o ciega las camaras con el destello.
 	Watcher = {
 		DisplayName = "Vigilante",
-		UnlockNight = 7,
+		UnlockNight = 8,
 		Tier = 3,
 		MaxPerFloor = 1,
 		Speed = 11,
@@ -2105,11 +2105,12 @@ Config.Bestiary = {
 		Collector = "rbxassetid://117257794026492",
 		Central = "rbxassetid://130370274494055",
 	} :: { [string]: string },
+	-- Por orden de llegada (calendario del 2026-11-30: una nueva por noche hasta la 4, luego dos)
 	Order = {
-		"Mannequin", "Blackout", "Cart", "Balloon", "Echo",
-		"Claw", "Moth", "Reflection", "Cashier", "Duct",
-		"Tracker", "Luni", "Intercom", "Statue", "Watcher",
-		"Mimic", "Hunter", "Manager", "Collector", "Central",
+		"Mannequin", "Blackout", "Cart", "Claw", "Echo",
+		"Luni", "Balloon", "Cashier", "Tracker", "Statue",
+		"Moth", "Watcher", "Reflection", "Mimic", "Manager",
+		"Duct", "Hunter", "Intercom", "Collector", "Central",
 	},
 	Entries = {
 		Mannequin = {
@@ -2126,19 +2127,19 @@ Config.Bestiary = {
 		},
 		Cart = {
 			Name = "Carrito",
-			Night = 2,
+			Night = 3,
 			Description = "Un carrito de la compra poseído que embiste en línea recta.",
 			Counter = "Cuando tiemble, apártate de su camino. Si choca contra una pared, queda aturdido.",
 		},
 		Balloon = {
 			Name = "Globo",
-			Night = 3,
+			Night = 6,
 			Description = "Un globo que flota quieto en los pasillos. Si se hincha demasiado, revienta.",
 			Counter = "No lo mires fijamente: el estallido atrae a todos los enemigos. Reviéntalo de lejos.",
 		},
 		Echo = {
 			Name = "Eco",
-			Night = 3,
+			Night = 4,
 			Description = "Copia el aspecto de tus compañeros (o el tuyo si juegas solo) para acercarse.",
 			Counter = "Si un \"compañero\" se te acerca sin decir nada, alúmbralo con la linterna: desaparece.",
 		},
@@ -2150,31 +2151,31 @@ Config.Bestiary = {
 		},
 		Moth = {
 			Name = "Polillas",
-			Night = 4,
+			Night = 8,
 			Description = "Un enjambre que persigue las linternas encendidas y les chupa la batería.",
 			Counter = "Apaga la linterna para despistarlas, o lánzales una bengala o un petardo.",
 		},
 		Reflection = {
 			Name = "Reflejo",
-			Night = 4,
+			Night = 9,
 			Description = "Vive dentro de los vidrios y los espejos del mall. Sale si lo miras.",
 			Counter = "Si ves una silueta en un cristal, no la mires fijamente. El destello lo devuelve al vidrio.",
 		},
 		Cashier = {
 			Name = "Cajero",
-			Night = 4,
+			Night = 6,
 			Description = "No hace daño: va a por quien lleve más billetes y le roba una parte.",
 			Counter = "Atúrdelo mientras huye (destello, porrazo, taser...) y te quedas con todo lo que robó.",
 		},
 		Duct = {
 			Name = "Ducto",
-			Night = 5,
+			Night = 11,
 			Description = "Se arrastra por dentro del techo. Se le oye moverse en las rejillas.",
 			Counter = "Si oyes ruido arriba, camina sin correr: correr cerca de una rejilla lo hace caer sobre ti.",
 		},
 		Tracker = {
 			Name = "Rastro",
-			Night = 5,
+			Night = 7,
 			Description = "Huele los derrames. A quien pisa uno lo sigue a donde vaya, incluso a un escondite.",
 			Counter = "Limpia los derrames y no los pises. El extintor tapa tu olor.",
 		},
@@ -2187,31 +2188,31 @@ Config.Bestiary = {
 		},
 		Intercom = {
 			Name = "Megafonía",
-			Night = 6,
+			Night = 12,
 			Description = "La voz de los altavoces pone marcas de tareas que no existen.",
 			Counter = "Si ves una marca de tarea que no está en tu lista, no vayas: es una trampa que atrae a los enemigos. La linterna UV la delata.",
 		},
 		Statue = {
 			Name = "Estatua",
-			Night = 6,
+			Night = 7,
 			Description = "La estatua de la fuente despierta y te sigue sin descanso, aunque haya paredes.",
 			Counter = "Es lenta: déjala atrás. Nada la detiene salvo la luz de una bengala.",
 		},
 		Watcher = {
 			Name = "Vigilante",
-			Night = 7,
+			Night = 8,
 			Description = "Patrulla el mall y ve a través de las cámaras de seguridad.",
 			Counter = "Evita los haces rojos de las cámaras o ciégalas con el destello.",
 		},
 		Mimic = {
 			Name = "Mímico",
-			Night = 8,
+			Night = 9,
 			Description = "Una de las máquinas expendedoras está viva y muerde.",
 			Counter = "Si sus luces parpadean o gotea, no compres en ella. La linterna UV la delata.",
 		},
 		Hunter = {
 			Name = "Cazador",
-			Night = 9,
+			Night = 11,
 			Description = "Marca al jugador que esté más solo y lo persigue sabiendo siempre dónde está.",
 			Counter = "Si te marca, reúnete con tu equipo o escóndete lejos de él.",
 		},
@@ -2237,6 +2238,45 @@ Config.Bestiary = {
 			Counter = "Reinicien sus servidores casi a la vez: tendrán que separarse por plantas.",
 		},
 	},
+}
+
+-- La noche de cada entrada sale del desbloqueo real (Config.Enemies / Config.Claw), asi el
+-- panel ("Aparece desde la noche X") no se desfasa si se cambia el calendario.
+for id, entry in Config.Bestiary.Entries do
+	local enemy = Config.Enemies[id]
+	if enemy and enemy.UnlockNight then
+		entry.Night = enemy.UnlockNight
+	elseif id == "Claw" then
+		entry.Night = Config.Claw.UnlockNight
+	end
+end
+
+-- Pistas por radio (server/RadioHints, 2026-11-30): la primera vez en la partida que sale
+-- una entidad que aun NO tienes en el bestiario, "Seguridad" dice una frase que insinua la
+-- contramedida sin nombrarla. Delay: segundos tras aparecer; Gap: separacion minima entre
+-- dos pistas al mismo jugador (si salen varias a la vez, van en cola).
+Config.RadioHints = {
+	Delay = 6,
+	Gap = 8,
+	Speaker = "Seguridad",
+	Lines = {
+		Mannequin = "Algo se mueve en los escaparates cuando nadie mira. No le quites ojo.",
+		Blackout = "Las luces se apagan solas en algunas zonas... y a esa sombra no le gusta la linterna.",
+		Cart = "Se oyen ruedas por los pasillos. Si algo tiembla delante de ti, apártate.",
+		Claw = "Cada tarea que se pierde, algo la apunta. Y se la cobra al que menos haya trabajado.",
+		Echo = "Si un compañero se te acerca sin decir nada, ilumínale la cara antes de dejarlo llegar.",
+		Balloon = "Hay globos flotando en los pasillos. No te quedes mirándolos.",
+		Cashier = "Alguien va detrás del dinero. Si te roba, no lo dejes escapar sin un buen susto.",
+		Tracker = "Algo olfatea los derrames. Mejor no pisarlos... y limpiarlos.",
+		Statue = "La fuente está vacía. Es lenta, pero no se cansa: solo la luz de una bengala la para.",
+		Moth = "Algo revolotea buscando la luz. Si te persigue, apaga la linterna.",
+		Watcher = "Las cámaras se han encendido solas. Si ves un haz rojo, no te pongas delante.",
+		Reflection = "No te quedes mirando los cristales. Hay alguien al otro lado.",
+		Mimic = "No te fíes de todas las máquinas expendedoras. Si una parpadea o gotea, no compres.",
+		Duct = "Algo se arrastra por el techo. Cerca de las rejillas, no corras.",
+		Hunter = "Esta noche algo va a por quien ande solo. No se separen.",
+		Intercom = "La megafonía dice cosas raras. Fíate solo de tu lista de tareas.",
+	} :: { [string]: string },
 }
 
 ----------------------------------------------------------------------

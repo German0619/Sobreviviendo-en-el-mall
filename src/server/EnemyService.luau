@@ -28,6 +28,7 @@ local DefenseService = require(script.Parent.DefenseService)
 local SpawnDirector = require(script.Parent.SpawnDirector)
 local SfxService = require(script.Parent.SfxService)
 local RunState = require(script.Parent.RunState)
+local RadioHints = require(script.Parent.RadioHints)
 
 local EnemiesFolder = ServerScriptService:WaitForChild("Enemies")
 local Common = require(EnemiesFolder.Common)
@@ -252,6 +253,7 @@ local function spawnEnemy(enemyType: string, ctx, floor: number?, at: Vector3?)
 		end
 	end
 	table.insert(activeEnemies, enemy)
+	RadioHints.EntityAppeared(enemyType) -- pista por radio a quien aun no la conozca (Config.RadioHints)
 
 	-- El Vigilante ve por las camaras: se encienden cuando aparece el primero
 	if enemyType == "Watcher" and not camerasStarted then
