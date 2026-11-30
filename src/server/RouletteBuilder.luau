@@ -426,6 +426,57 @@ local function buildFrame(model: Model, frame: CFrame, def: any)
 	static.Parent = model
 end
 
+-- Tiro afortunado (Robux): pedestal mas bajo con boton verde, a la derecha de la consola
+-- (mirando a la rueda). El cliente (LobbyRoulettes) pone el precio y pide la compra.
+local LUCKY_GREEN = Color3.fromRGB(70, 200, 110)
+local function buildLuckyConsole(console: Model, frame: CFrame, z: number, floorY: number)
+	local x = 3.4
+	local at = function(y: number): CFrame
+		return frame * CFrame.new(x, floorY + y, z)
+	end
+	part(console, "LuckyPedestal", Vector3.new(2.2, 2.6, 1.6), at(1.3), Color3.fromRGB(36, 34, 40), Enum.Material.Granite, {
+		MaterialVariant = "LobbyGranite1",
+	})
+	part(console, "LuckyTop", Vector3.new(2.4, 0.2, 1.8), at(2.7), GOLD, Enum.Material.Metal, { Reflectance = 0.2 })
+	part(console, "LuckyStripe", Vector3.new(2.22, 0.18, 1.62), at(0.5), LUCKY_GREEN, Enum.Material.Neon, { CastShadow = false })
+	cylinder(console, "LuckyButtonRing", 1.3, 0.16, at(2.88) * AXIS_Y, Color3.fromRGB(30, 30, 34), Enum.Material.Metal)
+	local button = cylinder(console, "LuckyButton", 1.0, 0.3, at(3.0) * AXIS_Y, LUCKY_GREEN, Enum.Material.SmoothPlastic, {
+		Reflectance = 0.15,
+	})
+	local light = Instance.new("PointLight")
+	light.Range = 5
+	light.Brightness = 0.8
+	light.Color = LUCKY_GREEN
+	light.Parent = button
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "LuckyPrompt"
+	prompt.ActionText = "Tiro afortunado"
+	prompt.ObjectText = "🍀 Épica o superior"
+	prompt.KeyboardKeyCode = Enum.KeyCode.G
+	prompt.GamepadKeyCode = Enum.KeyCode.ButtonB
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 9
+	prompt.RequiresLineOfSight = false
+	prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
+	prompt:SetAttribute("LuckyRoulette", true)
+	prompt.Parent = button
+
+	-- Cartel en la cara que mira al jugador
+	local screen = part(console, "LuckyScreen", Vector3.new(1.9, 1.1, 0.08), frame * CFrame.new(x, floorY + 1.75, z + 0.83) * CFrame.Angles(0, math.pi, 0),
+		Color3.fromRGB(8, 10, 16), Enum.Material.Glass, { CanCollide = false, Reflectance = 0.1 })
+	local sg = surfaceText(screen, Enum.NormalId.Front, 80)
+	sg.Name = "LuckyScreenGui"
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.fromRGB(10, 22, 14)
+	bg.BorderSizePixel = 0
+	bg.Parent = sg
+	text(bg, "Action", "🍀 AFORTUNADO", UDim2.fromScale(0.9, 0.36), UDim2.fromScale(0.05, 0.08), Color3.new(1, 1, 1))
+	text(bg, "Price", "", UDim2.fromScale(0.9, 0.3), UDim2.fromScale(0.05, 0.46), LUCKY_GREEN)
+	text(bg, "Hint", "Épica o superior", UDim2.fromScale(0.9, 0.18), UDim2.fromScale(0.05, 0.78), Color3.fromRGB(190, 192, 210), Enum.Font.GothamBold)
+end
+
 local function buildConsole(model: Model, frame: CFrame, kind: string, def: any)
 	local H = RC.HubHeight
 	local z = RC.ConsoleDistance
@@ -482,6 +533,10 @@ local function buildConsole(model: Model, frame: CFrame, kind: string, def: any)
 	text(bg, "Action", "GIRAR", UDim2.fromScale(0.9, 0.34), UDim2.fromScale(0.05, 0.08), Color3.new(1, 1, 1))
 	text(bg, "Price", "", UDim2.fromScale(0.9, 0.3), UDim2.fromScale(0.05, 0.44), Color3.fromRGB(130, 225, 255))
 	text(bg, "Hint", "", UDim2.fromScale(0.9, 0.16), UDim2.fromScale(0.05, 0.78), Color3.fromRGB(190, 192, 210), Enum.Font.GothamBold)
+
+	if kind == "Classes" then
+		buildLuckyConsole(console, frame, z, floorY)
+	end
 
 	console.Parent = model
 end

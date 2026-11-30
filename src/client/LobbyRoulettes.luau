@@ -11,6 +11,7 @@
 --   * La pantalla de la consola y el [E] muestran tu precio (VIP con descuento).
 
 local CollectionService = game:GetService("CollectionService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -520,19 +521,86 @@ local function onSpinPrompt(prompt: ProximityPrompt, kind: string)
 	end
 end
 
+----------------------------------------------------------------------
+-- [G] en el boton verde: tiro afortunado (Robux)
+----------------------------------------------------------------------
+-- Pide la compra; al comprarlo, el servidor hace girar la rueda fisica con el resultado.
+
+local luckyPriceText = "…"
+
+local function luckyRestricted(): boolean
+	-- nil = aun no se sabe: se trata como restringido (igual que el servidor)
+	return player:GetAttribute("PaidRandomRestricted") ~= false
+end
+
+local function refreshLucky(model: Model)
+	local prompt = model:FindFirstChild("LuckyPrompt", true) :: ProximityPrompt?
+	if prompt then
+		-- No se ofrece donde los objetos aleatorios pagados estan restringidos
+		prompt.MaxActivationDistance = if luckyRestricted() then 0 else 9
+		prompt.ObjectText = "🍀 Épica o superior · " .. luckyPriceText
+	end
+	local gui = model:FindFirstChild("LuckyScreenGui", true)
+	local frame = gui and gui:FindFirstChildOfClass("Frame")
+	local price = frame and frame:FindFirstChild("Price") :: TextLabel?
+	if price then
+		price.Text = if luckyRestricted() then "No disponible" else luckyPriceText
+	end
+end
+
+local function refreshAllLucky()
+	for model in wheels do
+		refreshLucky(model)
+	end
+end
+
+local function onLuckyPrompt()
+	local title = "Tiro afortunado"
+	if luckyRestricted() then
+		LobbyPanels.notify(title, "En tu país el tiro afortunado no está disponible.", 4)
+		return
+	end
+	local slot = player:GetAttribute("EquippedSlot") or 1
+	if player:GetAttribute("SlotLocked_" .. slot) == true then
+		LobbyPanels.notify(title, string.format("El slot %d está bloqueado. Desbloquéalo (🔒) en el panel de clases para girar.", slot), 4)
+		return
+	end
+	Remotes.event("RequestBuyProduct"):FireServer("LuckySpin", "Wheel")
+end
+
 function LobbyRoulettes.Start()
 	ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 		local kind = prompt:GetAttribute("Roulette")
 		if type(kind) == "string" then
 			task.spawn(onSpinPrompt, prompt, kind)
+		elseif prompt:GetAttribute("LuckyRoulette") == true then
+			task.spawn(onLuckyPrompt)
 		end
 	end)
 
+	-- Precio del tiro afortunado (Robux)
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return MarketplaceService:GetProductInfo(Config.DevProducts.LuckySpin, Enum.InfoType.Product)
+		end)
+		if ok and info and info.PriceInRobux then
+			luckyPriceText = "R$ " .. info.PriceInRobux
+		else
+			luckyPriceText = "Robux"
+		end
+		refreshAllLucky()
+	end)
+	player:GetAttributeChangedSignal("PaidRandomRestricted"):Connect(refreshAllLucky)
+
+	local function setupWheel(model: Model)
+		setup(model)
+		refreshLucky(model)
+	end
 	for _, model in CollectionService:GetTagged(Tags.LobbyRoulette) do
-		task.spawn(setup, model)
+		task.spawn(setupWheel, model)
 	end
 	CollectionService:GetInstanceAddedSignal(Tags.LobbyRoulette):Connect(function(model)
-		task.spawn(setup, model)
+		task.spawn(setupWheel, model)
 	end)
 
 	-- El precio cambia con el pase VIP

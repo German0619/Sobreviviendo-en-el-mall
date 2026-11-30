@@ -72,6 +72,16 @@ local function sectorsOf(model: Model, key: string): { number }
 	return list
 end
 
+type SpinResult = {
+	message: string,
+	rarity: string?,
+	resultText: string,
+	resultItem: string?,
+	resultSkin: string?,
+	resultDuplicate: boolean,
+}
+local animateSpin: (player: Player, kind: string, model: Model, key: string, result: SpinResult) -> ()
+
 local function spinWheel(player: Player, kind: any): (boolean, string)
 	if type(kind) ~= "string" then
 		return false, "Ruleta inválida"
@@ -117,6 +127,27 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 		resultItem, resultSkin, resultDuplicate = itemId, skinId, duplicate == true
 	end
 
+	animateSpin(player, kind, model, key :: string, {
+		message = message,
+		rarity = rarity,
+		resultText = resultText,
+		resultItem = resultItem,
+		resultSkin = resultSkin,
+		resultDuplicate = resultDuplicate,
+	})
+	return true, ""
+end
+
+-- Hace girar la rueda `kind` hasta el premio `key` (el cobro y el sorteo ya estan hechos).
+animateSpin = function(player: Player, kind: string, model: Model, key: string, result: SpinResult)
+	local message = result.message
+	local rarity = result.rarity
+	local resultText = result.resultText
+	local resultItem = result.resultItem
+	local resultSkin = result.resultSkin
+	local resultDuplicate = result.resultDuplicate
+	local now = workspace:GetServerTimeNow()
+
 	-- Angulo final: varias vueltas y frena dentro del sector (no siempre en su centro)
 	local n = model:GetAttribute("Sectors") :: number
 	local sa = 360 / n
@@ -136,8 +167,12 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 	end
 
 	local prompt = model:FindFirstChild("SpinPrompt", true) :: ProximityPrompt?
+	local luckyPrompt = model:FindFirstChild("LuckyPrompt", true) :: ProximityPrompt?
 	if prompt then
 		prompt.Enabled = false
+	end
+	if luckyPrompt then
+		luckyPrompt.Enabled = false
 	end
 	model:SetAttribute("SpinFrom", from)
 	model:SetAttribute("SpinTo", to)
@@ -166,8 +201,41 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 		if prompt then
 			prompt.Enabled = true
 		end
+		if luckyPrompt then
+			luckyPrompt.Enabled = true
+		end
 	end)
-	return true, ""
+end
+
+-- Tiro afortunado comprado desde el boton 🍀 de la consola: la clase ya esta sorteada y
+-- puesta en el slot (ClassService.LuckySpin); aqui solo se hace girar la rueda fisica.
+-- Si la rueda esta ocupada, espera su turno (hasta un limite).
+local function spinLuckyOnWheel(player: Player, className: string, message: string): boolean
+	local model = wheels.Classes
+	if not model then
+		return false
+	end
+	-- Los slots y la placa no muestran la clase nueva hasta que la rueda se pare
+	player:SetAttribute("SpinRevealAt", workspace:GetServerTimeNow() + 30)
+	task.spawn(function()
+		local deadline = os.clock() + 20
+		while (busyUntil.Classes or 0) > workspace:GetServerTimeNow() and os.clock() < deadline do
+			task.wait(0.25)
+		end
+		if not player.Parent then
+			return
+		end
+		local class = Config.Classes[className]
+		animateSpin(player, "Classes", model, className, {
+			message = message,
+			rarity = class.Rarity,
+			resultText = "🍀 " .. class.DisplayName,
+			resultItem = className,
+			resultSkin = nil,
+			resultDuplicate = false,
+		})
+	end)
+	return true
 end
 
 function RouletteService.Start()
@@ -186,6 +254,7 @@ function RouletteService.Start()
 		end
 	end
 
+	ClassService.WheelLuckyHandler = spinLuckyOnWheel
 	Remotes.func("RequestWheelSpin").OnServerInvoke = function(player: Player, kind: any)
 		local t = os.clock()
 		if lastRequest[player] and t - lastRequest[player] < 0.5 then

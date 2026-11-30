@@ -36,6 +36,7 @@ local ClassService = {}
 local rng = Random.new()
 local restricted = {} -- [Player] = boolean (PaidRandomItemsRestricted)
 local lastRequest = {} -- [Player] = os.clock()
+local luckyFromWheel = {} -- [Player] = os.clock() del ultimo tiro afortunado pedido en la ruleta fisica
 
 local function notify(player: Player, message: string, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
@@ -121,9 +122,25 @@ function ClassService.LuckySpin(player: Player): boolean
 		return false
 	end
 	local message = applySpinResult(player, className)
+	-- Comprado desde el boton 🍀 de la ruleta fisica: gira esa rueda (RouletteService);
+	-- si no, se abre el panel de clases y se anima ahi
+	local fromWheel = luckyFromWheel[player]
+	luckyFromWheel[player] = nil
+	local handler = ClassService.WheelLuckyHandler
+	if fromWheel and os.clock() - fromWheel < 300 and handler and handler(player, className, message) then
+		return true
+	end
 	Remotes.event("SpinResult"):FireClient(player, className, message)
 	return true
 end
+
+-- La siguiente compra del tiro afortunado viene del boton de la ruleta fisica
+function ClassService.MarkLuckyFromWheel(player: Player)
+	luckyFromWheel[player] = os.clock()
+end
+
+-- La pone RouletteService: (player, clase, mensaje) -> true si la rueda fisica lo anima
+ClassService.WheelLuckyHandler = nil :: ((Player, string, string) -> boolean)?
 
 function ClassService.Spin(player: Player): (boolean, string, string?)
 	local data = DataService.GetData(player)
@@ -285,6 +302,7 @@ function ClassService.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		lastRequest[player] = nil
 		restricted[player] = nil
+		luckyFromWheel[player] = nil
 	end)
 end
 

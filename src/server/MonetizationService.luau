@@ -190,6 +190,10 @@ local function promptProduct(player: Player, kind: any, index: any)
 			notify(player, ClassService.LockedMessage(player), "info")
 			return
 		end
+		-- Pedido desde el boton 🍀 de la ruleta fisica: al comprarlo gira esa rueda
+		if index == "Wheel" then
+			ClassService.MarkLuckyFromWheel(player)
+		end
 		productId = Config.DevProducts.LuckySpin
 	elseif kind == "CosmeticSpin" then
 		-- Objeto aleatorio pagado: no se vende donde esta restringido
