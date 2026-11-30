@@ -121,10 +121,86 @@ local function loadPasses(player: Player)
 end
 
 ----------------------------------------------------------------------
+-- Skin de regalo con el pase de un arma (Config.Cosmetics.PassSkins)
+----------------------------------------------------------------------
+-- Una vez por pase: al comprarlo o, si ya lo tenia, la proxima vez que entra. Una skin de
+-- ese arma de rareza PassSkinMinRarity o mejor (pesos de RarityOdds), mejor una que no
+-- tenga; queda equipada.
+
+local rng = Random.new()
+
+local function rollPassSkin(data, itemId: string): string?
+	local C = Config.Cosmetics
+	local minOrder = Config.Rarities[C.PassSkinMinRarity].Order
+	local weights = {}
+	for rarity, weight in C.RarityOdds do
+		if Config.Rarities[rarity] and Config.Rarities[rarity].Order >= minOrder then
+			weights[rarity] = weight
+		end
+	end
+	local Util = require(Shared.Util)
+	local rarity = Util.weightedRandom(weights, rng)
+	local function pick(onlyNew: boolean, anyRarity: boolean): string?
+		local list = {}
+		for _, skinId in Config.SkinOrder do
+			local skin = Config.Skins[skinId]
+			local okRarity = if anyRarity then Config.Rarities[skin.Rarity].Order >= minOrder else skin.Rarity == rarity
+			local owned = (data.Skins or {})[itemId .. ":" .. skinId] == true
+			if okRarity and (not onlyNew or not owned) then
+				table.insert(list, skinId)
+			end
+		end
+		return if #list > 0 then list[rng:NextInteger(1, #list)] else nil
+	end
+	-- La rareza sorteada sin repetir; si ya las tiene todas, cualquier otra epica o mejor
+	-- que no tenga; y si las tiene todas, una al azar de la rareza sorteada
+	return pick(true, false) or pick(true, true) or pick(false, false)
+end
+
+local function givePassSkin(player: Player, passName: string)
+	local itemId = Config.Cosmetics.PassSkins[passName]
+	if not itemId then
+		return
+	end
+	local DataService = require(script.Parent.DataService) :: any
+	local data = DataService.WaitForData(player, 60)
+	if not data or (data.PassSkinsGiven or {})[passName] then
+		return
+	end
+	local skinId = rollPassSkin(data, itemId)
+	if not skinId then
+		return
+	end
+	DataService.Update(player, function(d)
+		d.Skins = d.Skins or {}
+		d.Skins[itemId .. ":" .. skinId] = true
+		d.EquippedSkins = d.EquippedSkins or {}
+		d.EquippedSkins[itemId] = skinId
+		d.PassSkinsGiven = d.PassSkinsGiven or {}
+		d.PassSkinsGiven[passName] = true
+	end)
+	DataService.Save(player)
+	local skin = Config.Skins[skinId]
+	notify(
+		player,
+		string.format("¡Regalo del pase! Skin %s · %s (%s), ya equipada.", Config.Cosmetics.ItemNames[itemId], skin.DisplayName, Config.Rarities[skin.Rarity].DisplayName),
+		"good"
+	)
+	if Place.IsLobby then
+		-- Ventana del premio con la vista 3D (client/RewardPopup)
+		Remotes.event("CosmeticResult"):FireClient(player, itemId, skinId, false)
+	end
+end
+
+----------------------------------------------------------------------
 -- Arranque
 ----------------------------------------------------------------------
 
 function PassService.Start()
+	PassService.Granted:Connect(function(player: Player, passName: string)
+		task.spawn(givePassSkin, player, passName)
+	end)
+
 	Remotes.event("RequestBuyPass").OnServerEvent:Connect(function(player: Player, passName: any)
 		if type(passName) ~= "string" or Config.GamePasses[passName] == nil then
 			return

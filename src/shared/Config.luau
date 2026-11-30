@@ -49,6 +49,10 @@ Config.Debug = {
 	StudioBestiary = nil :: string?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
+	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
+	-- el mall (con StudioReadOnlyData lo comprado en el lobby no llega al mall). nil = nada.
+	-- (ej. { Pistol = "Phoenix", Machete = "Galaxy", Taser = "Inferno" })
+	StudioSkins = nil :: { [string]: string }?,
 }
 
 ----------------------------------------------------------------------
@@ -1051,6 +1055,9 @@ Config.SkinEffects = {
 	UVTint = 0.5, -- el haz UV: a medias, para que siga pareciendo UV
 	SmokeTint = 0.45, -- la nube y el chorro del extintor: siguen siendo humo claro
 	PuddleTint = 0.6, -- el charco del cartel
+	SlashTint = 0.7, -- la estela del machete
+	TracerTint = 0.6, -- el trazo y el fogonazo de la pistola
+	MistTint = 0.6, -- la niebla del fumigador
 }
 
 -- Color de efecto de la skin que lleva `player` en `itemId` (nil = sin skin).
@@ -1065,7 +1072,7 @@ end
 -- concreto: la clave es "<objeto>:<skin>" (p. ej. "Taser:Gold"). Se equipa una por objeto.
 Config.Cosmetics = {
 	-- Objetos con skins (el orden de la coleccion) y su nombre
-	Items = { "Flashlight", "Taser", "Extinguisher", "WetFloorSign", "UVFlashlight", "Mop" },
+	Items = { "Flashlight", "Taser", "Extinguisher", "WetFloorSign", "UVFlashlight", "Mop", "Machete", "Pistol", "Fumigator" },
 	ItemNames = {
 		Flashlight = "Linterna",
 		Taser = "Taser",
@@ -1073,7 +1080,14 @@ Config.Cosmetics = {
 		WetFloorSign = "Cartel",
 		UVFlashlight = "Linterna UV",
 		Mop = "Trapeador",
+		Machete = "Machete",
+		Pistol = "Pistola",
+		Fumigator = "Fumigador",
 	},
+	-- Al tener el pase de un arma se regala una skin de esa arma de esta rareza o mejor
+	-- (una vez por pase; tambien a quien ya lo tenia). Pesos relativos de RarityOdds.
+	PassSkins = { Pistol = "Pistol", Fumigator = "Fumigator" }, -- [pase] = objeto
+	PassSkinMinRarity = "Epic",
 	-- Caja: 250 diamantes por giro (o el producto CosmeticSpin con Robux). Primero se
 	-- sortea la rareza (RarityOdds, %) y luego un objeto y una skin de esa rareza al azar.
 	SpinCost = 250,
@@ -1082,6 +1096,17 @@ Config.Cosmetics = {
 	-- Compra directa (sin azar), por rareza
 	DirectPrice = { Common = 300, Rare = 600, Epic = 1200, Legendary = 2500, Mythic = 6000 },
 }
+
+-- Pase que hace falta para tener skins de `itemId` (nil = ninguno). Sin el pase, sus skins
+-- no salen en la caja ni se pueden comprar (CosmeticsService, client/CosmeticsPanel).
+function Config.getSkinItemPass(itemId: string): string?
+	for passName, passItem in Config.Cosmetics.PassSkins do
+		if passItem == itemId then
+			return passName
+		end
+	end
+	return nil
+end
 
 -- Probabilidad (%) de que la caja de una skin concreta (de cualquier objeto) y de cada
 -- rareza. Se muestran en el puesto COSMETICOS.
@@ -2687,7 +2712,7 @@ Config.GamePassInfo = {
 	},
 	Fumigator = {
 		DisplayName = "Fumigador de entidades",
-		Description = "Una vez por noche, elimina a un enemigo de cerca hasta el final de la noche. No sirve con jefes.",
+		Description = "Una vez por noche, fumiga a un enemigo de cerca: desaparecen todos los de su tipo durante 60 s. No sirve con jefes.",
 	},
 	Pistol = {
 		DisplayName = "Pistola",
@@ -2696,15 +2721,15 @@ Config.GamePassInfo = {
 }
 Config.GamePassOrder = { "DoubleMoney", "PremiumFlashlight", "VIP", "InfiniteTaser", "Fumigator", "Pistol" }
 
--- Fumigador de entidades (pase Fumigator): una vez por noche, elimina al enemigo que
--- tengas delante (cerca) si lo rocias sin moverte ni recibir dano. No sirve con jefes.
--- El enemigo no vuelve en toda la noche (el director no lo repone); la noche siguiente si.
+-- Fumigador de entidades (pase Fumigator): una vez por noche, rocia al enemigo que tengas
+-- delante (cerca) sin moverte ni recibir dano y desaparecen TODOS los de su tipo durante
+-- SuppressSeconds; luego vuelven. No sirve con jefes.
 Config.Fumigator = {
 	Range = 10, -- distancia maxima al enemigo
 	HalfAngle = 30, -- grados: tiene que estar delante
 	ChannelSeconds = { 2, 4, 8 }, -- segun el nivel del enemigo (1, 2, 3)
 	MoveTolerance = 2, -- si te mueves mas de esto, se cancela
-	ReplaceSeconds = 0, -- 0 = no se repone (si se pone > 0, otro del mismo tipo a esos segundos)
+	SuppressSeconds = 60, -- segundos sin ningun enemigo del tipo fumigado
 	-- No se pueden fumigar: jefes y lo que no tiene cuerpo
 	Immune = { Luni = true, Manager = true, Collector = true, Intercom = true },
 }
@@ -2756,6 +2781,7 @@ Config.DefaultData = {
 	VipDailyDay = 0, -- dia (UTC, os.time() // 86400) del ultimo bono diario VIP
 	Skins = {}, -- ["<objeto>:<skin>"] = true: skins que tienes (Config.Cosmetics)
 	EquippedSkins = {}, -- [objeto] = skin equipada
+	PassSkinsGiven = {}, -- [pase] = true: ya se regalo la skin de ese pase (Config.Cosmetics.PassSkins)
 	PermanentUpgrades = {}, -- [mejora] = nivel (Config.PermanentUpgrades, puesto MEJORAS)
 	UpgradePoints = 0, -- puntos de mejora (del reinicio con Robux); se gastan antes que los diamantes
 	ClassMastery = {}, -- [clase] = noches sobrevividas con ella equipada (Config.ClassMastery)

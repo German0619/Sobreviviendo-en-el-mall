@@ -7,6 +7,8 @@
 --   los objetos aleatorios pagados (PaidRandomRestricted), solo se puede girar con
 --   diamantes ganados jugando, y el giro con Robux no se vende.
 -- * Compra directa: cada skin tiene precio fijo segun su rareza (DirectPrice). Sin azar.
+-- * Armas de pase (Pistola, Fumigador: Config.Cosmetics.PassSkins): sin el pase sus skins
+--   no salen en la caja ni se pueden comprar.
 -- * Equipar: una skin por objeto (o ninguna). El mall la lee de Skin_<objeto>.
 -- Datos: data.Skins["<objeto>:<skin>"] = true, data.EquippedSkins[objeto] = skin.
 
@@ -19,6 +21,7 @@ local Util = require(Shared.Util)
 
 local DataService = require(script.Parent.DataService)
 local ClassService = require(script.Parent.ClassService)
+local PassService = require(script.Parent.PassService)
 
 local CosmeticsService = {}
 
@@ -58,8 +61,20 @@ local function nameOf(itemId: string, skinId: string): string
 	return string.format("%s · %s", C.ItemNames[itemId] or itemId, Config.Skins[skinId].DisplayName)
 end
 
--- Sorteo: rareza y luego objeto + skin de esa rareza.
-local function roll(): (string, string)
+-- Puede tener skins de ese objeto (las armas de pase, solo con su pase)
+local function canHaveSkins(player: Player, itemId: string): boolean
+	local pass = Config.getSkinItemPass(itemId)
+	return pass == nil or PassService.Owns(player, pass)
+end
+
+local function passName(itemId: string): string
+	local pass = Config.getSkinItemPass(itemId) or ""
+	local info = Config.GamePassInfo[pass]
+	return if info then info.DisplayName else pass
+end
+
+-- Sorteo: rareza y luego objeto (de los que puede tener skins) + skin de esa rareza.
+local function roll(player: Player): (string, string)
 	local rarity = Util.weightedRandom(C.RarityOdds, rng) or "Common"
 	local skins = {}
 	for _, skinId in Config.SkinOrder do
@@ -71,13 +86,19 @@ local function roll(): (string, string)
 		skins = table.clone(Config.SkinOrder)
 	end
 	local skinId = skins[rng:NextInteger(1, #skins)]
-	local itemId = C.Items[rng:NextInteger(1, #C.Items)]
+	local items = {}
+	for _, itemId in C.Items do
+		if canHaveSkins(player, itemId) then
+			table.insert(items, itemId)
+		end
+	end
+	local itemId = items[rng:NextInteger(1, #items)]
 	return itemId, skinId
 end
 
 -- Entrega el resultado de un giro. Devuelve (objeto, skin, repetida, mensaje).
 local function grantRoll(player: Player): (string, string, boolean, string)
-	local itemId, skinId = roll()
+	local itemId, skinId = roll(player)
 	local data = DataService.GetData(player)
 	local duplicate = data ~= nil and owns(data, itemId, skinId)
 	local message
@@ -134,6 +155,9 @@ function CosmeticsService.Buy(player: Player, itemId: any, skinId: any): (boolea
 	end
 	if owns(data, itemId, skinId) then
 		return false, "Ya la tienes"
+	end
+	if not canHaveSkins(player, itemId) then
+		return false, string.format("Necesitas el pase %s para tener skins de esta arma.", passName(itemId))
 	end
 	local price = C.DirectPrice[Config.Skins[skinId].Rarity] or 0
 	if not DataService.TrySpendDiamonds(player, price, false) then

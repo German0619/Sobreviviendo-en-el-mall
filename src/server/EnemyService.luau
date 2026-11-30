@@ -61,6 +61,8 @@ local enemyModules = {
 local EnemyService = {}
 
 local activeEnemies = {}
+-- Tipos quitados un rato (Fumigador): [tipo] = os.clock() hasta el que no puede aparecer
+local suppressedUntil: { [string]: number } = {}
 local rigs = setmetatable({}, { __mode = "k" }) -- [enemigo] = esqueleto de EnemyAnimator
 local sounds = setmetatable({}, { __mode = "k" }) -- [enemigo] = sus sonidos (EnemySounds)
 
@@ -187,6 +189,18 @@ end
 local startCameras
 
 local function spawnEnemy(enemyType: string, ctx, floor: number?, at: Vector3?)
+	-- Tipo fumigado: lo que tocaba aparecer ahora (plan del director, reaparicion tras
+	-- morir) espera a que se acabe
+	local blockedFor = (suppressedUntil[enemyType] or 0) - os.clock()
+	if blockedFor > 0 then
+		local token = nightToken
+		task.delay(blockedFor + 0.1, function()
+			if token == nightToken then
+				spawnEnemy(enemyType, ctx, floor, at)
+			end
+		end)
+		return nil
+	end
 	local module = enemyModules[enemyType]
 	if not module then
 		warn("[EnemyService] Enemigo sin modulo:", enemyType)
@@ -355,6 +369,38 @@ function EnemyService.RemoveEnemy(enemy)
 		resetRig(enemy)
 		pcall(enemy.Destroy, enemy)
 	end
+end
+
+-- Fumigador: quita TODOS los enemigos de ese tipo durante `seconds` (no aparece ninguno
+-- nuevo mientras tanto). Al terminar vuelven los que habia (los de eventos no), lejos de
+-- los jugadores, en su planta. Devuelve donde estaba cada uno (para el efecto).
+function EnemyService.SuppressType(enemyType: string, seconds: number): { Vector3 }
+	suppressedUntil[enemyType] = math.max(suppressedUntil[enemyType] or 0, os.clock() + seconds)
+	local positions: { Vector3 } = {}
+	local floors: { number? } = {}
+	for _, enemy in table.clone(activeEnemies) do
+		local model = enemy.Model
+		if enemy.EnemyType == enemyType then
+			if model and model:IsA("Model") and model.Parent then
+				local position = model:GetPivot().Position
+				table.insert(positions, position)
+				if not enemy.Temporary then
+					table.insert(floors, Config.getFloor(position.Y - 2))
+				end
+			elseif not enemy.Temporary then
+				table.insert(floors, nil)
+			end
+			EnemyService.RemoveEnemy(enemy)
+		end
+	end
+	if currentCtx then
+		local ctx = currentCtx
+		for _, floor in floors do
+			-- (spawnEnemy espera solo a que se acabe la fumigacion)
+			spawnEnemy(enemyType, ctx, floor)
+		end
+	end
+	return positions
 end
 
 -- Aparicion de un evento (Oleada, Megafonia hackeada): un enemigo que se va solo a
@@ -598,6 +644,7 @@ end
 
 function EnemyService.StopNight()
 	nightToken += 1
+	suppressedUntil = {}
 	if heartbeatConn then
 		heartbeatConn:Disconnect()
 		heartbeatConn = nil

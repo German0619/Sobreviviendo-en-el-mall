@@ -36,6 +36,7 @@ local HeldModels = require(Shared.HeldModels)
 local DefenseService = require(script.Parent.DefenseService)
 local FlashlightService = require(script.Parent.FlashlightService)
 local SfxService = require(script.Parent.SfxService)
+local SkinBurst = require(script.Parent.SkinBurst) -- destellos de las armas con skin
 
 local WeaponService = {}
 
@@ -364,6 +365,7 @@ local function useTaser(player: Player): boolean
 
 	local model = best.Model
 	taserBolt(origin, model:GetPivot().Position, Config.getSkinEffect(player, "Taser"))
+	SkinBurst.Emit(player, "Taser", model:GetPivot().Position, nil, 0.9) -- donde pega
 	local enemyDef = Config.Enemies[best.EnemyType]
 	if enemyDef and enemyDef.TaserImmune then
 		notify(player, "¡No le hace nada!", "bad")
@@ -447,6 +449,7 @@ local function useExtinguisher(player: Player): boolean
 		spray:Destroy()
 	end)
 
+	SkinBurst.Emit(player, "Extinguisher", center, nil, 1.3) -- en el centro de la nube
 	DefenseService.AddSmoke(center, def.Radius, def.Duration, cloud)
 	task.delay(def.Duration, function()
 		smoke.Enabled = false -- las particulas que quedan se desvanecen
@@ -539,6 +542,7 @@ local function useWetFloorSign(player: Player): boolean
 	end
 	local skinId = player:GetAttribute("Skin_WetFloorSign")
 	local model = buildSign(down.Position, look, if type(skinId) == "string" then skinId else nil)
+	SkinBurst.Emit(player, "WetFloorSign", down.Position + Vector3.new(0, 1, 0), nil, 1) -- al ponerlo
 	DefenseService.AddSlowZone(down.Position, def.Radius, def.SpeedMultiplier, def.Duration)
 	task.delay(def.Duration, function()
 		model:Destroy()
@@ -597,6 +601,11 @@ local function useMop(player: Player): boolean
 	local def = W.Mop
 	-- (la onda del empujon toma el color de la skin del trapeador)
 	local strength = { StunSeconds = def.StunSeconds, Distance = def.Distance }
+	local root = getRoot(player)
+	if root then
+		local look = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+		SkinBurst.Emit(player, "Mop", root.Position + look * 2.5, look, 0.9) -- el golpe del trapeador
+	end
 	if DefenseService.Push(player, def.Range, strength, Config.getSkinEffect(player, "Mop")) == 0 then
 		notify(player, "El trapeador no alcanzó a nadie.")
 	end
@@ -641,17 +650,27 @@ local function useMachete(player: Player): boolean
 			end
 		end
 	end
-	-- Estela del tajo delante del jugador
+	-- Estela del tajo delante del jugador (del color de la skin, si la lleva)
+	local slashColor = Color3.fromRGB(230, 230, 240)
+	local slashSkin = Config.getSkinEffect(player, "Machete")
+	if slashSkin then
+		slashColor = slashColor:Lerp(slashSkin, Config.SkinEffects.SlashTint)
+	end
 	local slash = part({
 		Name = "MacheteSlash",
 		Size = Vector3.new(4, 0.1, 1.6),
 		CFrame = CFrame.lookAt(origin + look * 2.5, origin + look * 5) * CFrame.Angles(0, 0, math.rad(-25)),
 		Material = Enum.Material.Neon,
-		Color = Color3.fromRGB(230, 230, 240),
+		Color = slashColor,
 		Transparency = 0.4,
 	})
 	slash.Parent = propsFolder()
 	TweenService:Create(slash, TweenInfo.new(0.18), { Transparency = 1, Size = Vector3.new(5, 0.05, 2) }):Play()
+	-- Destello de la skin en el tajo y en el enemigo alcanzado
+	SkinBurst.Emit(player, "Machete", origin + look * 2.5, look, 0.8)
+	if best and best.Model then
+		SkinBurst.Emit(player, "Machete", best.Model:GetPivot().Position, nil, 0.7)
+	end
 	task.delay(0.2, function()
 		slash:Destroy()
 	end)
@@ -718,7 +737,14 @@ local function usePistol(player: Player, aim: Vector3?): boolean
 		end
 	end
 
-	-- Trazo de la bala y fogonazo
+	-- Trazo de la bala y fogonazo (del color de la skin, si la lleva)
+	local tracerColor = Color3.fromRGB(255, 225, 140)
+	local flashColor = Color3.fromRGB(255, 200, 120)
+	local gunSkin = Config.getSkinEffect(player, "Pistol")
+	if gunSkin then
+		tracerColor = tracerColor:Lerp(gunSkin, Config.SkinEffects.TracerTint)
+		flashColor = flashColor:Lerp(gunSkin, Config.SkinEffects.TracerTint)
+	end
 	local endPoint = origin + dir * (if best then bestT else maxT)
 	local muzzle = origin + dir * 1.5
 	local tracer = part({
@@ -726,11 +752,18 @@ local function usePistol(player: Player, aim: Vector3?): boolean
 		Size = Vector3.new(0.08, 0.08, math.max((endPoint - muzzle).Magnitude, 0.1)),
 		CFrame = CFrame.lookAt((muzzle + endPoint) / 2, endPoint),
 		Material = Enum.Material.Neon,
-		Color = Color3.fromRGB(255, 225, 140),
+		Color = tracerColor,
 		Transparency = 0.2,
 	})
+	-- Fogonazo en la boca del canon (siempre) y, con skin, su destello en la boca y en el impacto
+	-- (un poco por delante de la camara: en primera persona no tapa la vista)
+	local mouth = origin + dir * 2.5
+	if not SkinBurst.Emit(player, "Pistol", mouth, dir, 0.4) then
+		SkinBurst.Flash(mouth, flashColor, 0.35)
+	end
+	SkinBurst.Emit(player, "Pistol", endPoint - dir * 0.3, nil, 0.45)
 	local flash = Instance.new("PointLight")
-	flash.Color = Color3.fromRGB(255, 200, 120)
+	flash.Color = flashColor
 	flash.Range = 16
 	flash.Brightness = 4
 	flash.Parent = tracer

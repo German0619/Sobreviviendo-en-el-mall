@@ -339,6 +339,17 @@ local function onPlayerAdded(player: Player)
 		end
 	end
 
+	-- Skins de prueba (Config.Debug.StudioSkins): las tienes y quedan puestas
+	local studioSkins = Config.Debug.StudioSkins
+	if RunService:IsStudio() and studioSkins then
+		for itemId, skinId in studioSkins do
+			if Config.Skins[skinId] and table.find(Config.Cosmetics.Items, itemId) then
+				data.Skins[itemId .. ":" .. skinId] = true
+				data.EquippedSkins[itemId] = skinId
+			end
+		end
+	end
+
 	local bestiaryDebug = Config.Debug.StudioBestiary
 	if RunService:IsStudio() and bestiaryDebug == "All" then
 		for entityId in Config.Bestiary.Entries do

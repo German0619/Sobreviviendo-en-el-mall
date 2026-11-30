@@ -149,6 +149,20 @@ end
 -- Estado
 ----------------------------------------------------------------------
 
+-- Pase que le falta para tener skins de `itemId` (nil = puede tenerlas)
+local function missingPass(itemId: string): string?
+	local pass = Config.getSkinItemPass(itemId)
+	if pass and player:GetAttribute("Pass_" .. pass) ~= true then
+		return pass
+	end
+	return nil
+end
+
+local function passDisplayName(pass: string): string
+	local info = Config.GamePassInfo[pass]
+	return if info then info.DisplayName else pass
+end
+
 local function refresh()
 	if not window then
 		return
@@ -183,6 +197,7 @@ local function refresh()
 		end
 	end
 	local owned = ownedSet()
+	local needsPass = missingPass(selectedItem)
 	local equipped = player:GetAttribute("Skin_" .. selectedItem)
 	noneButton.Text = if equipped == nil then "✓ SIN SKIN" else "Quitar skin"
 	noneButton.BackgroundColor3 = if equipped == nil then COLORS.Good:Lerp(COLORS.Window, 0.35) else COLORS.Off
@@ -201,6 +216,12 @@ local function refresh()
 			cell.Text = "USAR"
 			cell.BackgroundColor3 = rarityOf(skinId).Color:Lerp(COLORS.Row, 0.45)
 			badge.Visible = false
+		elseif needsPass then
+			-- Arma de pase sin el pase: no se puede comprar (tocar abre la compra del pase)
+			cell.Text = "🎟️ Pase " .. passDisplayName(needsPass)
+			cell.BackgroundColor3 = COLORS.Off
+			badge.Text = "🔒"
+			card.Viewport.ImageColor3 = Color3.fromRGB(120, 120, 135)
 		elseif confirmKey == key then
 			cell.Text = "¿Comprar?"
 			cell.BackgroundColor3 = COLORS.Buy
@@ -363,7 +384,7 @@ local function buildBox(body: Frame)
 		end
 	end
 	label(box, "Note", UDim2.fromScale(0.9, 0.06), UDim2.fromScale(0.05, 0.925), 13, {
-		Text = string.format("Objeto al azar (linterna o arma). Si sale repetida: +%d %s", C.DuplicateRefund, DIAMOND),
+		Text = string.format("Objeto al azar (linterna o arma; Pistola y Fumigador solo con su pase). Si sale repetida: +%d %s", C.DuplicateRefund, DIAMOND),
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
@@ -446,9 +467,15 @@ local function buildCard(parent: Frame, skinId: string, position: UDim2, size: U
 			return
 		end
 		local k = key()
+		local needsPass = missingPass(selectedItem)
 		if ownedSet()[k] then
 			confirmKey = nil
 			Remotes.event("RequestEquipSkin"):FireServer(selectedItem, skinId)
+		elseif needsPass then
+			confirmKey = nil
+			collectionStatus.Text = string.format("Necesitas el pase %s para tener skins de esta arma.", passDisplayName(needsPass))
+			collectionStatus.TextColor3 = COLORS.Bad
+			Remotes.event("RequestBuyPass"):FireServer(needsPass)
 		elseif confirmKey == k then
 			confirmKey = nil
 			local ok, success, message = pcall(function()
@@ -703,6 +730,9 @@ function CosmeticsPanel.Start()
 	local attrs = { "Diamonds", "OwnedSkins", "PaidRandomRestricted" }
 	for _, itemId in C.Items do
 		table.insert(attrs, "Skin_" .. itemId)
+	end
+	for passName in C.PassSkins do
+		table.insert(attrs, "Pass_" .. passName) -- al comprar el pase se desbloquean sus skins
 	end
 	for _, attr in attrs do
 		player:GetAttributeChangedSignal(attr):Connect(function()

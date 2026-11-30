@@ -61,6 +61,7 @@ export type PlayerData = {
 	VipDailyDay: number,
 	Skins: { [string]: boolean },
 	EquippedSkins: { [string]: string },
+	PassSkinsGiven: { [string]: boolean }, -- [pase] = ya se regalo su skin
 	PermanentUpgrades: { [string]: number },
 	UpgradePoints: number,
 	ClassMastery: { [string]: number },

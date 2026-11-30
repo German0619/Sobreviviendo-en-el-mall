@@ -6,8 +6,9 @@
 --   Hay que mantenerse quieto y sin recibir dano ChannelSeconds[nivel] segundos
 --   (2 / 4 / 8). Si te mueves, te golpean, mueres o el enemigo se aleja, se cancela
 --   (sin gastar el uso).
--- * Si sale bien, el enemigo desaparece hasta el final de la noche y NO se repone
---   (ReplaceSeconds = 0; con > 0 vendria otro del mismo tipo). No da billetes ni progreso.
+-- * Si sale bien, desaparecen TODOS los enemigos de ese tipo durante SuppressSeconds
+--   (EnemyService.SuppressType: no aparece ninguno nuevo mientras tanto) y luego vuelven
+--   lejos de los jugadores. No da billetes ni progreso.
 -- * No sirve con los jefes (ni con lo que no tiene cuerpo): Config.Fumigator.Immune.
 -- Atributos del Player: FumigatorReady (puede usarlo esta noche), FumigateEndsAt (HUD).
 
@@ -22,6 +23,7 @@ local GameState = require(Shared.GameState)
 
 local DefenseService = require(script.Parent.DefenseService)
 local EnemyService = require(script.Parent.EnemyService)
+local SkinBurst = require(script.Parent.SkinBurst) -- destellos de las armas con skin
 
 local FumigatorService = {}
 
@@ -107,7 +109,13 @@ local function findTarget(player: Player)
 end
 
 -- Chorro de niebla verde de la mano al enemigo mientras se fumiga.
-local function spray(from: Vector3, to: Vector3): BasePart
+-- Color de la niebla: verde, o tenido del color de la skin del fumigador
+local function mistColor(player: Player): Color3
+	local skin = Config.getSkinEffect(player, "Fumigator")
+	return if skin then MIST:Lerp(skin, Config.SkinEffects.MistTint) else MIST
+end
+
+local function spray(from: Vector3, to: Vector3, color: Color3): BasePart
 	local part = Instance.new("Part")
 	part.Name = "FumigatorSpray"
 	part.Size = Vector3.new(0.4, 0.4, 0.4)
@@ -118,7 +126,7 @@ local function spray(from: Vector3, to: Vector3): BasePart
 	part.CanTouch = false
 	part.Transparency = 1
 	local mist = Instance.new("ParticleEmitter")
-	mist.Color = ColorSequence.new(MIST)
+	mist.Color = ColorSequence.new(color)
 	mist.LightEmission = 0.4
 	mist.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 2.2) })
 	mist.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
@@ -133,7 +141,7 @@ local function spray(from: Vector3, to: Vector3): BasePart
 	return part
 end
 
-local function puff(position: Vector3)
+local function puff(position: Vector3, color: Color3)
 	local fx = Instance.new("Part")
 	fx.Size = Vector3.new(0.2, 0.2, 0.2)
 	fx.CFrame = CFrame.new(position)
@@ -143,7 +151,7 @@ local function puff(position: Vector3)
 	fx.Transparency = 1
 	fx.Parent = Workspace:FindFirstChild("DefenseProps") or Workspace
 	local cloud = Instance.new("ParticleEmitter")
-	cloud.Color = ColorSequence.new(MIST)
+	cloud.Color = ColorSequence.new(color)
 	cloud.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 5) })
 	cloud.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	cloud.Lifetime = NumberRange.new(1, 1.6)
@@ -191,7 +199,9 @@ function FumigatorService.Use(player: Player)
 	player:SetAttribute("FumigateEndsAt", Workspace:GetServerTimeNow() + seconds)
 	notify(player, string.format("Fumigando a %s: no te muevas (%d s).", def and def.DisplayName or enemyType, seconds), "info")
 
-	local mist = spray(root.Position + Vector3.new(0, 1, 0), model:GetPivot().Position)
+	local color = mistColor(player)
+	local mist = spray(root.Position + Vector3.new(0, 1, 0), model:GetPivot().Position, color)
+	SkinBurst.Emit(player, "Fumigator", model:GetPivot().Position, nil, 0.8) -- al empezar a rociar
 	local endsAt = os.clock() + seconds
 	local reason: string? = nil
 	while os.clock() < endsAt do
@@ -220,31 +230,26 @@ function FumigatorService.Use(player: Player)
 		return
 	end
 
-	-- Hecho: desaparece hasta el final de la noche; el director pone otro al minuto
+	-- Hecho: desaparecen TODOS los de ese tipo durante SuppressSeconds (luego vuelven)
 	local position = model:GetPivot().Position
-	local floor = Config.getFloor(position.Y - 2)
-	puff(position)
-	EnemyService.RemoveEnemy(enemy)
+	SkinBurst.Emit(player, "Fumigator", position, nil, 1.4) -- destello de la skin al eliminarlo
+	for _, at in EnemyService.SuppressType(enemyType, F.SuppressSeconds) do
+		puff(at, color) -- una nube donde estaba cada uno
+	end
 	usedNight[player] = currentNight()
 	refreshReady(player)
 	local name = def and def.DisplayName or enemyType
-	if F.ReplaceSeconds > 0 then
-		Remotes.event("Notify"):FireAllClients(
-			string.format("%s fumigó a %s. Volverá otro en %d s.", player.DisplayName, name, F.ReplaceSeconds),
-			"good"
-		)
-		local token = EnemyService.GetNightToken()
-		task.delay(F.ReplaceSeconds, function()
-			if EnemyService.GetNightToken() == token then
-				EnemyService.SpawnTemporary(enemyType, floor, 3600)
-			end
-		end)
-	else
-		Remotes.event("Notify"):FireAllClients(
-			string.format("%s fumigó a %s: no volverá esta noche.", player.DisplayName, name),
-			"good"
-		)
-	end
+	Remotes.event("Notify"):FireAllClients(
+		string.format("%s fumigó a %s: desaparecen todos durante %d s.", player.DisplayName, name, F.SuppressSeconds),
+		"good"
+	)
+	-- Aviso cuando vuelven (si sigue la misma noche)
+	local token = EnemyService.GetNightToken()
+	task.delay(F.SuppressSeconds, function()
+		if EnemyService.GetNightToken() == token then
+			Remotes.event("Notify"):FireAllClients(string.format("Se acabó la fumigación: %s vuelve.", name), "bad")
+		end
+	end)
 end
 
 -- NightManager: al empezar y al terminar cada noche.

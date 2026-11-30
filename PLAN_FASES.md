@@ -324,10 +324,11 @@ Las cuatro ideas se usan, **cada una en su propia tienda**. Todas con paneles na
   - **Recarga de taser** (producto, 15 R$): +10 usos, con un botón en la tienda del mall.
   - **Fumigador de entidades** (pase, 350 R$, `FumigatorService`):
     - 1 uso por noche, rociando al enemigo sin moverte 2, 4 u 8 s según su nivel;
-    - el enemigo no vuelve en toda la noche;
+    - desaparecen todos los enemigos de ese tipo durante 60 s y luego vuelven (2026-11-30; antes: solo ese enemigo, toda la noche);
     - no sirve con jefes ni con la Megafonía.
 - Parte 3: **skins** (`CosmeticsService`, `src/client/CosmeticsPanel.luau`, `Config.Skins`, `Config.Cosmetics`).
   - 6 skins (Camuflaje, Blanco hielo, Carmesí, Neón, Dorado y Luna) para la linterna y las 5 armas.
+  - 2026-11-30: también Machete, Pistola y Fumigador (estas dos solo con su pase; el pase regala una skin Épica o superior). Destellos de skin al usar cada arma (`SkinBurst`) y fogonazo de la pistola.
   - Puesto **CAJA** (x=55, z=−60):
     - 250 💎 o 79 R$ (producto `CosmeticSpin`) por giro;
     - probabilidades visibles (Común 55 %, Rara 30 %, Épica 12 %, Legendaria 3 %);

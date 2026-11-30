@@ -147,7 +147,7 @@ function BackpackService.Sync(player: Player)
 	local fumigatorTool = findTool(player, fumigatorKey)
 	if player:GetAttribute("FumigatorReady") == true then
 		if not fumigatorTool then
-			newTool(player, fumigatorKey, "Fumigador (1 esta noche)", Config.GamePassInfo.Fumigator.Description, "Fumigator", nil, function()
+			newTool(player, fumigatorKey, "Fumigador (1 esta noche)", Config.GamePassInfo.Fumigator.Description, "Fumigator", player:GetAttribute("Skin_Fumigator"), function()
 				FumigatorService.Use(player)
 			end)
 		end

@@ -77,7 +77,9 @@ local function hideRealHeld(character: Model)
 	for _, child in character:GetChildren() do
 		if child:IsA("Tool") or child.Name == "HeldFlashlight" then
 			for _, d in child:GetDescendants() do
-				if d:IsA("BasePart") then
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					-- (Decal incluye Texture: la textura y el emblema de la skin no se esconden
+					-- con su pieza y se veia el arma doble)
 					d.LocalTransparencyModifier = 1
 				elseif (d:IsA("ParticleEmitter") or d:IsA("Light")) and d.Enabled and string.sub(d.Name, 1, 4) == "Skin" then
 					-- (particulas y luz de la skin: ya las lleva la copia de la camara)
