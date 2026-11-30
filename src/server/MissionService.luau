@@ -560,6 +560,11 @@ function MissionService.GetProgress(): (number, number)
 	return doneCount, goal
 end
 
+-- Suma al fondo comun de la noche (p. ej. matar enemigos, EnemyService.Kill).
+function MissionService.AddTeamEarnings(amount: number)
+	teamEarnings += math.max(0, math.floor(amount))
+end
+
 -- Devuelve el fondo comun de la noche y lo pone a 0.
 function MissionService.TakeTeamEarnings(): number
 	local amount = teamEarnings

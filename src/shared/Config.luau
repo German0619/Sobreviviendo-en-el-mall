@@ -1416,7 +1416,9 @@ Config.Combat = {
 		Shotgun = { 1, 1, 2 },
 	},
 	RespawnSeconds = 60, -- el muerto vuelve a aparecer lejos de los jugadores
-	KillReward = 25, -- billetes para quien lo mata
+	-- Billetes al FONDO COMUN del equipo por cada muerte (se reparte al ganar la noche, como
+	-- las tareas). Pocos a proposito: matar sirve para sobrevivir, no para farmear.
+	KillReward = 10,
 	HealthBarSeconds = 4, -- la barra de vida se ve unos segundos tras cada golpe
 	-- No se pueden herir: jefes, la Estatua (solo la paran las bengalas) y los sin cuerpo
 	Unkillable = {

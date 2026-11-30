@@ -578,6 +578,10 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - [HECHO] (probado jugando) **Pistas por radio** (`server/RadioHints`, `Config.RadioHints`): la primera vez en la partida que aparece una entidad que un jugador aún no tiene en su bestiario, "Seguridad" le dice por radio una frase que insinúa la contramedida sin nombrarla (aviso nuevo tipo `radio` en `client/Alerts`). Una vez por jugador y entidad; si salen varias, van en cola (`Delay` 6 s, `Gap` 8 s). La llaman `EnemyService` al aparecer un enemigo y `ClawService` al empezar una noche en que La Garra ya actúa.
 - Prueba (ya devuelto a lo normal): `Config.Debug.StartNight = 4` y `StudioBestiary = "Empty"`.
 
+**Matar renta menos que trabajar** (pedido el 2026-11-30, punto 5 de la revisión de jugabilidad: 25 billetes personales por muerte contra ~50 por tarea repartidos entre el equipo; con 4 jugadores matar rentaba el doble y el enemigo vuelve a los 60 s).
+- [HECHO] (probado jugando) Cada muerte da 10 billetes (`Config.Combat.KillReward`, antes 25) al **fondo común** del equipo (`MissionService.AddTeamEarnings`), que se reparte al ganar la noche como las tareas. Aviso: "Mataste a X: +10 billetes para el equipo". En Studio, `[Combate] ... +10 al fondo común` en la salida.
+- Prueba (ya devuelto a lo normal): `Config.Debug.MissionGoalOverride = 2` y `StudioOwnedPasses = { "Pistol" }`.
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

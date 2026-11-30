@@ -497,7 +497,7 @@ end
 -- Vida y muerte (armas con dano, Fase 16: Config.Combat)
 ----------------------------------------------------------------------
 -- Cada enemigo empieza con Health = 1 (fraccion). Un golpe de un arma quita
--- 1 / HitsToKill[arma][nivel]. A 0 muere: billetes para quien lo mato, se quita y, si no
+-- 1 / HitsToKill[arma][nivel]. A 0 muere: billetes al fondo comun del equipo, se quita y, si no
 -- era temporal (evento, jefe), reaparece lejos a los RespawnSeconds.
 
 local barTokens = setmetatable({}, { __mode = "k" })
@@ -597,7 +597,7 @@ local function deathPuff(position: Vector3)
 	end)
 end
 
--- Muere: recompensa, se quita y (si no era temporal) vuelve a los RespawnSeconds.
+-- Muere: recompensa al fondo comun, se quita y (si no era temporal) vuelve a los RespawnSeconds.
 function EnemyService.Kill(enemy, killer: Player?)
 	if not table.find(activeEnemies, enemy) then
 		return
@@ -614,11 +614,16 @@ function EnemyService.Kill(enemy, killer: Player?)
 		SfxService.PlayAt("EnemyKill", position)
 	end
 	if killer then
-		RunState.AddCash(killer, Config.Combat.KillReward)
+		-- Al fondo comun del equipo, como las tareas (2026-11-30: antes 25 solo para quien
+		-- mataba y renta mas disparar que trabajar)
+		MissionService.AddTeamEarnings(Config.Combat.KillReward)
+		if RunService:IsStudio() then
+			print(string.format("[Combate] %s mató a %s: +%d al fondo común", killer.Name, enemyType, Config.Combat.KillReward))
+		end
 		local def = Config.Enemies[enemyType]
 		Remotes.event("Notify"):FireClient(
 			killer,
-			string.format("Mataste a %s: +%d billetes. Volverá en %d s.", if def then def.DisplayName else enemyType, Config.Combat.KillReward, Config.Combat.RespawnSeconds),
+			string.format("Mataste a %s: +%d billetes para el equipo. Volverá en %d s.", if def then def.DisplayName else enemyType, Config.Combat.KillReward, Config.Combat.RespawnSeconds),
 			"good"
 		)
 	end
