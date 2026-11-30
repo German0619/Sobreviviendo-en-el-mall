@@ -149,7 +149,7 @@ function Moth.new(spawnPosition: Vector3, ctx)
 end
 
 function Moth:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 local function getHead(player: Player): BasePart?

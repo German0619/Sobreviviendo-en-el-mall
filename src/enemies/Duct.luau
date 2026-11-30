@@ -161,7 +161,7 @@ function Duct.new(_spawnPosition: Vector3, ctx)
 end
 
 function Duct:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 -- Dentro del techo es invisible (pero se oye).

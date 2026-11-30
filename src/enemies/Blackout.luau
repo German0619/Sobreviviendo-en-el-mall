@@ -133,8 +133,7 @@ function Blackout:GetPower(): number
 end
 
 function Blackout:GetSpeed(): number
-	local threatBonus = 1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat()
-	return self.Def.Speed * self.Ctx.Difficulty.SpeedMultiplier * threatBonus * self:GetPower()
+	return self.Def.Speed * self.Ctx.Difficulty.SpeedMultiplier * self:GetPower()
 end
 
 function Blackout:ReleaseZone()

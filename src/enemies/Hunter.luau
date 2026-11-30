@@ -160,7 +160,7 @@ function Hunter.new(spawnPosition: Vector3, ctx)
 end
 
 function Hunter:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 -- Distancia de un jugador al companero vivo mas cercano (math.huge si esta solo).

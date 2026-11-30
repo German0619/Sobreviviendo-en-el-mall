@@ -175,21 +175,32 @@ local function endMission(mission, player: Player?, silent: boolean?)
 		)
 		MissionService.Completed:Fire(mission, player)
 	elseif not silent then
-		-- Aviso concreto: cuanto se aceleran los enemigos (esta y en total) y el efecto propio
+		-- Aviso concreto: cuanto se aceleran DE VERDAD los enemigos (con el tope de
+		-- Config.EnemySpeed) y el efecto propio. Primero se dispara Failed: EnemyService
+		-- recalcula la velocidad al momento y deja FailSpeedBonus / EnemySpeedCapped.
 		failedCount += 1
-		local per = math.floor(Config.Threat.SpeedPerFailedMission * 100 + 0.5)
-		local text = string.format(
-			"Tarea fallida: %s. Los enemigos van un %d %% más rápido (total esta noche: +%d %%).",
-			mission.DisplayName,
-			per,
-			per * failedCount
-		)
+		local folder = GameState.Folder
+		local before = folder:GetAttribute("FailSpeedBonus") or 0
+		MissionService.Failed:Fire(mission)
+		local after = folder:GetAttribute("FailSpeedBonus") or 0
+		local added = math.floor((after - before) * 100 + 0.5)
+		local total = math.floor(after * 100 + 0.5)
+		local speedText
+		if added >= 1 and folder:GetAttribute("EnemySpeedCapped") == true then
+			speedText = string.format("Los enemigos van un %d %% más rápido y ya están a su velocidad máxima (total esta noche: +%d %%).", added, total)
+		elseif added >= 1 then
+			speedText = string.format("Los enemigos van un %d %% más rápido (total esta noche: +%d %%).", added, total)
+		elseif folder:GetAttribute("EnemySpeedCapped") == true then
+			speedText = "Los enemigos ya van a su velocidad máxima."
+		else
+			speedText = "Los enemigos se impacientan."
+		end
+		local text = string.format("Tarea fallida: %s. %s", mission.DisplayName, speedText)
 		local extra = Config.MissionFailEffects and Config.MissionFailEffects[mission.Type]
 		if extra then
 			text ..= " " .. extra
 		end
 		notifyAll(text, "bad")
-		MissionService.Failed:Fire(mission)
 	end
 end
 

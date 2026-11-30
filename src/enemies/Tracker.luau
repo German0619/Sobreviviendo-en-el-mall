@@ -211,9 +211,8 @@ function Tracker.new(spawnPosition: Vector3, ctx)
 end
 
 function Tracker:GetSpeed(base: number): number
-	local threatBonus = 1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat()
 	local dirtBonus = 1 + self.Def.SpeedPerDirtySpill * self.Ctx.GetThreat("CleanSpill")
-	return base * self.Ctx.Difficulty.SpeedMultiplier * threatBonus * dirtBonus
+	return base * self.Ctx.Difficulty.SpeedMultiplier * dirtBonus
 end
 
 -- Jugador con olor mas cercano: (player, root, distancia, posicion objetivo).

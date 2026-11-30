@@ -315,7 +315,7 @@ function Cart.new(spawnPosition: Vector3, ctx)
 end
 
 function Cart:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 function Cart:SetState(state: string, seconds: number?)

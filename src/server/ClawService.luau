@@ -214,7 +214,13 @@ local function onFailed()
 	fails += 1
 	debugPrint(string.format("tarea fallada (%d/%d)", fails, failsNeeded()))
 	if fails >= failsNeeded() then
-		grab()
+		-- (task.defer: primero sale el aviso de "Tarea fallida", que MissionService manda
+		-- despues de disparar Failed)
+		task.defer(function()
+			if running and not target then
+				grab()
+			end
+		end)
 	end
 end
 

@@ -78,8 +78,7 @@ function Watcher.new(spawnPosition: Vector3, ctx)
 end
 
 function Watcher:GetSpeed(base: number): number
-	local threatBonus = 1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat()
-	return base * self.Ctx.Difficulty.SpeedMultiplier * threatBonus
+	return base * self.Ctx.Difficulty.SpeedMultiplier
 end
 
 function Watcher:GoTo(dt: number, point: Vector3, speed: number, retargetEvery: number)

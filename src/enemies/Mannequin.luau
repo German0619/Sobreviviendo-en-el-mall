@@ -69,6 +69,7 @@ function Mannequin.new(spawnPosition: Vector3, ctx, fresh: boolean?)
 	self.Home = home
 	self.Height = height
 	self.Mover = Common.newMover(model, { Speed = def.Speed, Height = height })
+	self.Mover.Uncapped = true -- ataque sorpresa: solo se mueve cuando nadie lo mira (sin techo de persecucion)
 	self.Awareness = Common.newAwareness(ctx)
 	self.PatrolPoint = nil
 	self.LastAttack = 0
@@ -78,8 +79,7 @@ function Mannequin.new(spawnPosition: Vector3, ctx, fresh: boolean?)
 end
 
 function Mannequin:GetSpeed(): number
-	local threatBonus = 1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat()
-	return self.Def.Speed * self.Ctx.Difficulty.SpeedMultiplier * threatBonus
+	return self.Def.Speed * self.Ctx.Difficulty.SpeedMultiplier
 end
 
 -- Puntos del cuerpo que se comprueban (cabeza y cintura).

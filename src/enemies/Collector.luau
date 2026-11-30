@@ -174,7 +174,6 @@ function Collector:SpeedMultiplier(): number
 	return (1 + self.Def.SpeedPerConverted * self.Converted)
 		* (self.BossSpeed or 1)
 		* self.Ctx.Difficulty.SpeedMultiplier
-		* (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
 end
 
 function Collector:Walk(dt: number, goal: Vector3, speed: number, retarget: number)

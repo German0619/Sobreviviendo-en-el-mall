@@ -173,7 +173,7 @@ function Reflection.new(_spawnPosition: Vector3, ctx)
 end
 
 function Reflection:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 function Reflection:SetLook(transparency: number, eyeBrightness: number)

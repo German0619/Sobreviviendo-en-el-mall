@@ -511,8 +511,10 @@ function Mover:Step(dt: number): boolean
 	end
 
 	local dir = flat / dist
-	-- Cartel de piso mojado: mas lento dentro de su radio
-	local speed = self.Speed * DefenseService.GetSpeedFactor(pos)
+	-- Techo de persecucion (Config.EnemySpeed): corriendo siempre se escapa, salvo de los
+	-- ataques sorpresa (Uncapped). Despues, el cartel de piso mojado: mas lento en su radio.
+	local speed = if self.Uncapped then self.Speed else math.min(self.Speed, Config.getEnemyChaseCap())
+	speed *= DefenseService.GetSpeedFactor(pos)
 	local newPos = pos + dir * math.min(dist, speed * dt)
 
 	local y

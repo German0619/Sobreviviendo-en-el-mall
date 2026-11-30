@@ -227,7 +227,6 @@ function Luni:SpeedMultiplier(): number
 	return slow
 		* (self.BossSpeed or 1)
 		* self.Ctx.Difficulty.SpeedMultiplier
-		* (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
 end
 
 -- El jugador del grupo mas numeroso (si hay empate, el mas cercano).

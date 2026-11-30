@@ -169,6 +169,7 @@ function Echo.new(spawnPosition: Vector3, ctx)
 	self.Steps = steps
 	-- Camina por los pasillos (busca el camino); AgentHeight 5: pasa por las puertas
 	self.Mover = Common.newMover(model, { Speed = def.Speed, Height = HEIGHT, AgentHeight = 5 })
+	self.Mover.Uncapped = true -- ataque sorpresa: su salto (LungeSpeed) no tiene techo de persecucion
 	self.Awareness = Common.newAwareness(ctx)
 	self.State = "Vanished"
 	self.ReappearAt = 0 -- en cuanto tenga cuerpo, en su punto de aparicion
@@ -193,8 +194,7 @@ function Echo.new(spawnPosition: Vector3, ctx)
 end
 
 function Echo:GetSpeedMultiplier(): number
-	local threatBonus = 1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat()
-	return self.Ctx.Difficulty.SpeedMultiplier * threatBonus
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 -- A quien imitar: otro jugador vivo que no sea su presa. Jugando solo: a ti.

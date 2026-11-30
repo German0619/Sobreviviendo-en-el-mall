@@ -1679,7 +1679,7 @@ end
 
 -- Cuanto se potencian los enemigos por cada mision fallada
 Config.Threat = {
-	SpeedPerFailedMission = 0.04, -- +4% velocidad a todos por mision fallada
+	SpeedPerFailedMission = 0.04, -- +4% velocidad a todos por mision fallada (con tope: Config.EnemySpeed)
 	BlackoutPerFailedLights = 0.15, -- +15% velocidad/resistencia del Apagon por luces sin reparar
 }
 
@@ -2682,7 +2682,33 @@ Config.Difficulty = {
 	StartSpeed = 0.6, -- noche 1: 60 % de velocidad...
 	StartDamage = 0.4, -- ...40 % de dano...
 	StartSense = 0.5, -- ...y te ven a la mitad de distancia (45 de 90 studs)
+	-- Rebaja de las noches avanzadas (2026-11-30: "baja la dificultad despues de la noche 7
+	-- al 75 %"): velocidad y dano x LateScale desde la noche LateFull. Entra poco a poco desde
+	-- LateFrom para que ninguna noche sea mas facil que la anterior (5: 94 %, 6: 87,5 %,
+	-- 7: 81 %, 8+: 75 %).
+	LateScale = 0.75,
+	LateFrom = 4, -- (la noche 4 todavia al 100 %)
+	LateFull = 8,
 }
+
+-- Topes de velocidad de los enemigos (2026-11-30). Sin ellos, noche x horas extra x tareas
+-- falladas x Hora de oro se apilaban sin limite y nadie podia escapar.
+Config.EnemySpeed = {
+	-- Todo junto (noche, horas extra, tareas falladas, Hora de oro) como mucho esto. El
+	-- refuerzo de los jefes desde la noche 25 (BossSpeed) y lo propio de cada enemigo (poder
+	-- del Apagon, olor del Rastro...) van aparte, pero siguen bajo el techo de abajo.
+	MaxMultiplier = 1.5,
+	-- Techo de persecucion: ningun enemigo se mueve a mas de esta fraccion de la carrera base
+	-- del jugador (Stats.WalkSpeed.Base x Movement.SprintMultiplier = 22.4 -> 21.3), asi que
+	-- corriendo siempre se escapa. Salvo los ataques sorpresa (Mover.Uncapped): Maniqui
+	-- (solo se mueve sin mirarlo), salto del Eco, carga del Carrito y caida del Ducto (estos
+	-- dos no usan el Mover).
+	ChaseCapFraction = 0.95,
+}
+
+function Config.getEnemyChaseCap(): number
+	return Config.Stats.WalkSpeed.Base * Config.Movement.SprintMultiplier * Config.EnemySpeed.ChaseCapFraction
+end
 
 -- Multiplicador de dificultad por noche (la cantidad la decide el director).
 -- SpeedMultiplier sigue subiendo +5 % por noche despues de la rampa.
@@ -2693,10 +2719,12 @@ function Config.getDifficulty(night: number)
 	local function ramp(start: number): number
 		return start + (1 - start) * t
 	end
+	local lateT = math.clamp((night - d.LateFrom) / math.max(d.LateFull - d.LateFrom, 1), 0, 1)
+	local late = 1 - (1 - d.LateScale) * lateT
 	return {
-		SpeedMultiplier = math.min(1 + 0.05 * n, 1.6) * ramp(d.StartSpeed),
+		SpeedMultiplier = math.min(1 + 0.05 * n, 1.6) * ramp(d.StartSpeed) * late,
 		DetectionMultiplier = math.min(1 + 0.10 * n, 2.5),
-		DamageMultiplier = ramp(d.StartDamage),
+		DamageMultiplier = ramp(d.StartDamage) * late,
 		SenseMultiplier = ramp(d.StartSense),
 	}
 end

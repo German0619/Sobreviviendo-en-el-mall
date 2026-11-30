@@ -195,7 +195,7 @@ function Cashier.new(spawnPosition: Vector3, ctx)
 end
 
 function Cashier:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 local function notify(player: Player, message: string, kind: string)

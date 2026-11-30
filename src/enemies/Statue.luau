@@ -85,7 +85,7 @@ function Statue.new(spawnPosition: Vector3, ctx)
 end
 
 function Statue:SpeedMultiplier(): number
-	return self.Ctx.Difficulty.SpeedMultiplier * (1 + Config.Threat.SpeedPerFailedMission * self.Ctx.GetTotalThreat())
+	return self.Ctx.Difficulty.SpeedMultiplier
 end
 
 -- Punto del suelo junto a la fuente, hacia el jugador mas cercano.
