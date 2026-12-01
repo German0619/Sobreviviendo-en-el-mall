@@ -24,6 +24,7 @@ local CosmeticsPanel = require(script.Parent.CosmeticsPanel)
 local PermanentPanel = require(script.Parent.PermanentPanel)
 local LockerPanel = require(script.Parent.LockerPanel)
 local BestiaryPanel = require(script.Parent.BestiaryPanel)
+local QuestsPanel = require(script.Parent.QuestsPanel)
 
 local LobbyHUD = {}
 
@@ -128,6 +129,7 @@ end
 local SIDE_BUTTONS = {
 	{ Id = "Shop", Icon = "🛒", Text = "TIENDA" },
 	{ Id = "Achievements", Icon = "🏆", Text = "LOGROS" },
+	{ Id = "Quests", Icon = "📋", Text = "ENCARGOS" }, -- diarios y semanales (QuestsPanel)
 	{ Id = "Bestiary", Icon = "📖", Text = "BESTIARIO" }, -- entidades encontradas en el mall
 	-- Sin boton de salas: se entra subiendose a un cuadro de la plaza (PadUI).
 }
@@ -154,7 +156,7 @@ local function buildSideButtons(gui: ScreenGui)
 		button.LayoutOrder = i
 		button.Text = ""
 		button.AutoButtonColor = true
-		button.Size = UDim2.fromScale(1, 0.28)
+		button.Size = UDim2.fromScale(1, 0.22) -- (4 botones; eran 0.28 con 3)
 		button.BackgroundColor3 = COLORS.Panel
 		button.BackgroundTransparency = 0.25
 		button.Parent = rail
@@ -214,6 +216,7 @@ function LobbyHUD.Start()
 		PermanentPanel.Close()
 		LockerPanel.Close()
 		BestiaryPanel.Close()
+		QuestsPanel.Close()
 	end
 	LobbyPanels.register("Upgrades", function()
 		closeAll()
@@ -247,9 +250,24 @@ function LobbyHUD.Start()
 		closeAll()
 		BestiaryPanel.Open()
 	end)
+	LobbyPanels.register("Quests", function()
+		closeAll()
+		QuestsPanel.Open()
+	end)
+
+	local rail = gui:FindFirstChild("SideButtons")
+	-- "!" en ENCARGOS cuando hay alguno por reclamar
+	local questsButton = rail and rail:FindFirstChild("Quests")
+	local questsBadge = questsButton and questsButton:FindFirstChild("Badge") :: GuiObject?
+	if questsBadge then
+		local function refreshQuestsBadge()
+			questsBadge.Visible = QuestsPanel.HasClaimable()
+		end
+		QuestsPanel.Changed.Event:Connect(refreshQuestsBadge)
+		refreshQuestsBadge()
+	end
 
 	-- "!" en LOGROS cuando hay un logro o el bono VIP por reclamar
-	local rail = gui:FindFirstChild("SideButtons")
 	local achievementsButton = rail and rail:FindFirstChild("Achievements")
 	local badge = achievementsButton and achievementsButton:FindFirstChild("Badge") :: GuiObject?
 	if badge then

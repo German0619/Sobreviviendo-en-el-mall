@@ -30,6 +30,7 @@ local Util = require(Shared.Util)
 local DataService = require(script.Parent.DataService)
 local RunState = require(script.Parent.RunState)
 local BestiaryService = require(script.Parent.BestiaryService)
+local QuestService = require(script.Parent.QuestService)
 
 local BossesFolder = script.Parent:WaitForChild("Bosses")
 
@@ -165,6 +166,7 @@ local function reward(id: string, def)
 				d.Lifetime.BossesDefeated = (d.Lifetime.BossesDefeated or 0) + 1
 				d.Lifetime[key] = ((d.Lifetime :: any)[key] or 0) + 1
 			end)
+			QuestService.Add(player, "Bosses") -- encargo semanal "Vence a un jefe"
 			if before >= 1 and repeatDiamonds > 0 then
 				DataService.AddDiamonds(player, repeatDiamonds, false)
 				Remotes.event("Notify"):FireClient(player, string.format("Jefe repetido: +%d diamantes.", repeatDiamonds), "good")

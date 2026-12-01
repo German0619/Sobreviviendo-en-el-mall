@@ -53,6 +53,8 @@ Config.Debug = {
 	StudioTutorial = nil :: boolean?,
 	-- true: en Studio los roles de la noche salen aunque juegues solo (server/NightRoles)
 	StudioRolesSolo = nil :: boolean?,
+	-- true: en el lobby de Studio todos tus encargos salen completados (para reclamarlos)
+	StudioQuestsComplete = nil :: boolean?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -573,6 +575,38 @@ Config.AchievementOrder = {
 	"BossManager",
 	"BossCollector",
 	"BossCentral",
+}
+
+-- Encargos (server/QuestService + client/QuestsPanel, 2026-11-30): cada dia (UTC) 3 diarios
+-- y cada semana (lunes UTC) 2 semanales, sorteados por jugador de estas listas. Avanzan
+-- jugando en el mall y se reclaman en el panel ENCARGOS del lobby (diamantes ganados).
+-- Stat: lo que cuenta (QuestService.Add / SetMax). "ReachNight" es el maximo alcanzado
+-- (sobrevivir esa noche en una partida), el resto se suman.
+Config.Quests = {
+	DailyCount = 3,
+	WeeklyCount = 2,
+	Daily = {
+		Tasks5 = { Text = "Completa 5 tareas", Stat = "Tasks", Goal = 5, Diamonds = 20 },
+		Tasks12 = { Text = "Completa 12 tareas", Stat = "Tasks", Goal = 12, Diamonds = 35 },
+		Nights2 = { Text = "Sobrevive 2 noches", Stat = "Nights", Goal = 2, Diamonds = 25 },
+		CleanNight = { Text = "Sobrevive una noche sin caer", Stat = "CleanNights", Goal = 1, Diamonds = 30 },
+		Kills5 = { Text = "Mata a 5 enemigos", Stat = "Kills", Goal = 5, Diamonds = 25 },
+		Hide5 = { Text = "Escóndete 5 veces", Stat = "Hides", Goal = 5, Diamonds = 20 },
+		Revive1 = { Text = "Revive a un compañero", Stat = "Revives", Goal = 1, Diamonds = 30 },
+		Role1 = { Text = "Gana un rol de la noche", Stat = "Roles", Goal = 1, Diamonds = 30 },
+		Night3 = { Text = "Sobrevive hasta la noche 3", Stat = "ReachNight", Goal = 3, Diamonds = 25 },
+		Night5 = { Text = "Sobrevive hasta la noche 5", Stat = "ReachNight", Goal = 5, Diamonds = 40 },
+	},
+	Weekly = {
+		Tasks60 = { Text = "Completa 60 tareas", Stat = "Tasks", Goal = 60, Diamonds = 120 },
+		Nights15 = { Text = "Sobrevive 15 noches", Stat = "Nights", Goal = 15, Diamonds = 120 },
+		Night10 = { Text = "Sobrevive hasta la noche 10", Stat = "ReachNight", Goal = 10, Diamonds = 150 },
+		CleanNights5 = { Text = "Sobrevive 5 noches sin caer", Stat = "CleanNights", Goal = 5, Diamonds = 130 },
+		Kills40 = { Text = "Mata a 40 enemigos", Stat = "Kills", Goal = 40, Diamonds = 110 },
+		Revives8 = { Text = "Revive a 8 compañeros", Stat = "Revives", Goal = 8, Diamonds = 140 },
+		Roles8 = { Text = "Gana 8 roles de la noche", Stat = "Roles", Goal = 8, Diamonds = 140 },
+		Boss1 = { Text = "Vence a un jefe", Stat = "Bosses", Goal = 1, Diamonds = 150 },
+	},
 }
 
 -- Progreso actual de un logro segun los datos guardados del jugador.
@@ -2979,6 +3013,9 @@ Config.DefaultData = {
 	Bestiary = {}, -- [entidad] = true: ya encontrada (Config.Bestiary)
 	TutorialDone = false, -- primera noche guiada terminada o saltada (server/Tutorial)
 	OnboardingTracked = false, -- jugador nuevo cuyo embudo de entrada se mide (server/Analytics)
+	-- Encargos (server/QuestService): Day/Week = dia y semana UTC de los sorteados;
+	-- Daily/Weekly = { { Id, Progress, Claimed } }
+	Quests = { Day = 0, Week = 0, Daily = {}, Weekly = {} },
 	Lifetime = {
 		NightsSurvived = 0,
 		MissionsCompleted = 0,

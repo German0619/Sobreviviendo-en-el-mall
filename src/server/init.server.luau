@@ -34,6 +34,7 @@ if Place.IsLobby then
 		require(script.AchievementService), -- reclamar logros y bono diario VIP
 		require(script.LeaderboardService), -- pantallas de clasificacion
 		require(script.Analytics), -- embudo de entrada (paso 1 al cargar el perfil)
+		require(script.QuestService), -- encargos diarios y semanales: panel ENCARGOS
 		require(script.DataService),
 	}
 else
@@ -67,6 +68,7 @@ else
 		require(script.LeaderboardService), -- sube los records (noche, jefes)
 		require(script.Analytics), -- eventos del Creator Dashboard (solo en el juego publicado)
 		require(script.Tutorial), -- primera noche guiada para jugadores nuevos (Config.Tutorial)
+		require(script.QuestService), -- encargos: avanzan jugando (se reclaman en el lobby)
 		require(script.DataService),
 	}
 end

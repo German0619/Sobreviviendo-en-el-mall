@@ -38,6 +38,11 @@ local function isNight(): boolean
 	return GameState.Folder:GetAttribute("Phase") == "Night"
 end
 
+-- Cayo esta noche (para el encargo "sobrevive sin caer").
+function NightRoles.HasFallen(player: Player): boolean
+	return get(player).Fell
+end
+
 -- Al empezar cada noche: todo a cero.
 function NightRoles.ResetNight()
 	table.clear(stats)

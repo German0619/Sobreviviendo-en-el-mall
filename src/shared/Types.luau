@@ -29,6 +29,9 @@ export type SessionLock = {
 	Time: number,
 }
 
+export type QuestSlot = { Id: string, Progress: number, Claimed: boolean }
+export type QuestState = { Day: number, Week: number, Daily: { QuestSlot }, Weekly: { QuestSlot } }
+
 export type LifetimeStats = {
 	NightsSurvived: number,
 	MissionsCompleted: number,
@@ -69,6 +72,7 @@ export type PlayerData = {
 	Bestiary: { [string]: boolean },
 	TutorialDone: boolean, -- primera noche guiada terminada o saltada (server/Tutorial)
 	OnboardingTracked: boolean, -- jugador nuevo cuyo embudo de entrada se mide (server/Analytics)
+	Quests: QuestState, -- encargos diarios y semanales (server/QuestService)
 	Lifetime: LifetimeStats,
 	SessionLock: SessionLock?,
 }

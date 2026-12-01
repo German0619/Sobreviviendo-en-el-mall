@@ -62,6 +62,7 @@ local FUNCTIONS = {
 	"RequestBuySkin", -- (objeto, skin) -> (ok, mensaje). Compra directa con diamantes
 	"RequestBuyPermanent", -- (mejora) -> (ok, mensaje). Siguiente nivel de una mejora permanente (lobby)
 	"RequestBuyLocker", -- (objeto) -> (ok, mensaje). Guarda un consumible en la taquilla del conserje (lobby)
+	"RequestClaimQuest", -- ("D1".."D3" | "W1".."W2") -> (ok, mensaje). Diamantes de un encargo completado (lobby)
 }
 
 local IS_SERVER = RunService:IsServer()

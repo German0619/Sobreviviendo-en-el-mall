@@ -42,6 +42,8 @@ local PermanentUpgradeService = require(script.Parent.PermanentUpgradeService)
 local LockerService = require(script.Parent.LockerService)
 local Analytics = require(script.Parent.Analytics)
 local NightRoles = require(script.Parent.NightRoles)
+local QuestService = require(script.Parent.QuestService)
+local DefenseService = require(script.Parent.DefenseService)
 
 local NightManager = {}
 
@@ -218,6 +220,17 @@ local function payout(night: number, wiped: boolean)
 				else nil
 			if survivedStep then
 				Analytics.Onboarding(player, survivedStep)
+			end
+			-- Encargos
+			QuestService.Add(player, "Nights")
+			QuestService.SetMax(player, "ReachNight", night)
+			if not NightRoles.HasFallen(player) then
+				QuestService.Add(player, "CleanNights")
+			end
+			for _, role in roles do
+				if table.find(role.UserIds, player.UserId) then
+					QuestService.Add(player, "Roles")
+				end
 			end
 		end
 		Analytics.NightEnd(player, night, not wiped, #team)
@@ -479,7 +492,22 @@ function NightManager.Start()
 	MissionService.Completed:Connect(function(_mission, player: Player?)
 		if player then
 			Analytics.Onboarding(player, Analytics.Step.FirstTask)
+			QuestService.Add(player, "Tasks")
 		end
+	end)
+	-- Encargos (Config.Quests): lo que avanza durante la noche
+	EnemyService.Killed:Connect(function(_enemyType: string, killer: Player?)
+		if killer then
+			QuestService.Add(killer, "Kills")
+		end
+	end)
+	ReviveService.Revived:Connect(function(player: Player, by: Player)
+		if by ~= player then
+			QuestService.Add(by, "Revives")
+		end
+	end)
+	DefenseService.PlayerHid:Connect(function(player: Player)
+		QuestService.Add(player, "Hides")
 	end)
 
 	local function setup(player: Player)
