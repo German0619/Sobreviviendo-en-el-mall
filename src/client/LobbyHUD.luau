@@ -131,6 +131,7 @@ local SIDE_BUTTONS = {
 	{ Id = "Achievements", Icon = "🏆", Text = "LOGROS" },
 	{ Id = "Quests", Icon = "📋", Text = "ENCARGOS" }, -- diarios y semanales (QuestsPanel)
 	{ Id = "Bestiary", Icon = "📖", Text = "BESTIARIO" }, -- entidades encontradas en el mall
+	{ Id = "Invite", Icon = "👥", Text = "INVITAR" }, -- invitacion de Roblox con premio (InvitePrompt)
 	-- Sin boton de salas: se entra subiendose a un cuadro de la plaza (PadUI).
 }
 
@@ -139,7 +140,7 @@ local function buildSideButtons(gui: ScreenGui)
 	rail.Name = "SideButtons"
 	rail.AnchorPoint = Vector2.new(0, 0.5)
 	rail.Position = UDim2.new(0, 10, 0.5, 0)
-	rail.Size = UDim2.fromScale(0.2, 0.5)
+	rail.Size = UDim2.fromScale(0.2, 0.6)
 	rail.BackgroundTransparency = 1
 	rail.Parent = gui
 
@@ -156,7 +157,7 @@ local function buildSideButtons(gui: ScreenGui)
 		button.LayoutOrder = i
 		button.Text = ""
 		button.AutoButtonColor = true
-		button.Size = UDim2.fromScale(1, 0.22) -- (4 botones; eran 0.28 con 3)
+		button.Size = UDim2.fromScale(1, 0.18) -- (5 botones; eran 0.28 con 3)
 		button.BackgroundColor3 = COLORS.Panel
 		button.BackgroundTransparency = 0.25
 		button.Parent = rail

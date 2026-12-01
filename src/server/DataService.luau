@@ -139,6 +139,24 @@ local function pushAttributes(player: Player, data: PlayerData)
 	end
 	table.sort(notes)
 	player:SetAttribute("Notes", table.concat(notes, ","))
+	-- Titulos (Config.Titles): desbloqueados ("Veteran,Novato") y el equipado (texto para
+	-- la placa y el chat; vacio si no tiene o ya no lo tiene desbloqueado)
+	local unlocked = {}
+	local equippedOk = false
+	local allTitles = RunService:IsStudio() and Config.Debug.StudioTitles == "All" -- (prueba)
+	for _, titleId in Config.Titles.Order do
+		local title = Config.Titles.Entries[titleId]
+		if allTitles or Config.getTitleProgress(data, title) >= title.Goal then
+			table.insert(unlocked, titleId)
+			if titleId == data.EquippedTitle then
+				equippedOk = true
+			end
+		end
+	end
+	player:SetAttribute("TitlesUnlocked", table.concat(unlocked, ","))
+	player:SetAttribute("TitleId", if equippedOk then data.EquippedTitle else "")
+	player:SetAttribute("Title", if equippedOk then Config.Titles.Entries[data.EquippedTitle].Text else "")
+	player:SetAttribute("InvitesCount", (data.Invites and data.Invites.Count) or 0)
 end
 
 local function sanitize(data: PlayerData)

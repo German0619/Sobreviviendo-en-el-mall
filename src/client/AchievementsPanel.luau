@@ -19,6 +19,7 @@ local Config = require(Shared.Config)
 local Remotes = require(Shared.Remotes)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
+local TitlesPanel = require(script.Parent.TitlesPanel)
 
 local COLORS = NativeUI.COLORS
 local label, button, frame, corner, stroke = NativeUI.label, NativeUI.button, NativeUI.frame, NativeUI.corner, NativeUI.stroke
@@ -248,11 +249,17 @@ local function build(gui: ScreenGui)
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
-	label(body, "Section", UDim2.fromScale(0.5, 0.05), UDim2.fromScale(0, 0.19), 16, {
+	label(body, "Section", UDim2.fromScale(0.3, 0.05), UDim2.fromScale(0, 0.19), 16, {
 		Text = "LOGROS  ·  reclama sus diamantes",
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
+	-- Titulos equipables (client/TitlesPanel, se abre encima)
+	local titlesButton = button(body, "Titles", UDim2.fromScale(0.17, 0.06), UDim2.fromScale(0.31, 0.185), Config.Titles.Color:Lerp(COLORS.Panel, 0.45), 16)
+	titlesButton.Text = "🎖️ TÍTULOS"
+	titlesButton.Activated:Connect(function()
+		TitlesPanel.Open()
+	end)
 
 	-- Lista en dos columnas
 	local grid = frame(body, "Grid", UDim2.fromScale(1, 0.75), UDim2.fromScale(0, 0.25))
@@ -312,6 +319,7 @@ function AchievementsPanel.Close()
 	if window then
 		window.Visible = false
 	end
+	TitlesPanel.Close()
 end
 
 function AchievementsPanel.IsOpen(): boolean

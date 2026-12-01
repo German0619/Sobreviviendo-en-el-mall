@@ -33,6 +33,9 @@ export type QuestSlot = { Id: string, Progress: number, Claimed: boolean }
 export type QuestState = { Day: number, Week: number, Daily: { QuestSlot }, Weekly: { QuestSlot } }
 
 export type LifetimeStats = {
+	EnemiesKilled: number?, -- (titulos)
+	Revives: number?,
+	Hides: number?,
 	NightsSurvived: number,
 	MissionsCompleted: number,
 	Deaths: number,
@@ -75,6 +78,10 @@ export type PlayerData = {
 	Quests: QuestState, -- encargos diarios y semanales (server/QuestService)
 	Notes: { [string]: boolean }, -- notas del antiguo vigilante encontradas (server/NoteService)
 	BestNightmare: number, -- noche record en modo pesadilla
+	EquippedTitle: string, -- titulo equipado (Config.Titles) o ""
+	InvitedBy: number, -- UserId de quien te invito (0 = nadie)
+	InviteRewarded: boolean,
+	Invites: { Count: number, Rewarded: { [string]: boolean } },
 	Lifetime: LifetimeStats,
 	SessionLock: SessionLock?,
 }

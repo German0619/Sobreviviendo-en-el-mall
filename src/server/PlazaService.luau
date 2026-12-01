@@ -71,16 +71,19 @@ local function buildOverhead(player: Player, character: Model, humanoid: Humanoi
 
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "Overhead"
-	bb.Size = UDim2.fromScale(5, 1.9) -- en studs: se ve proporcionado en cualquier pantalla
-	bb.StudsOffsetWorldSpace = Vector3.new(0, 2.4, 0)
+	bb.Size = UDim2.fromScale(5, 2.35) -- en studs: se ve proporcionado en cualquier pantalla
+	bb.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
 	bb.MaxDistance = 70
 	bb.LightInfluence = 0
 	bb.Adornee = head
 
-	local classLabel = overheadLabel(bb, "Class", 0.26, 0, Enum.Font.GothamBold)
-	local nameLabel = overheadLabel(bb, "PlayerName", 0.42, 0.26, Enum.Font.GothamBlack)
+	-- Titulo equipado (Config.Titles) arriba; luego clase, nombre y record
+	local titleLabel = overheadLabel(bb, "Title", 0.19, 0, Enum.Font.GothamBold)
+	titleLabel.TextColor3 = Config.Titles.Color
+	local classLabel = overheadLabel(bb, "Class", 0.21, 0.19, Enum.Font.GothamBold)
+	local nameLabel = overheadLabel(bb, "PlayerName", 0.34, 0.4, Enum.Font.GothamBlack)
 	nameLabel.Text = player.DisplayName
-	local recordLabel = overheadLabel(bb, "Record", 0.26, 0.7, Enum.Font.GothamBold)
+	local recordLabel = overheadLabel(bb, "Record", 0.21, 0.76, Enum.Font.GothamBold)
 	recordLabel.TextColor3 = Color3.fromRGB(255, 210, 90)
 
 	local function refresh()
@@ -108,10 +111,13 @@ local function buildOverhead(player: Player, character: Model, humanoid: Humanoi
 		local vip = player:GetAttribute("Pass_VIP") == true
 		nameLabel.Text = if vip then "VIP · " .. player.DisplayName else player.DisplayName
 		nameLabel.TextColor3 = if vip then Color3.fromRGB(255, 200, 60) else Color3.new(1, 1, 1)
+		local title = player:GetAttribute("Title")
+		titleLabel.Text = if type(title) == "string" and title ~= "" then "« " .. title .. " »" else ""
 	end
 	refresh()
 
 	local connections = {
+		player:GetAttributeChangedSignal("Title"):Connect(refresh),
 		player:GetAttributeChangedSignal("EquippedClass"):Connect(refresh),
 		player:GetAttributeChangedSignal("BestNight"):Connect(refresh),
 		player:GetAttributeChangedSignal("Pass_VIP"):Connect(refresh),

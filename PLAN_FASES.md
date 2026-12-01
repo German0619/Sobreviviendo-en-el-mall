@@ -612,6 +612,11 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
   - Ranking aparte: `data.BestNightmare`, tabla `BestNightmare` y pantalla "☠ PESADILLA" roja en el centro de la pared de los rankings del lobby (las otras dos se movieron a x = ±36). **Es un cambio del place: hay que guardar/publicar el lobby.**
   - `Config.Debug.StudioNightmare` para probar.
 
+**Títulos, invitar amigos y rendimiento** (pedido el 2026-11-30; insignias de Roblox → títulos equipables, decisión del usuario).
+- [HECHO] (probado jugando) **Títulos equipables** (`Config.Titles`, `server/TitleService`, `client/TitlesPanel`, `data.EquippedTitle`): 19 títulos que se desbloquean solos con tus récords (noches, tareas, billetes, enemigos matados, revividos, escondites, jefes, pesadilla, bestiario, notas, invitaciones). Se equipa uno en LOGROS > 🎖️ TÍTULOS; se ve en el chat (`[Título]`, `client/VipChat`), en la placa del lobby (`PlazaService`) y sobre la cabeza en el mall. Contadores nuevos `Lifetime.EnemiesKilled / Revives / Hides` (NightManager). `Config.Debug.StudioTitles = "All"` para probar.
+- [HECHO] (probado en Studio; la invitación real solo funciona en el juego publicado) **Invitar amigos** (`Config.Invites`, `server/InviteService`, `client/InvitePrompt`): botón 👥 INVITAR en el lobby (invitación de Roblox con LaunchData). Quien entra invitado (`GetJoinData().ReferredByPlayerId` o LaunchData) sin haber sobrevivido ninguna noche queda apuntado; al sobrevivir su primera noche los dos ganan 300 💎 (quien invitó, al momento si está en la partida o al entrar, vía DataStore `InviteRewards_v1`). Máximo 10 amigos premiados; con 3, título «Reclutador». `Config.Debug.StudioInvitedBy` para probar.
+- [PENDIENTE] **Rendimiento en móvil**: medir con el perfilador (MicroProfiler) y optimizar.
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

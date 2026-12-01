@@ -43,6 +43,7 @@ local LockerService = require(script.Parent.LockerService)
 local Analytics = require(script.Parent.Analytics)
 local NightRoles = require(script.Parent.NightRoles)
 local QuestService = require(script.Parent.QuestService)
+local InviteService = require(script.Parent.InviteService)
 local DefenseService = require(script.Parent.DefenseService)
 
 local NightManager = {}
@@ -225,6 +226,8 @@ local function payout(night: number, wiped: boolean)
 			if survivedStep then
 				Analytics.Onboarding(player, survivedStep)
 			end
+			-- Invitado por un amigo: premio al sobrevivir su primera noche (los dos)
+			InviteService.OnNightSurvived(player)
 			-- Encargos
 			QuestService.Add(player, "Nights")
 			QuestService.SetMax(player, "ReachNight", night)
@@ -503,18 +506,28 @@ function NightManager.Start()
 		end
 	end)
 	-- Encargos (Config.Quests): lo que avanza durante la noche
+	-- (y los contadores de toda la vida de los titulos: Config.Titles)
 	EnemyService.Killed:Connect(function(_enemyType: string, killer: Player?)
 		if killer then
 			QuestService.Add(killer, "Kills")
+			DataService.Update(killer, function(d)
+				d.Lifetime.EnemiesKilled = (d.Lifetime.EnemiesKilled or 0) + 1
+			end)
 		end
 	end)
 	ReviveService.Revived:Connect(function(player: Player, by: Player)
 		if by ~= player then
 			QuestService.Add(by, "Revives")
+			DataService.Update(by, function(d)
+				d.Lifetime.Revives = (d.Lifetime.Revives or 0) + 1
+			end)
 		end
 	end)
 	DefenseService.PlayerHid:Connect(function(player: Player)
 		QuestService.Add(player, "Hides")
+		DataService.Update(player, function(d)
+			d.Lifetime.Hides = (d.Lifetime.Hides or 0) + 1
+		end)
 	end)
 
 	local function setup(player: Player)

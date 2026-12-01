@@ -62,6 +62,10 @@ Config.Debug = {
 	-- true: en Studio el mall juega en modo pesadilla y en el lobby se puede activar sin
 	-- haber llegado a la noche 10 (Config.Nightmare)
 	StudioNightmare = nil :: boolean?,
+	-- ej. 1: en Studio entras al lobby como invitado por ese UserId (server/InviteService)
+	StudioInvitedBy = nil :: number?,
+	-- Titulos de prueba en Studio: "All" = todos desbloqueados (para equiparlos)
+	StudioTitles = nil :: string?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -582,6 +586,89 @@ Config.AchievementOrder = {
 	"BossManager",
 	"BossCollector",
 	"BossCentral",
+}
+
+-- Titulos equipables (server/TitleService, client/TitlesPanel, 2026-11-30): se desbloquean
+-- solos con tus records (Stat/Goal, ver Config.getTitleProgress) y se equipa uno en LOGROS >
+-- TITULOS. Salen en el chat ([Titulo]), en la placa del lobby y sobre la cabeza en el mall.
+Config.Titles = {
+	Color = Color3.fromRGB(150, 220, 255),
+	Order = {
+		"FirstShift", "Veteran", "Legend", "EternalNight", "Insomniac", "Survivor",
+		"EmployeeOfMonth", "Tireless", "Millionaire", "Exterminator", "GuardianAngel", "Shadow",
+		"BossHunter", "BossOfBosses", "Nightmare", "LivingNightmare", "Encyclopedia", "Archivist",
+		"Recruiter",
+	},
+	Entries = {
+		FirstShift = { Text = "Novato", How = "Sobrevive tu primera noche.", Stat = "BestNight", Goal = 1 },
+		Veteran = { Text = "Veterano", How = "Sobrevive la noche 10.", Stat = "BestNight", Goal = 10 },
+		Legend = { Text = "Leyenda de Plaza Luna", How = "Sobrevive la noche 20.", Stat = "BestNight", Goal = 20 },
+		Insomniac = { Text = "Insomne", How = "Sobrevive 25 noches en total.", Stat = "NightsSurvived", Goal = 25 },
+		EmployeeOfMonth = { Text = "Empleado del mes", How = "Completa 100 tareas.", Stat = "MissionsCompleted", Goal = 100 },
+		BossHunter = { Text = "Cazajefes", How = "Vence a los 4 jefes.", Stat = "BossesKinds", Goal = 4 },
+		Nightmare = { Text = "Pesadilla", How = "Sobrevive la noche 10 en modo pesadilla.", Stat = "BestNightmare", Goal = 10 },
+		Archivist = { Text = "Archivista", How = "Encuentra las 12 notas del vigilante.", Stat = "Notes", Goal = 12 },
+		Recruiter = { Text = "Reclutador", How = "Invita a 3 amigos que sobrevivan su primera noche.", Stat = "Invites", Goal = 3 },
+		-- Tanda 2 (2026-11-30)
+		EternalNight = { Text = "Noche eterna", How = "Sobrevive la noche 30.", Stat = "BestNight", Goal = 30 },
+		Survivor = { Text = "Superviviente", How = "Sobrevive 100 noches en total.", Stat = "NightsSurvived", Goal = 100 },
+		Tireless = { Text = "Incansable", How = "Completa 500 tareas.", Stat = "MissionsCompleted", Goal = 500 },
+		Millionaire = { Text = "Millonario", How = "Gana 100,000 billetes en total.", Stat = "MoneyEarned", Goal = 100000 },
+		Exterminator = { Text = "Exterminador", How = "Mata a 250 enemigos.", Stat = "EnemiesKilled", Goal = 250 },
+		GuardianAngel = { Text = "Ángel de la guarda", How = "Revive a 25 compañeros.", Stat = "Revives", Goal = 25 },
+		Shadow = { Text = "Sombra", How = "Escóndete 150 veces.", Stat = "Hides", Goal = 150 },
+		BossOfBosses = { Text = "Jefe de jefes", How = "Vence a 20 jefes.", Stat = "BossesDefeated", Goal = 20 },
+		LivingNightmare = { Text = "Pesadilla viviente", How = "Sobrevive la noche 20 en modo pesadilla.", Stat = "BestNightmare", Goal = 20 },
+		Encyclopedia = { Text = "Enciclopedia", How = "Completa el bestiario: encuentra las 20 entidades.", Stat = "Bestiary", Goal = 20 },
+	},
+}
+
+-- Progreso de un titulo con los datos guardados (los Stat de logros y algunos propios).
+function Config.getTitleProgress(data: any, title: any): number
+	local stat = title.Stat
+	if stat == "BossesKinds" then
+		local n = 0
+		for _, bossId in { "Luni", "Manager", "Collector", "Central" } do
+			if ((data.Lifetime or {})["Boss_" .. bossId] or 0) > 0 then
+				n += 1
+			end
+		end
+		return n
+	elseif stat == "BestNightmare" then
+		return data.BestNightmare or 0
+	elseif stat == "Notes" then
+		local n = 0
+		for _, has in data.Notes or {} do
+			if has then
+				n += 1
+			end
+		end
+		return n
+	elseif stat == "Invites" then
+		return (data.Invites and data.Invites.Count) or 0
+	elseif stat == "Bestiary" then
+		local n = 0
+		for _, has in data.Bestiary or {} do
+			if has then
+				n += 1
+			end
+		end
+		return n
+	end
+	-- (el resto: Lifetime.<Stat>, como los logros; EnemiesKilled, Revives y Hides los
+	-- suma NightManager)
+	return Config.getAchievementProgress(data, title)
+end
+
+-- Invitar amigos (server/InviteService, client/InvitePrompt, 2026-11-30): el boton INVITAR
+-- del lobby abre la invitacion de Roblox. Si el amigo entra por ella por primera vez y
+-- sobrevive su primera noche, los dos ganan Diamonds (como mucho MaxRewarded amigos por
+-- jugador). Con 3 se consigue el titulo Reclutador.
+Config.Invites = {
+	Diamonds = 300,
+	MaxRewarded = 10,
+	Store = "InviteRewards_v1", -- (DataStore: premios pendientes para quien invito)
+	Message = "¡Ven a sobrevivir conmigo en Plaza Luna! Si aguantas tu primera noche, los dos ganamos diamantes.",
 }
 
 -- Encargos (server/QuestService + client/QuestsPanel, 2026-11-30): cada dia (UTC) 3 diarios
@@ -3138,6 +3225,13 @@ Config.DefaultData = {
 	Quests = { Day = 0, Week = 0, Daily = {}, Weekly = {} },
 	Notes = {}, -- [nota] = true: notas del antiguo vigilante encontradas (Config.Notes)
 	BestNightmare = 0, -- noche record en modo pesadilla (Config.Nightmare, ranking aparte)
+	EquippedTitle = "", -- titulo equipado (Config.Titles) o "" sin titulo
+	-- Invitar amigos (server/InviteService): InvitedBy = UserId de quien te invito (0 = nadie),
+	-- InviteRewarded = ya cobraste por sobrevivir tu primera noche; Invites = amigos tuyos ya
+	-- premiados ([UserId] = true) y cuantos (Count)
+	InvitedBy = 0,
+	InviteRewarded = false,
+	Invites = { Count = 0, Rewarded = {} },
 	Lifetime = {
 		NightsSurvived = 0,
 		MissionsCompleted = 0,
@@ -3146,6 +3240,10 @@ Config.DefaultData = {
 		DiamondsEarned = 0,
 		RunsPlayed = 0,
 		BossesDefeated = 0, -- lo suma el sistema de jefes (tabla "Jefes vencidos")
+		-- (2026-11-30, para los titulos; los suma NightManager)
+		EnemiesKilled = 0,
+		Revives = 0, -- compañeros revividos (no cuenta revivirse a uno mismo)
+		Hides = 0, -- veces escondido
 		Boss_Manager = 0, -- veces que venciste a cada jefe (logros)
 		Boss_Luni = 0,
 		Boss_Collector = 0,

@@ -35,6 +35,8 @@ if Place.IsLobby then
 		require(script.LeaderboardService), -- pantallas de clasificacion
 		require(script.Analytics), -- embudo de entrada (paso 1 al cargar el perfil)
 		require(script.QuestService), -- encargos diarios y semanales: panel ENCARGOS
+		require(script.TitleService), -- titulos equipables (LOGROS > TITULOS)
+		require(script.InviteService), -- invitar amigos: quien entra invitado y premios pendientes
 		require(script.DataService),
 	}
 else
@@ -70,6 +72,8 @@ else
 		require(script.Tutorial), -- primera noche guiada para jugadores nuevos (Config.Tutorial)
 		require(script.QuestService), -- encargos: avanzan jugando (se reclaman en el lobby)
 		require(script.NoteService), -- notas del antiguo vigilante (una pagina por noche)
+		require(script.TitleService), -- titulos: etiqueta sobre la cabeza en el mall
+		require(script.InviteService), -- invitar amigos: premio al sobrevivir la primera noche
 		require(script.DataService),
 	}
 end
