@@ -14,7 +14,13 @@ local TextService = game:GetService("TextService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local GameState = require(Shared.GameState)
+local Lang = require(Shared.Lang)
 local UIKit = require(script.Parent.UIKit)
+
+-- Avisos que ya salen en el banner central (no se repiten como tarjeta)
+local BANNER_KEYS = {
+	["night.start"] = true,
+}
 
 local player = Players.LocalPlayer
 local C = UIKit.COLORS
@@ -289,10 +295,14 @@ local function pop(entry, from: number)
 	UIKit.tween(entry.Scale, 0.28, { Scale = 1 }, Enum.EasingStyle.Back)
 end
 
-function Alerts.Toast(message: string, kind: string?)
+-- message: texto suelto o mensaje con clave (Lang.msg del servidor), que se traduce aqui
+function Alerts.Toast(rawMessage: any, kind: string?)
 	ensureGui()
-	message = tostring(message)
 	-- Estos ya salen en el banner central
+	if Lang.isMessage(rawMessage) and BANNER_KEYS[rawMessage.Key] then
+		return
+	end
+	local message = Lang.resolve(rawMessage)
 	if string.find(message, "^EVENTO:") or string.find(message, "^Noche %d+: completen") then
 		return
 	end
@@ -528,11 +538,11 @@ function Alerts.Start()
 			end
 			local goal = folder:GetAttribute("MissionGoal") or 0
 			Alerts.Banner({
-				Tag = "TURNO NOCTURNO",
-				Title = "NOCHE " .. tostring(folder:GetAttribute("Night") or 1),
+				Tag = Lang.t("night.banner.tag"),
+				Title = Lang.t("hud.night", { night = folder:GetAttribute("Night") or 1 }),
 				Body = if goal > 0
-					then string.format("Completen %d tareas en equipo antes de las 6 AM.", goal)
-					else "Sobrevivan hasta las 6 AM.",
+					then Lang.t("night.banner.goal", { goal = goal })
+					else Lang.t("night.banner.survive"),
 				Color = C.Accent,
 				Seconds = 4.5,
 			})

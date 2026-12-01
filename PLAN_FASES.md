@@ -630,16 +630,16 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 **Tamaño medido:** ~100 avisos del servidor en 58 archivos, ~366 textos de contenido en `Config` (tareas, entidades, eventos, clases, objetos, notas, títulos…), ~410 textos de interfaz en 37 módulos del cliente, más los carteles del mapa y lo del Creator Dashboard.
 
 **Cómo se hace (decisión técnica):**
-- Los textos pasan a **claves** en una tabla de traducción del repo (`src/shared/Strings.csv`: columnas `Key`, `es`, `en`, `pt`), que Rojo convierte en un `LocalizationTable` de Roblox. Así todo queda en git y se revisa como el resto del código.
-- Un módulo `shared/Lang` da el texto en el idioma del jugador: `Lang.t("night.start", { night = 3, goal = 8 })` → "Noche 3: completen 8 tareas…" / "Night 3: complete 8 tasks…". Usa el `Translator` de Roblox (`LocalizationService:GetTranslatorForPlayerAsync`) y, si falta una traducción, cae al español.
+- Los textos pasan a **claves** en una tabla del repo, `src/shared/Strings.luau` (cada clave con `es`, `en`, `pt`; datos entre llaves `{night}`). Se cambió el CSV / LocalizationTable previsto por un módulo Luau: igual de fácil de traducir, sin problemas de comas o comillas y comprobado al compilar.
+- Un módulo `shared/Lang` da el texto en el idioma del jugador (`Player.LocaleId`: variantes de español → es, de portugués → pt, el resto → en): `Lang.t("night.start", { night = 3, goal = 8 })` → "Noche 3: completen 8 tareas…" / "Night 3: complete 8 tasks…". Si falta una traducción, cae al español.
 - El servidor deja de mandar frases hechas: manda **clave + datos** y cada cliente lo traduce (así un servidor con jugadores de varios idiomas funciona). Durante la transición se siguen aceptando textos sueltos.
 - Se desactiva la captura automática de textos de Roblox para que no mezcle frases sueltas con las claves.
 - `Config.Debug.StudioLocale = "en"` para probar en Studio otro idioma sin cambiar la cuenta.
 - Las traducciones las propongo yo y el usuario las revisa (la historia y el humor, con especial cuidado: nada de traducción literal).
 
-**Fase T0: base** — [PENDIENTE]
-- `Strings.csv` + `LocalizationTable` por Rojo, módulo `shared/Lang`, `Notify` con clave + datos (compatible con los textos de ahora), `Config.Debug.StudioLocale`.
-- Prueba: un par de textos (reloj, aviso de inicio de noche) en español e inglés.
+**Fase T0: base** — [HECHO] (probado jugando)
+- `shared/Strings` + `shared/Lang` (`t`, `tIn`, `msg`, `resolve`, `language`, `languageOf`); `Notify` acepta texto o mensaje con clave (`client/Alerts`, `HUD`, `LobbyHUD` lo traducen); `Config.Debug.StudioLocale`.
+- Traducido de prueba: fase, noche, pesadilla, horas extra y "Mejoras" del HUD del mall, banner del inicio de la noche y avisos `night.start` / `night.overtime`.
 
 **Fase T1: lo que ve un jugador nuevo en sus primeros minutos** — [PENDIENTE]
 - Pantalla de carga y sus consejos, HUD del lobby, cuadros de sala (crear sala, pública / solo amigos, pesadilla), primera noche guiada, HUD del mall (reloj, fases, lista de tareas, horas extra), avisos del ciclo de la noche, pantalla de muerte, victoria y fin de partida, botones táctiles.

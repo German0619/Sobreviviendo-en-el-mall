@@ -24,6 +24,7 @@ local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
+local Lang = require(Shared.Lang)
 
 local DataService = require(script.Parent.DataService)
 local PlayerStats = require(script.Parent.PlayerStats)
@@ -53,7 +54,8 @@ local startRequested = false
 local participants = {} -- [Player] = true (jugadores que empezaron la noche)
 local rng = Random.new()
 
-local function notifyAll(text: string, kind: string?)
+-- text: texto suelto o mensaje con clave (Lang.msg; lo traduce cada cliente)
+local function notifyAll(text: string | Lang.Message, kind: string?)
 	Remotes.event("Notify"):FireAllClients(text, kind or "info")
 end
 
@@ -323,7 +325,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 		local title = if #bossIds > 1 then "¡DOS JEFES!" else "¡JEFE!"
 		notifyAll(string.format("¡Noche %d: %s %s. %s Y completen %d tareas.", night, title, name, string.gsub(objective, "\n", " "), goal), "bad")
 	else
-		notifyAll(string.format("Noche %d: completen %d tareas en equipo antes de las 6 AM.", night, goal), "bad")
+		notifyAll(Lang.msg("night.start", { night = night, goal = goal }), "bad")
 	end
 
 	-- Si caen todos, hay unos segundos para revivir con Robux (solo si el producto existe)
@@ -366,7 +368,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 				)
 				if level == 1 then
 					GameState.Folder:SetAttribute("Overtime", true) -- (HUD: reloj en rojo, "HORAS EXTRA")
-					notifyAll("Son las 6 AM y falta la cuota: ¡HORAS EXTRA! Las cosas del mall se impacientan.", "bad")
+					notifyAll(Lang.msg("night.overtime"), "bad")
 				end
 			end
 		end

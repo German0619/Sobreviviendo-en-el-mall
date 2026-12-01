@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Remotes = require(Shared.Remotes)
+local Lang = require(Shared.Lang)
 local Tags = require(Shared.Tags)
 local LobbyPanels = require(script.Parent.LobbyPanels)
 -- Paneles que ya existian (se rehacen en formato nativo en sus fases)
@@ -315,8 +316,9 @@ function LobbyHUD.Start()
 	end)
 
 	-- Avisos del servidor (TravelService, compras...) como notificacion nativa
-	Remotes.event("Notify").OnClientEvent:Connect(function(text: string)
-		LobbyPanels.notify("Plaza Luna", text, 5)
+	-- (texto suelto o mensaje con clave del servidor: se traduce al idioma del jugador)
+	Remotes.event("Notify").OnClientEvent:Connect(function(text: any)
+		LobbyPanels.notify("Plaza Luna", Lang.resolve(text), 5)
 	end)
 end
 

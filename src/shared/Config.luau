@@ -66,6 +66,8 @@ Config.Debug = {
 	StudioInvitedBy = nil :: number?,
 	-- Titulos de prueba en Studio: "All" = todos desbloqueados (para equiparlos)
 	StudioTitles = nil :: string?,
+	-- "en" / "pt": en Studio ves el juego en ese idioma (shared/Lang); nil = el de tu cuenta
+	StudioLocale = nil :: string?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en

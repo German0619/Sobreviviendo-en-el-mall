@@ -15,6 +15,7 @@ local Util = require(Shared.Util)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local Place = require(Shared.Place)
+local Lang = require(Shared.Lang)
 local UIKit = require(script.Parent.UIKit)
 local InputHints = require(script.Parent.InputHints)
 local Spectate = require(script.Parent.Spectate)
@@ -759,12 +760,12 @@ end
 ----------------------------------------------------------------------
 
 -- Avisos: tarjetas animadas del modulo Alerts
-local function toast(message: string, kind: string?)
+local function toast(message: any, kind: string?) -- (texto o mensaje con clave: Alerts lo traduce)
 	Alerts.Toast(message, kind)
 end
 
 -- Aviso local (lo usan otros modulos del cliente)
-function HUD.Toast(message: string, kind: string?)
+function HUD.Toast(message: any, kind: string?)
 	if not Place.IsLobby then
 		toast(message, kind)
 	else
@@ -772,7 +773,7 @@ function HUD.Toast(message: string, kind: string?)
 		pcall(function()
 			game:GetService("StarterGui"):SetCore("SendNotification", {
 				Title = "Plaza Luna",
-				Text = message,
+				Text = Lang.resolve(message),
 				Duration = 4,
 			})
 		end)
@@ -842,20 +843,20 @@ local function update()
 	clockLabel.TextColor3 = if overtime
 		then COLORS.Bad:Lerp(Color3.new(1, 1, 1), 0.25 * (1 + math.sin(os.clock() * 5)) / 2)
 		else clockDefaultColor
-	nightLabel.Text = "NOCHE " .. tostring(state:GetAttribute("Night") or 1)
-		.. (if state:GetAttribute("Nightmare") == true then "  ·  ☠ PESADILLA" else "")
+	nightLabel.Text = Lang.t("hud.night", { night = state:GetAttribute("Night") or 1 })
+		.. (if state:GetAttribute("Nightmare") == true then "  ·  " .. Lang.t("hud.nightmare") else "")
 
 	local endsAt = state:GetAttribute("PhaseEndsAt") or 0
-	local phaseText = PHASE_NAMES[phase] or phase
+	local phaseText = if PHASE_NAMES[phase] then Lang.t("hud.phase." .. phase) else phase
 	if endsAt > 0 and phase ~= "Night" then
 		phaseText ..= "  ·  " .. formatTime(endsAt - now)
 	end
 	if overtime then
-		phaseText = "¡HORAS EXTRA!  ·  cumplan la cuota"
+		phaseText = Lang.t("hud.overtime")
 	end
 	if phase ~= "Night" then
 		-- (las clases solo se cambian en el lobby)
-		phaseText ..= "   ·   " .. InputHints.Label("Upgrades", "Mejoras")
+		phaseText ..= "   ·   " .. InputHints.Label("Upgrades", Lang.t("hud.upgrades"))
 	end
 	phaseLabel.Text = phaseText
 
