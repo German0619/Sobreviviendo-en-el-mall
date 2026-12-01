@@ -371,6 +371,8 @@ Mover.__index = Mover
 
 -- Diferencia de altura (studs) a partir de la cual el objetivo esta en otro piso.
 local OTHER_FLOOR = 8
+local MAX_PATH_COMPUTES = 3 -- rutas calculandose a la vez (todos los enemigos juntos)
+local pathComputes = 0
 -- Caida maxima que un caminante acepta al avanzar (evita tirarse por el atrio).
 local MAX_DROP = 4
 -- Subida maxima de un paso (los escalones miden ~1.1). Mas alto es un obstaculo: sin esto,
@@ -403,10 +405,14 @@ function Common.newMover(model: Model, opts)
 	self.LastCompute = 0
 	self.Destroyed = false
 	if not self.Ghost then
+		-- AgentHeight: los altos (la Estatua, brazos en alto) pasan agachados por las puertas.
+		-- Solo dos tamaños (5 y 6.5): Roblox hace un navmesh por cada tamaño de agente, y con
+		-- alturas sueltas (5.3, 6.1...) se rasterizaba el mapa casi una vez por enemigo
+		-- (rendimiento, 2026-11-30).
+		local wanted = opts.AgentHeight or math.max(self.Height, 5)
 		self.Path = PathfindingService:CreatePath({
 			AgentRadius = 1.5, -- cabe por las escaleras mecanicas (4.2 de ancho)
-			-- AgentHeight: los altos (la Estatua, brazos en alto) pasan agachados por las puertas
-			AgentHeight = opts.AgentHeight or math.max(self.Height, 5),
+			AgentHeight = if wanted <= 5 then 5 else 6.5,
 			AgentCanJump = false,
 			AgentCanClimb = false,
 		})
@@ -455,6 +461,12 @@ function Mover:MoveTowards(target: Vector3)
 	if self.Computing or os.clock() - self.LastCompute < 0.75 then
 		return
 	end
+	-- Como mucho MAX_PATH_COMPUTES rutas calculandose a la vez en todo el servidor (con 30+
+	-- enemigos en pesadilla saturaban los hilos); el resto lo intenta en el siguiente paso
+	if pathComputes >= MAX_PATH_COMPUTES then
+		return
+	end
+	pathComputes += 1
 	self.Computing = true
 	self.LastCompute = os.clock()
 	task.spawn(function()
@@ -462,6 +474,7 @@ function Mover:MoveTowards(target: Vector3)
 		local ok = pcall(function()
 			self.Path:ComputeAsync(groundFrom, target)
 		end)
+		pathComputes -= 1
 		self.Computing = false
 		if self.Destroyed then
 			return

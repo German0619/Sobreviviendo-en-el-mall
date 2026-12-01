@@ -36,6 +36,7 @@
 local CollectionService = game:GetService("CollectionService")
 local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -7408,6 +7409,26 @@ function MallBuilder.BuildIfNeeded()
 
 	loadVariants()
 	propFolder = ServerStorage:FindFirstChild("PropTemplates")
+	-- Rendimiento (2026-11-30): las mallas de los modelos 3D (asientos, recreativas, cajas,
+	-- bancas...) colisionan como una caja. Su colision detallada era lo mas caro al calcular
+	-- el navmesh de los enemigos ("rasterize/triangleMesh" en el MicroProfiler). Se hace una
+	-- vez en las plantillas, asi que todas las copias lo heredan.
+	if propFolder then
+		local simplified = 0
+		for _, d in propFolder:GetDescendants() do
+			if d:IsA("MeshPart") and d.CanCollide and d.CollisionFidelity ~= Enum.CollisionFidelity.Box then
+				local ok = pcall(function()
+					d.CollisionFidelity = Enum.CollisionFidelity.Box
+				end)
+				if ok then
+					simplified += 1
+				end
+			end
+		end
+		if RunService:IsStudio() and simplified > 0 then
+			print(string.format("[MallBuilder] %d mallas de PropTemplates con colision de caja", simplified))
+		end
+	end
 	map = Instance.new("Model")
 	map.Name = "Mall"
 	currentParent = map

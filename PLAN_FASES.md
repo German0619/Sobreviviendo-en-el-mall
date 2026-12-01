@@ -615,7 +615,11 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 **Títulos, invitar amigos y rendimiento** (pedido el 2026-11-30; insignias de Roblox → títulos equipables, decisión del usuario).
 - [HECHO] (probado jugando) **Títulos equipables** (`Config.Titles`, `server/TitleService`, `client/TitlesPanel`, `data.EquippedTitle`): 19 títulos que se desbloquean solos con tus récords (noches, tareas, billetes, enemigos matados, revividos, escondites, jefes, pesadilla, bestiario, notas, invitaciones). Se equipa uno en LOGROS > 🎖️ TÍTULOS; se ve en el chat (`[Título]`, `client/VipChat`), en la placa del lobby (`PlazaService`) y sobre la cabeza en el mall. Contadores nuevos `Lifetime.EnemiesKilled / Revives / Hides` (NightManager). `Config.Debug.StudioTitles = "All"` para probar.
 - [HECHO] (probado en Studio; la invitación real solo funciona en el juego publicado) **Invitar amigos** (`Config.Invites`, `server/InviteService`, `client/InvitePrompt`): botón 👥 INVITAR en el lobby (invitación de Roblox con LaunchData). Quien entra invitado (`GetJoinData().ReferredByPlayerId` o LaunchData) sin haber sobrevivido ninguna noche queda apuntado; al sobrevivir su primera noche los dos ganan 300 💎 (quien invitó, al momento si está en la partida o al entrar, vía DataStore `InviteRewards_v1`). Máximo 10 amigos premiados; con 3, título «Reclutador». `Config.Debug.StudioInvitedBy` para probar.
-- [PENDIENTE] **Rendimiento en móvil**: medir con el perfilador (MicroProfiler) y optimizar.
+- [HECHO] (probado jugando) **Rendimiento, primera pasada** (medido con el MicroProfiler / LibMP en noche 5 pesadilla): el navmesh de los enemigos se recalculaba sin parar (~23 ms/frame en hilos de trabajo) → ~6 ms/frame:
+  - `enemies/Common` (Mover): solo dos tamaños de agente (AgentHeight 5 y 6.5; Roblox hace un navmesh por tamaño) y como mucho 3 rutas calculándose a la vez (`MAX_PATH_COMPUTES`).
+  - `MallBuilder`: las mallas con colisión de `ServerStorage.PropTemplates` pasan a `CollisionFidelity = Box` (lo más caro era "rasterize/triangleMesh").
+  - `client/PerfTweaks`: los SurfaceGui del mall (~800) no se dibujan a más de 140 studs (atributo `KeepFar` para excepciones).
+- [PENDIENTE] Rendimiento, segunda pasada: en noche 5 pesadilla el cliente gasta ~19 ms/frame en "$Event" del hilo principal (algún script del cliente, sin identificar; ~48 fps en el PC del usuario).
 
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
