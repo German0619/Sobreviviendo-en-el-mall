@@ -61,6 +61,7 @@ else
 		require(script.BossService), -- jefes cada 5 noches (server/Bosses)
 		require(script.BestiaryService), -- entradas del bestiario al toparse con cada entidad
 		require(script.RadioHints), -- pistas por radio de las entidades que aun no conoces
+		require(script.NightRoles), -- roles de la noche en la victoria (Config.NightRoles)
 		require(script.NightManager),
 		require(script.RoomService),
 		require(script.LeaderboardService), -- sube los records (noche, jefes)

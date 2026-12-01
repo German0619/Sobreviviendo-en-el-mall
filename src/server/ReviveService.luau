@@ -35,6 +35,7 @@ local ReviveService = {}
 -- (player, root) un participante acaba de caer (su cuerpo se puede revivir). Lo usa el
 -- jefe Coleccionista.
 ReviveService.Downed = Signal.new()
+ReviveService.Revived = Signal.new() -- (player, by) alguien volvio a la noche (NightRoles)
 
 local downed = {} -- [Player] = { Prompt, Marker, Root }
 local pending = {} -- [comprador] = jugador a revivir
@@ -117,6 +118,7 @@ local function revive(player: Player, by: Player, paid: boolean?)
 	end
 	player:SetAttribute("Alive", true)
 	SfxService.PlayAt("Revive", position)
+	ReviveService.Revived:Fire(player, by)
 	-- Revivir pagando conserva los objetos y armas que llevaba al caer; gratis, no.
 	-- (ShopService se carga aqui: ReviveService arranca antes)
 	local ShopService = require(script.Parent.ShopService) :: any

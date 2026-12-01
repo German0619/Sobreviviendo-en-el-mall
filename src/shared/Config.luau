@@ -51,6 +51,8 @@ Config.Debug = {
 	StudioBestiary = nil :: string?,
 	-- true: en Studio la primera noche guiada sale aunque ya la hayas hecho (server/Tutorial)
 	StudioTutorial = nil :: boolean?,
+	-- true: en Studio los roles de la noche salen aunque juegues solo (server/NightRoles)
+	StudioRolesSolo = nil :: boolean?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -108,7 +110,7 @@ Config.Night = {
 	MaxOvertimeBonus = 0.5,
 	-- Entre noches solo hay preparacion: al ganar se pasa directo a la de la siguiente.
 	PreparationSeconds = 30,
-	VictorySeconds = 7, -- (cliente) lo que dura la pantalla de victoria al empezar la preparacion
+	VictorySeconds = 9, -- (era 7; +2 para leer los roles de la noche) (cliente) lo que dura la pantalla de victoria al empezar la preparacion
 }
 
 -- Marcas "!" de las tareas (client/MissionMarkers): crecen al acercarte.
@@ -143,6 +145,20 @@ Config.Pay = {
 	Base = 100,
 	PerNight = 25,
 	NightCompleteBonus = 75,
+}
+
+-- Roles de la noche (server/NightRoles, 2026-11-30): al ganar la noche, cada rol va a quien
+-- mas destaca (empates: todos) y da Reward billetes. Salen en la pantalla de victoria.
+-- Solo con equipos de MinTeam jugadores o mas.
+Config.NightRoles = {
+	MinTeam = 2,
+	Reward = 150, -- (era 40; subido por el usuario el 2026-11-30)
+	Roles = {
+		Worker = { Title = "Empleado del mes" }, -- mas tareas
+		Reviver = { Title = "Reanimador" }, -- mas compañeros revividos
+		Hunter = { Title = "Cazador" }, -- mas enemigos matados
+		Untouchable = { Title = "Intocable" }, -- no cayo y es quien menos daño recibio
+	},
 }
 
 ----------------------------------------------------------------------

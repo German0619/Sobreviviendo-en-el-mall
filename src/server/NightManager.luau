@@ -41,6 +41,7 @@ local PassService = require(script.Parent.PassService)
 local PermanentUpgradeService = require(script.Parent.PermanentUpgradeService)
 local LockerService = require(script.Parent.LockerService)
 local Analytics = require(script.Parent.Analytics)
+local NightRoles = require(script.Parent.NightRoles)
 
 local NightManager = {}
 
@@ -184,9 +185,15 @@ local function payout(night: number, wiped: boolean)
 	end
 	local pool = MissionService.TakeTeamEarnings()
 	local share = if #team > 0 then math.floor(pool / #team) else 0
+	-- Roles de la noche (solo al ganarla): titulos en la victoria y billetes de premio
+	local roles, roleBonus = {}, {}
+	if not wiped then
+		roles, roleBonus = NightRoles.Compute(team)
+	end
 
 	for _, player in team do
 		local base, teamBonus, bonus, passBonus, total = 0, 0, 0, 0, 0
+		local myRoleBonus = roleBonus[player] or 0
 		if not wiped then
 			base = Config.Pay.Base + Config.Pay.PerNight * (night - 1)
 			teamBonus = Config.Pay.NightCompleteBonus
@@ -194,7 +201,7 @@ local function payout(night: number, wiped: boolean)
 			bonus = math.floor(subtotal * (PlayerStats.GetPerk(player, "PayBonus") or 0)) -- Ahorrador
 			-- Pase x2 Billetes: duplica todo el pago
 			passBonus = if PassService.Owns(player, "DoubleMoney") then subtotal + bonus else 0
-			total = subtotal + bonus + passBonus
+			total = subtotal + bonus + passBonus + myRoleBonus
 
 			RunState.AddCash(player, total)
 			DataService.Update(player, function(d)
@@ -224,6 +231,8 @@ local function payout(night: number, wiped: boolean)
 			Survival = teamBonus,
 			Bonus = bonus,
 			PassBonus = passBonus,
+			RoleBonus = if wiped then 0 else myRoleBonus,
+			Roles = roles, -- { Id, Title, Names, UserIds, Detail } (NightRoles)
 			Total = total,
 			Survived = not wiped,
 			GameOver = wiped,
@@ -270,6 +279,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 		return false -- nadie listo (cargando datos); repetir la preparacion
 	end
 
+	NightRoles.ResetNight()
 	local teamSize = 0
 	for player in participants do
 		teamSize += 1

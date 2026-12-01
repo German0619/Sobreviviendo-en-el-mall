@@ -236,7 +236,7 @@ local function build()
 	card = make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0.58),
-		Size = UDim2.fromOffset(400, 180),
+		Size = UDim2.fromOffset(460, 180),
 		BackgroundColor3 = C.Panel,
 		BackgroundTransparency = 0.12,
 		Parent = gui,
@@ -328,6 +328,24 @@ local function buildLines(data): string
 	if (data.PassBonus or 0) > 0 then
 		table.insert(lines, string.format('<font color="#FFC850">Pase x2 Billetes  <b>%s</b></font>', Util.formatMoney(data.PassBonus)))
 	end
+	if (data.RoleBonus or 0) > 0 then
+		table.insert(lines, string.format('<font color="#FFC850">Tus roles  <b>%s</b></font>', Util.formatMoney(data.RoleBonus)))
+	end
+	-- Roles de la noche (server/NightRoles): los tuyos en dorado
+	local roles = if type(data.Roles) == "table" then data.Roles else {}
+	if #roles > 0 then
+		table.insert(lines, '<font color="#9696A0">— Roles de la noche —</font>')
+		for _, role in roles do
+			local mine = table.find(role.UserIds or {}, player.UserId) ~= nil
+			local text = string.format(
+				"🏅 %s: <b>%s</b>  <font color=\"#9696A0\">(%s)</font>",
+				role.Title or "?",
+				table.concat(role.Names or {}, ", "),
+				role.Detail or ""
+			)
+			table.insert(lines, if mine then '<font color="#FFC850">' .. text .. "</font>" else text)
+		end
+	end
 	return table.concat(lines, "\n")
 end
 
@@ -371,7 +389,7 @@ local function show(data)
 	nightLabel.Text = string.format("NOCHE %d SUPERADA", data.Night or 1)
 	linesLabel.Text = buildLines(data)
 	local lineCount = #string.split(linesLabel.Text, "\n")
-	card.Size = UDim2.fromOffset(400, 24 + lineCount * 20 + 52)
+	card.Size = UDim2.fromOffset(460, 24 + lineCount * 20 + 52)
 	totalLabel.Text = "+" .. Util.formatMoney(0)
 
 	gui.Enabled = true

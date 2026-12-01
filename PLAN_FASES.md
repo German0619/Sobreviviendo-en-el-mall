@@ -602,6 +602,12 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - [HECHO] Sonido de la caldera (Purgar la caldera): el de DistroKid era música (sonaba a guitarra); ahora "Oil Refinery Ambience 1" de Pro Sound Effects.
 - Descartado por ahora: más escondites y marca del más cercano al ser perseguido; minijuego de aguantar la respiración; sistema de marcas (ping).
 
+**Más contenido** (pedido el 2026-11-30; se hacen uno a uno en este orden).
+- [HECHO] (probado jugando) **Roles de la noche** (`server/NightRoles`, `Config.NightRoles`, pantalla de victoria): Empleado del mes (más tareas), Reanimador (más compañeros revividos), Cazador (más enemigos matados), Intocable (no cayó y menos daño). Empates: todos. +150 billetes por rol (no lo duplica el pase x2). Solo con equipos de 2+ (`Config.Debug.StudioRolesSolo` para probar solo). La victoria dura 9 s (era 7). Señales nuevas: `EnemyService.Killed`, `ReviveService.Revived`.
+- [PENDIENTE] **Encargos** en el lobby: 3 diarios (~20-40 💎) + 2 semanales (~100-150 💎), se reclaman a mano como los logros.
+- [PENDIENTE] **Notas del antiguo vigilante**: 12 notas con la historia de Plaza Luna (la escribo yo y el usuario la revisa), una por noche en un sitio al azar (la que aún no tienes); se coleccionan en el lobby junto al bestiario.
+- [PENDIENTE] **Modo pesadilla**: el anfitrión lo elige al crear la sala si alguien del grupo llegó a la noche 10. Enemigos +30 % velocidad y daño, sin revivir con Robux, más oscuridad en el mapa, diamantes x2 y ranking aparte.
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

@@ -19,6 +19,7 @@ local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
+local Signal = require(Shared.Signal)
 
 local Players = game:GetService("Players")
 
@@ -61,6 +62,7 @@ local enemyModules = {
 }
 
 local EnemyService = {}
+EnemyService.Killed = Signal.new() -- (enemyType, killer: Player?) un arma mato a un enemigo (NightRoles)
 
 local activeEnemies = {}
 -- Tipos quitados un rato (Fumigador): [tipo] = os.clock() hasta el que no puede aparecer
@@ -628,6 +630,7 @@ function EnemyService.Kill(enemy, killer: Player?)
 		)
 	end
 	EnemyService.RemoveEnemy(enemy)
+	EnemyService.Killed:Fire(enemyType, killer)
 	if not enemy.Temporary and currentCtx then
 		local token = nightToken
 		local ctx = currentCtx
