@@ -621,6 +621,55 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
   - `client/PerfTweaks`: los SurfaceGui del mall (~800) no se dibujan a más de 140 studs (atributo `KeepFar` para excepciones).
 - [PENDIENTE] Rendimiento, segunda pasada: en noche 5 pesadilla el cliente gasta ~19 ms/frame en "$Event" del hilo principal (algún script del cliente, sin identificar; ~48 fps en el PC del usuario).
 
+---
+
+## Plan de traducción (2026-11-30)
+
+**Objetivo:** que el juego se vea en el idioma de cada jugador (el de su cuenta de Roblox) sin perder el español, que sigue siendo el idioma original. Primero **inglés**; después **portugués (Brasil)**, que es uno de los públicos más grandes de Roblox.
+
+**Tamaño medido:** ~100 avisos del servidor en 58 archivos, ~366 textos de contenido en `Config` (tareas, entidades, eventos, clases, objetos, notas, títulos…), ~410 textos de interfaz en 37 módulos del cliente, más los carteles del mapa y lo del Creator Dashboard.
+
+**Cómo se hace (decisión técnica):**
+- Los textos pasan a **claves** en una tabla de traducción del repo (`src/shared/Strings.csv`: columnas `Key`, `es`, `en`, `pt`), que Rojo convierte en un `LocalizationTable` de Roblox. Así todo queda en git y se revisa como el resto del código.
+- Un módulo `shared/Lang` da el texto en el idioma del jugador: `Lang.t("night.start", { night = 3, goal = 8 })` → "Noche 3: completen 8 tareas…" / "Night 3: complete 8 tasks…". Usa el `Translator` de Roblox (`LocalizationService:GetTranslatorForPlayerAsync`) y, si falta una traducción, cae al español.
+- El servidor deja de mandar frases hechas: manda **clave + datos** y cada cliente lo traduce (así un servidor con jugadores de varios idiomas funciona). Durante la transición se siguen aceptando textos sueltos.
+- Se desactiva la captura automática de textos de Roblox para que no mezcle frases sueltas con las claves.
+- `Config.Debug.StudioLocale = "en"` para probar en Studio otro idioma sin cambiar la cuenta.
+- Las traducciones las propongo yo y el usuario las revisa (la historia y el humor, con especial cuidado: nada de traducción literal).
+
+**Fase T0: base** — [PENDIENTE]
+- `Strings.csv` + `LocalizationTable` por Rojo, módulo `shared/Lang`, `Notify` con clave + datos (compatible con los textos de ahora), `Config.Debug.StudioLocale`.
+- Prueba: un par de textos (reloj, aviso de inicio de noche) en español e inglés.
+
+**Fase T1: lo que ve un jugador nuevo en sus primeros minutos** — [PENDIENTE]
+- Pantalla de carga y sus consejos, HUD del lobby, cuadros de sala (crear sala, pública / solo amigos, pesadilla), primera noche guiada, HUD del mall (reloj, fases, lista de tareas, horas extra), avisos del ciclo de la noche, pantalla de muerte, victoria y fin de partida, botones táctiles.
+- Es lo que más decide si un jugador extranjero se queda: va primero.
+
+**Fase T2: avisos del servidor** — [PENDIENTE]
+- Los ~100 `Notify` de servicios, eventos, enemigos, jefes y misiones pasan a claves (tanda por carpetas: `server`, `server/Events`, `server/Bosses`, `enemies`, `server/Missions`).
+
+**Fase T3: contenido del juego (Config)** — [PENDIENTE]
+- Nombres y descripciones de tareas, entidades (bestiario: qué es y cómo sobrevivir), eventos, jefes, clases y rarezas, objetos de la tienda, armas, sodas, mejoras permanentes, taquilla, skins, logros, encargos y títulos.
+
+**Fase T4: paneles del lobby** — [PENDIENTE]
+- Clases y ruleta, tienda (Robux), logros y bono VIP, encargos, títulos, bestiario, cosméticos y caja, mejoras, taquilla, invitar, rankings.
+
+**Fase T5: historia y ambiente** — [PENDIENTE]
+- Las 12 notas del vigilante (con sus anotaciones al margen), pistas por radio de "Seguridad", tutorial. Traducción cuidada, manteniendo el tono.
+
+**Fase T6: textos del mundo 3D** — [PENDIENTE]
+- Carteles del mall que crea `MallBuilder` (SALIDA, zonas, letreros) y los del lobby que están en el place (puestos, pantallas de ranking). Los nombres propios de tiendas (TecnoMax, Café Aroma…) se quedan como están.
+- Los carteles del lobby son del place: hay que guardarlo/publicarlo.
+
+**Fase T7: fuera del juego** — [PENDIENTE]
+- Nombre, descripción e icono/miniaturas por idioma en el Creator Dashboard; nombres y descripciones de pases y productos; mensaje de la invitación a amigos. El idioma original de la experiencia, en español.
+
+**Fase T8: revisión final** — [PENDIENTE]
+- Recorrer cada pantalla en inglés y portugués (Studio y simulador de móvil): textos que no caben (el portugués suele ser más largo), frases sin traducir, teclas y números bien colocados.
+- Tras publicar: mirar en las analíticas de dónde vienen los jugadores para decidir más idiomas.
+
+**Orden:** T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8. Desde T1 el juego ya se puede publicar en inglés "a medias" (lo esencial traducido y el resto en español) si conviene; cada fase se prueba y se hace commit por separado, como siempre.
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.
