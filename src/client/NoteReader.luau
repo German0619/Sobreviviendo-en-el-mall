@@ -274,7 +274,8 @@ function NoteReader.Show(id: string)
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.fromScale(0.5, 0.975),
 		Size = UDim2.fromScale(0.3, 0.04),
-		Text = string.format("— %d —", pageNumber),
+		-- (la secreta no es del diario: sin numero)
+		Text = if pageNumber > 0 then string.format("— %d —", pageNumber) else "",
 		TextTransparency = 0.4,
 		ZIndex = 5,
 	}, 18)

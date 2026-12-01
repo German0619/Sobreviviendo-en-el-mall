@@ -619,6 +619,7 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
   - `enemies/Common` (Mover): solo dos tamaños de agente (AgentHeight 5 y 6.5; Roblox hace un navmesh por tamaño) y como mucho 3 rutas calculándose a la vez (`MAX_PATH_COMPUTES`).
   - `MallBuilder`: las mallas con colisión de `ServerStorage.PropTemplates` pasan a `CollisionFidelity = Box` (lo más caro era "rasterize/triangleMesh").
   - `client/PerfTweaks`: los SurfaceGui del mall (~800) no se dibujan a más de 140 studs (atributo `KeepFar` para excepciones).
+- [HECHO] (probado jugando, 2026-12-01) **Guiño secreto**: nota «Una vida tranquila» (`Config.Notes.Secret`, `NoteQuiet`), parodia del monólogo de un empleado de la sección de caballeros. Cada noche, con un 10 % (y tras 3 notas normales), la página que sale es esta; no cuenta para las 12 ni para «Archivista». En BESTIARIO > NOTAS sale como hoja 13 solo si la tienes. Da el título secreto «Vida tranquila» («???» hasta tenerlo). `Config.Debug.StudioSecretNote` para probar.
 - [PENDIENTE] Rendimiento, segunda pasada: en noche 5 pesadilla el cliente gasta ~19 ms/frame en "$Event" del hilo principal (algún script del cliente, sin identificar; ~48 fps en el PC del usuario).
 
 ---

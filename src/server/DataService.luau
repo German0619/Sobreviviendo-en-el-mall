@@ -394,6 +394,7 @@ local function onPlayerAdded(player: Player)
 		for _, noteId in Config.Notes.Order do
 			data.Notes[noteId] = true
 		end
+		data.Notes[Config.Notes.Secret.Id] = true -- (tambien la secreta)
 	elseif RunService:IsStudio() and notesDebug == "Empty" then
 		data.Notes = {}
 	end

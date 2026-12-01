@@ -26,6 +26,8 @@ local window: Frame
 local diamondsLabel: TextLabel
 local countLabel: TextLabel
 local cards: { [string]: TextButton } = {}
+local gridLayout: UIGridLayout
+local COLUMNS = 6
 
 local function foundSet(): { [string]: boolean }
 	local set = {}
@@ -71,6 +73,27 @@ local function refresh()
 	end
 	local n, total = NotesBook.Count()
 	countLabel.Text = string.format("Páginas encontradas: %d / %d  ·  cada noche aparece una nueva en el mall", n, total)
+
+	-- Pagina secreta (Config.Notes.Secret): solo se ve cuando la encontraste (una fila mas)
+	local secretId = Config.Notes.Secret.Id
+	local hasSecret = found[secretId] == true
+	local secretCard = cards[secretId]
+	secretCard.Visible = hasSecret
+	if hasSecret then
+		local entry = Config.Notes.Entries[secretId]
+		secretCard.BackgroundColor3 = Color3.fromRGB(214, 200, 168) -- (otro papel: no es del diario)
+		secretCard.AutoButtonColor = true
+		local title = secretCard:FindFirstChild("NoteTitle") :: TextLabel
+		title.Text = entry.Title
+		title.TextColor3 = INK
+		title.Font = Enum.Font.IndieFlower
+		local date = secretCard:FindFirstChild("NoteDate") :: TextLabel
+		date.Text = entry.Date
+		date.TextColor3 = INK
+	end
+	local count = #Config.Notes.Order + (if hasSecret then 1 else 0)
+	local rows = math.ceil(count / COLUMNS)
+	gridLayout.CellSize = UDim2.fromScale((1 - 0.02 * (COLUMNS - 1)) / COLUMNS, (1 - 0.04 * (rows - 1)) / rows)
 end
 
 local function build(gui: ScreenGui)
@@ -89,15 +112,16 @@ local function build(gui: ScreenGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	local grid = frame(body, "Grid", UDim2.fromScale(1, 0.92), UDim2.fromScale(0, 0.08))
-	local columns = 6
-	local rows = math.ceil(#Config.Notes.Order / columns)
 	local layout = Instance.new("UIGridLayout")
 	layout.CellPadding = UDim2.fromScale(0.02, 0.04)
-	layout.CellSize = UDim2.fromScale((1 - 0.02 * (columns - 1)) / columns, (1 - 0.04 * (rows - 1)) / rows)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
+	gridLayout = layout -- (el tamaño de las casillas lo pone refresh)
 
-	for i, id in Config.Notes.Order do
+	-- Las 12 del vigilante y, al final, la secreta (oculta hasta encontrarla)
+	local ids = table.clone(Config.Notes.Order)
+	table.insert(ids, Config.Notes.Secret.Id)
+	for i, id in ids do
 		local card = Instance.new("TextButton")
 		card.Name = id
 		card.LayoutOrder = i
@@ -117,7 +141,7 @@ local function build(gui: ScreenGui)
 			TextWrapped = true,
 		})
 		label(card, "Number", UDim2.fromScale(0.5, 0.1), UDim2.fromScale(0.25, 0.86), 13, {
-			Text = string.format("— %d —", i),
+			Text = if i <= #Config.Notes.Order then string.format("— %d —", i) else "",
 			Font = Enum.Font.IndieFlower,
 			TextColor3 = Color3.fromRGB(110, 90, 70),
 		})

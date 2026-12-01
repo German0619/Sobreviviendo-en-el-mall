@@ -68,6 +68,8 @@ Config.Debug = {
 	StudioTitles = nil :: string?,
 	-- "en" / "pt": en Studio ves el juego en ese idioma (shared/Lang); nil = el de tu cuenta
 	StudioLocale = nil :: string?,
+	-- true: en Studio la pagina de la noche es siempre la secreta (Config.Notes.Secret)
+	StudioSecretNote = nil :: boolean?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -599,7 +601,7 @@ Config.Titles = {
 		"FirstShift", "Veteran", "Legend", "EternalNight", "Insomniac", "Survivor",
 		"EmployeeOfMonth", "Tireless", "Millionaire", "Exterminator", "GuardianAngel", "Shadow",
 		"BossHunter", "BossOfBosses", "Nightmare", "LivingNightmare", "Encyclopedia", "Archivist",
-		"Recruiter",
+		"Recruiter", "QuietLife",
 	},
 	Entries = {
 		FirstShift = { Text = "Novato", How = "Sobrevive tu primera noche.", Stat = "BestNight", Goal = 1 },
@@ -622,6 +624,8 @@ Config.Titles = {
 		BossOfBosses = { Text = "Jefe de jefes", How = "Vence a 20 jefes.", Stat = "BossesDefeated", Goal = 20 },
 		LivingNightmare = { Text = "Pesadilla viviente", How = "Sobrevive la noche 20 en modo pesadilla.", Stat = "BestNightmare", Goal = 20 },
 		Encyclopedia = { Text = "Enciclopedia", How = "Completa el bestiario: encuentra las 20 entidades.", Stat = "Bestiary", Goal = 20 },
+		-- Secreto: la nota escondida (Config.Notes.Secret). Hasta tenerlo no se dice como.
+		QuietLife = { Text = "Vida tranquila", How = "Encuentra una página muy rara en el mall.", Stat = "SecretNote", Goal = 1, Secret = true },
 	},
 }
 
@@ -639,13 +643,16 @@ function Config.getTitleProgress(data: any, title: any): number
 	elseif stat == "BestNightmare" then
 		return data.BestNightmare or 0
 	elseif stat == "Notes" then
+		-- (solo las 12 del vigilante: la secreta no cuenta)
 		local n = 0
-		for _, has in data.Notes or {} do
-			if has then
+		for _, noteId in Config.Notes.Order do
+			if (data.Notes or {})[noteId] then
 				n += 1
 			end
 		end
 		return n
+	elseif stat == "SecretNote" then
+		return if (data.Notes or {})[Config.Notes.Secret.Id] then 1 else 0
 	elseif stat == "Invites" then
 		return (data.Invites and data.Invites.Count) or 0
 	elseif stat == "Bestiary" then
@@ -2420,6 +2427,10 @@ Config.Notes = {
 	MinDistance = 45, -- studs de ti a los que aparece (como minimo)...
 	MaxDistance = 220, -- ...y como maximo
 	PickDistance = 8,
+	-- Nota secreta (un guiño): no es del vigilante ni cuenta para las 12. Cada noche, con
+	-- Chance, la pagina que te sale es esta (si aun no la tienes y ya encontraste MinFound
+	-- de las normales). Da el titulo «Vida tranquila» (Config.Titles.QuietLife).
+	Secret = { Id = "NoteQuiet", Chance = 0.1, MinFound = 3 },
 	Order = {
 		"Note1", "Note2", "Note3", "Note4", "Note5", "Note6",
 		"Note7", "Note8", "Note9", "Note10", "Note11", "Note12",
@@ -2489,6 +2500,13 @@ Config.Notes = {
 			Date = "1998",
 			Text = "No pude terminar mi último turno. Si encuentras esta nota, eres el nuevo. Haz las tareas, no te separes del grupo, no mires los espejos y, pase lo que pase, llega a las 6 AM. A las 6 se duerme todo. Casi todo.",
 			Margin = "Yo la encontré en 2019. Seguimos aquí.",
+		},
+		-- Secreta (Config.Notes.Secret): de un empleado de la seccion de caballeros
+		NoteQuiet = {
+			Title = "Una vida tranquila",
+			Date = "1999",
+			Text = "Tengo 33 años. Trabajo en la sección de caballeros de Plaza Luna y salgo a las 8 en punto: nunca hago horas extra. No fumo, bebo un vaso de leche caliente antes de dormir y duermo ocho horas exactas. Me levanto sin cansancio, como un recién nacido. Solo quiero una vida tranquila... por eso no me gusta que nadie abra mi taquilla.",
+			Secret = true,
 		},
 	},
 }

@@ -32,6 +32,18 @@ local function nextNote(player: Player): string?
 	if not data then
 		return nil
 	end
+	-- Pagina secreta (Config.Notes.Secret): a veces, si aun no la tiene y ya conoce las notas
+	local secret = Config.Notes.Secret
+	local found = 0
+	for _, id in Config.Notes.Order do
+		if data.Notes[id] then
+			found += 1
+		end
+	end
+	local forceSecret = IS_STUDIO and Config.Debug.StudioSecretNote == true
+	if not data.Notes[secret.Id] and (forceSecret or (found >= secret.MinFound and math.random() < secret.Chance)) then
+		return secret.Id
+	end
 	for _, id in Config.Notes.Order do
 		if not data.Notes[id] then
 			return id
@@ -108,6 +120,10 @@ local function pick(player: Player)
 		d.Notes[id] = true
 	end)
 	Remotes.event("ShowNote"):FireClient(player, id)
+	if id == Config.Notes.Secret.Id then
+		Remotes.event("Notify"):FireClient(player, "📜 Esta página no es del vigilante... Nuevo título: «Vida tranquila».", "good")
+		return
+	end
 	local found, total = 0, #Config.Notes.Order
 	local data = DataService.GetData(player)
 	for _, noteId in Config.Notes.Order do

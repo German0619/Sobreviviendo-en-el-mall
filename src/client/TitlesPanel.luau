@@ -54,6 +54,13 @@ local function refresh()
 		local isEquipped = has and equipped == id
 		local name = card:FindFirstChild("TitleName") :: TextLabel
 		name.TextColor3 = if has then T.Color else COLORS.Dim
+		-- Titulos secretos: ni nombre ni pista hasta conseguirlos
+		local entry = T.Entries[id]
+		if entry.Secret then
+			name.Text = if has then "« " .. entry.Text .. " »" else "« ??? »"
+			local how = card:FindFirstChild("How") :: TextLabel
+			how.Text = if has then entry.How else "Título secreto."
+		end
 		local b = card:FindFirstChild("Equip") :: TextButton
 		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 		if isEquipped then
@@ -82,7 +89,8 @@ local function equip(id: string)
 	end
 	local unlocked = unlockedSet()
 	if not unlocked[id] then
-		setStatus("Aún no tienes ese título: " .. T.Entries[id].How, false)
+		local entry = T.Entries[id]
+		setStatus(if entry.Secret then "Es un título secreto: sigue explorando el mall." else "Aún no tienes ese título: " .. entry.How, false)
 		return
 	end
 	-- Tocar el equipado lo quita
