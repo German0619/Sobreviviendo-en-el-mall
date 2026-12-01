@@ -40,6 +40,7 @@ local RoomService = require(script.Parent.RoomService)
 local PassService = require(script.Parent.PassService)
 local PermanentUpgradeService = require(script.Parent.PermanentUpgradeService)
 local LockerService = require(script.Parent.LockerService)
+local Analytics = require(script.Parent.Analytics)
 
 local NightManager = {}
 
@@ -147,6 +148,15 @@ local function onCharacterAdded(player: Player, character: Model)
 			-- El cuerpo siempre queda revivible (el propio caido puede pagar por revivir)
 			ReviveService.OnDowned(player, character)
 			notifyAll(player.DisplayName .. " ha caído.", "bad")
+			-- Analiticas: quien dio el ultimo golpe (Common.damage / La Garra), si fue reciente
+			local hitBy = player:GetAttribute("LastHitBy")
+			local hitAt = player:GetAttribute("LastHitAt")
+			local recent = type(hitAt) == "number" and Workspace:GetServerTimeNow() - hitAt < 5
+			Analytics.PlayerDowned(
+				player,
+				GameState.Folder:GetAttribute("Night") or 1,
+				if recent and type(hitBy) == "string" then hitBy else "Otra"
+			)
 		else
 			-- Fuera de la noche no se muere de verdad: reaparece
 			task.delay(3, function()
@@ -194,7 +204,16 @@ local function payout(night: number, wiped: boolean)
 			end)
 			ClassService.OnNightSurvived(player) -- diamantes cada N noches y logros
 			BossService.OnNightSurvived(player, night) -- desde la noche 25: diamantes cada 5 noches
+			local survivedStep = if night == 1
+				then Analytics.Step.Night1
+				elseif night == 3 then Analytics.Step.Night3
+				elseif night == 5 then Analytics.Step.Night5
+				else nil
+			if survivedStep then
+				Analytics.Onboarding(player, survivedStep)
+			end
 		end
+		Analytics.NightEnd(player, night, not wiped, #team)
 
 		Remotes.event("NightResults"):FireClient(player, {
 			Night = night,
@@ -252,8 +271,9 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 	end
 
 	local teamSize = 0
-	for _ in participants do
+	for player in participants do
 		teamSize += 1
+		Analytics.Onboarding(player, Analytics.Step.NightStarted)
 	end
 	setPhase("Night")
 	-- Noche de jefe: mitad de enemigos y de tareas, sin eventos al azar (el jefe es el evento)
@@ -444,6 +464,13 @@ end
 
 function NightManager.Start()
 	Players.CharacterAutoLoads = false
+
+	-- Embudo de entrada: primera tarea completada (Analytics ignora a los veteranos y repeticiones)
+	MissionService.Completed:Connect(function(_mission, player: Player?)
+		if player then
+			Analytics.Onboarding(player, Analytics.Step.FirstTask)
+		end
+	end)
 
 	local function setup(player: Player)
 		player:SetAttribute("Alive", false)

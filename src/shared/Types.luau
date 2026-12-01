@@ -67,6 +67,8 @@ export type PlayerData = {
 	ClassMastery: { [string]: number },
 	Locker: { [string]: number },
 	Bestiary: { [string]: boolean },
+	TutorialDone: boolean, -- primera noche guiada terminada o saltada (server/Tutorial)
+	OnboardingTracked: boolean, -- jugador nuevo cuyo embudo de entrada se mide (server/Analytics)
 	Lifetime: LifetimeStats,
 	SessionLock: SessionLock?,
 }

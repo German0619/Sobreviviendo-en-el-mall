@@ -85,6 +85,11 @@ function Common.damage(player: Player, amount: number)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and humanoid.Health > 0 then
+		-- Quien dio el golpe (el modulo que llama: "Mannequin", "Luni"...), para las
+		-- analiticas de muertes (NightManager -> Analytics.PlayerDowned)
+		local caller = debug.info(2, "s")
+		player:SetAttribute("LastHitBy", if caller then string.match(caller, "([^%.]+)$") else nil)
+		player:SetAttribute("LastHitAt", Workspace:GetServerTimeNow())
 		-- Si estaba escondido (y el enemigo lo vio entrar), lo saca a la fuerza
 		if DefenseService.IsHidden(player) then
 			DefenseService.ForceOut(player)

@@ -120,6 +120,9 @@ local function kill(player: Player)
 	end
 	notifyAll(string.format("La Garra se llevó a %s.", player.DisplayName), "bad")
 	debugPrint("mata a", player.Name)
+	-- (causa para las analiticas de muertes, como Common.damage)
+	player:SetAttribute("LastHitBy", "Claw")
+	player:SetAttribute("LastHitAt", Workspace:GetServerTimeNow())
 	humanoid.Health = 0
 end
 

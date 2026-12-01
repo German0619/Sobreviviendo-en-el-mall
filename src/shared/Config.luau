@@ -21,9 +21,9 @@ Config.Debug = {
 	StartNight = 1, -- pon 2 (Apagon), 4 (Eco), 7 (Rastro, Estatua) u 8 (Vigilante) para probarlos desde el inicio
 	OnlyEnemies = nil :: { string }?, -- ej. { "Echo" }: solo salen esos tipos (para probar uno)
 	Tier3MaxOverride = nil :: number?, -- ej. 3: permite varios de nivel 3 a la vez (para probarlos)
-	MissionGoalOverride = nil :: number?,
+	MissionGoalOverride = nil :: number?, -- ej. 2: tareas necesarias para pasar la noche (para probar)
 	-- ej. 60: segundos de 12 AM a 6 AM (luego horas extra); normal Config.Night.OvertimeSeconds
-	NightLengthOverride = nil :: number?, -- ej. 2: tareas necesarias para pasar la noche (para probar)
+	NightLengthOverride = nil :: number?,
 	OnlyEvents = nil :: { string }?, -- ej. { "Fog" }: solo salen esos eventos (para probarlos)
 	EventDelayOverride = nil :: number?, -- ej. 10: segundos hasta el primer evento y entre eventos
 	-- ej. "Manager" o { "Luni", "Manager" }: TODAS las noches son de ese jefe o pareja (para
@@ -49,6 +49,8 @@ Config.Debug = {
 	-- Bestiario al entrar: "All" = todo desbloqueado, "Empty" = vacio (para probar el panel).
 	-- Ojo: con API Services activado se guarda en tus datos de verdad.
 	StudioBestiary = nil :: string?,
+	-- true: en Studio la primera noche guiada sale aunque ya la hayas hecho (server/Tutorial)
+	StudioTutorial = nil :: boolean?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -1485,6 +1487,12 @@ Config.Defense = {
 		Cooldown = 4,
 		PromptDistance = 6,
 		SeenEnteringWindow = 0.5, -- si un enemigo que te perseguia te vio en este margen, sabe donde estas
+		-- Recuperar el aliento (2026-11-30): escondido, la resistencia de correr se recarga
+		-- StaminaRegenMultiplier veces mas rapido (client/Movement) y recuperas vida a
+		-- HealPerSecond, como mucho HealMaxFractionPerNight de tu vida maxima por noche.
+		StaminaRegenMultiplier = 3,
+		HealPerSecond = 2,
+		HealMaxFractionPerNight = 0.15,
 	},
 }
 
@@ -2257,6 +2265,46 @@ for id, entry in Config.Bestiary.Entries do
 	end
 end
 
+-- Primera noche guiada (server/Tutorial + client/TutorialUI, 2026-11-30). Para todos los
+-- que no la terminaron ni la saltaron (data.TutorialDone), tambien veteranos. Cada uno
+-- la ve en su pantalla durante la noche real; los pasos van en orden y cada uno se cumple
+-- al hacerlo o, si no, pasado su Timeout (segundos). {Accion} = tecla segun el dispositivo
+-- (client/InputHints; en tactil, "su botón").
+Config.Tutorial = {
+	Steps = {
+		{
+			Id = "Flashlight",
+			Title = "Está oscuro",
+			Text = "Enciende la linterna {Flashlight}. Gasta batería: apágala cuando no la necesites.",
+			Timeout = 40,
+		},
+		{
+			Id = "Task",
+			Title = "Las tareas",
+			Text = "Mira la lista de la derecha y sigue la marca ! de una tarea. Entre todos hay que cumplir la cuota antes de las 6 AM.",
+			Timeout = 150,
+		},
+		{
+			Id = "Hide",
+			Title = "Si algo te persigue",
+			Text = "Corre {Sprint} y escóndete: al acercarte a un escondite sale la opción «Esconderse». Si no te vieron entrar, no te encuentran.",
+			Timeout = 90,
+		},
+		{
+			Id = "Flash",
+			Title = "El destello",
+			Text = "Si te alcanzan, el destello {Flash} aturde a los que estén cerca. Luego tarda en recargarse.",
+			Timeout = 60,
+		},
+		{
+			Id = "Done",
+			Title = "¡Ya sabes lo básico!",
+			Text = "Cumplan la cuota y sobrevivan hasta las 6 AM. Entre noches mejoren su equipo. ¡Suerte!",
+			Timeout = 12,
+		},
+	},
+}
+
 -- Pistas por radio (server/RadioHints, 2026-11-30): la primera vez en la partida que sale
 -- una entidad que aun NO tienes en el bestiario, "Seguridad" dice una frase que insinua la
 -- contramedida sin nombrarla. Delay: segundos tras aparecer; Gap: separacion minima entre
@@ -2387,6 +2435,23 @@ Config.Events = {
 		Floor = true,
 		Duration = 120,
 		Interval = { 20, 30 }, -- anuncia mucho mas seguido que la Megafonia normal
+	},
+	-- ¡Escondanse! (2026-11-30, para que los escondites importen): sirena y WarningSeconds de
+	-- aviso con los escondites libres mas cercanos marcados en pantalla; luego algo barre el
+	-- mall SweepSeconds y quien no este escondido pierde DamageFraction de su vida maxima
+	-- (una vez). client/HideNowFX pinta las marcas, la luz roja y los sonidos.
+	HideNow = {
+		DisplayName = "¡Escóndanse!",
+		Kind = "Bad",
+		Description = "Suena la sirena: algo va a barrer el mall. Escóndete antes de que llegue.",
+		MinNight = 3,
+		Weight = 8,
+		Cooldown = 480,
+		Floor = false,
+		WarningSeconds = 20,
+		SweepSeconds = 6,
+		DamageFraction = 0.6,
+		MarkNearest = 3, -- escondites libres marcados en pantalla durante el aviso
 	},
 	FireAlarm = {
 		DisplayName = "Alarma de incendio",
@@ -2896,6 +2961,8 @@ Config.DefaultData = {
 	ClassMastery = {}, -- [clase] = noches sobrevividas con ella equipada (Config.ClassMastery)
 	Locker = {}, -- [objeto] = cantidad guardada en la taquilla del conserje (Config.Locker)
 	Bestiary = {}, -- [entidad] = true: ya encontrada (Config.Bestiary)
+	TutorialDone = false, -- primera noche guiada terminada o saltada (server/Tutorial)
+	OnboardingTracked = false, -- jugador nuevo cuyo embudo de entrada se mide (server/Analytics)
 	Lifetime = {
 		NightsSurvived = 0,
 		MissionsCompleted = 0,
@@ -3046,6 +3113,11 @@ Config.Sounds = {
 		ClawGrab = snd("rbxassetid://9113980319", 0.9, 0.75), -- La Garra se agarra a alguien
 		ClawKill = snd("rbxassetid://9113980319", 1, 0.55), -- La Garra mata (se acabo el minuto)
 	},
+	-- Evento ¡Escondanse! (client/HideNowFX): sirena durante el aviso y retumbe del barrido
+	HideNow = {
+		Siren = snd("rbxassetid://9113073796", 0.55), -- "Air Raid Siren Old Fashioned 2" (Pro Sound Effects, 30 s)
+		Sweep = snd("rbxassetid://9114344079", 1, 0.8), -- "Energy Presence 7": retumbe que pasa (Pro Sound Effects)
+	},
 	-- Ruletas de la plaza (client/LobbyRoulettes) y ventana del premio (client/RewardPopup)
 	Roulette = {
 		-- Clic de cada clavija que pasa por la lengueta: en 3D en la rueda para todos y,
@@ -3061,7 +3133,9 @@ Config.Sounds = {
 		Faucet = snd("rbxassetid://9113368238", 0.5), -- grifo abierto (Pro Sound Effects)
 		Arcade = snd("rbxassetid://118038510431692", 0.45), -- "Midnight Arcade" (DistroKid): recreativa en demo
 		Projector = snd("rbxassetid://9112890982", 0.4), -- maquina traqueteando (proyector, Pro Sound Effects)
-		Steam = snd("rbxassetid://90846999831272", 0.5), -- vapor de la caldera (DistroKid)
+		-- Caldera: maquina grande con zumbido y siseo, en bucle (Pro Sound Effects). El anterior
+		-- ("Steam Pipe Hissing Blood", DistroKid) sonaba a guitarra: era musica.
+		Steam = snd("rbxassetid://9112839813", 0.5), -- "Oil Refinery Ambience 1"
 		PowerTool = snd("rbxassetid://9112761348", 0.6), -- herramientas electricas en la obra (Pro Sound Effects)
 		ManagerRadio = snd("rbxassetid://9120457641", 0.8), -- radios del Gerente: voces de walkie con estatica (Pro Sound Effects)
 		-- (los timbres con pausas sonaban a telefono: ahora alarmas continuas)

@@ -587,6 +587,21 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - [HECHO] (probado jugando) Si a las 6 AM falta la cuota: horas extra como antes (enemigos +5 %/min), pero ahora el reloj sigue corriendo en rojo latiendo, debajo "¡HORAS EXTRA! · cumplan la cuota" (atributo `Overtime` de GameState, `client/HUD`) y aviso "Son las 6 AM y falta la cuota…". Textos actualizados: "antes de las 6 AM" (inicio de noche, Alerts), aviso de jefe vencido y consejo de la pantalla de carga.
 - Prueba (ya devuelto a lo normal): `Config.Debug.NightLengthOverride = 60` (segundos de 12 AM a 6 AM).
 
+**Primera noche guiada** (pedido el 2026-11-30).
+- [HECHO] (probado jugando) `server/Tutorial` + `client/TutorialUI` + `Config.Tutorial`: tarjeta a la izquierda con 5 pasos en la noche real (linterna, tarea, esconderse, destello, final). Cada paso se cumple al hacerlo (check verde) o pasado su tiempo. Botón "Saltar tutorial". La ven TODOS una vez, también los veteranos (`data.TutorialDone`); si la noche acaba a medias sigue en la siguiente. Teclas según el dispositivo (`InputHints`). El final no menciona el revive (es con Robux). En Studio con `StudioReadOnlyData` sale siempre (los datos no se guardan); `Config.Debug.StudioTutorial = true` la fuerza.
+
+**Analíticas** (pedido el 2026-11-30; solo cuentan en el juego publicado).
+- [HECHO] (en Studio solo se imprimen `[Analytics] ...`) `server/Analytics` (AnalyticsService):
+  - Embudo de entrada solo para jugadores nuevos (`data.OnboardingTracked`): entró → entró en una sala → empezó una noche → primera tarea → sobrevivió la noche 1 / 3 / 5.
+  - `NightEnd` (Resultado, Noche, Equipo), `PlayerDowned` (Causa = entidad del último golpe: `Common.damage` guarda `LastHitBy` con `debug.info`; La Garra y el barrido de ¡Escóndanse! la ponen a mano) y `TutorialSkipped` (Paso).
+  - Ver en Creator Dashboard → Analytics → Funnel / Custom (los gráficos tardan ~24 h).
+
+**Escondites que importan** (pedido el 2026-11-30: correr siempre era mejor que esconderse).
+- [HECHO] (probado jugando) Evento **¡Escóndanse!** (`Events/HideNow`, `client/HideNowFX`, `Config.Events.HideNow`, desde la noche 3): sirena y 20 s de aviso con los 3 escondites libres más cercanos marcados en verde con la distancia; luego barrido de 6 s (pantalla roja que late y retumbe) y quien no esté escondido pierde el 60 % de su vida máxima (una vez; los recién revividos pagando no).
+- [HECHO] (probado jugando) **Recuperar el aliento**: escondido, la resistencia se recarga x3 y sin espera (`client/Movement`) y recuperas 2 de vida/s, como mucho un 15 % de la vida máxima por noche (`Config.Defense.Hiding`, `DefenseService`).
+- [HECHO] Sonido de la caldera (Purgar la caldera): el de DistroKid era música (sonaba a guitarra); ahora "Oil Refinery Ambience 1" de Pro Sound Effects.
+- Descartado por ahora: más escondites y marca del más cercano al ser perseguido; minijuego de aguantar la respiración; sistema de marcas (ping).
+
 **Orden elegido:**
 - La Fase 3 cambia la base de cómo aparece el peligro; el resto se apoya en ella.
 - Las armas van antes que los enemigos nuevos porque cada enemigo necesita su contramedida.

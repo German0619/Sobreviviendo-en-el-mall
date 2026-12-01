@@ -31,6 +31,7 @@ local Remotes = require(Shared.Remotes)
 local DataService = require(script.Parent.DataService)
 local Rooms = require(script.Parent.Rooms)
 local PassService = require(script.Parent.PassService)
+local Analytics = require(script.Parent.Analytics)
 
 type Room = Rooms.Room
 
@@ -100,6 +101,9 @@ end
 local function setParty(player: Player, id: string?)
 	partyOf[player] = id
 	player:SetAttribute("PartyId", id)
+	if id then
+		Analytics.Onboarding(player, Analytics.Step.JoinedRoom) -- embudo de entrada (solo nuevos)
+	end
 	if not id then
 		attempts[player] = nil
 		push(player, nil)

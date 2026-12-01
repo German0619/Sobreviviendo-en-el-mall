@@ -53,6 +53,7 @@ local smokes: { Zone } = {}
 local slowZones: { Zone } = {}
 local hiding: { [Player]: HideEntry } = {}
 local occupants: { [BasePart]: Player } = {}
+local healedThisNight: { [Player]: number } = {} -- vida recuperada escondido esta noche
 
 local enemyProvider: () -> { any } = function()
 	return {}
@@ -785,6 +786,7 @@ function DefenseService.ClearAll()
 	end
 	flares = {}
 	lures = {}
+	table.clear(healedThisNight) -- (recuperar el aliento: tope por noche)
 	-- Nubes y carteles de piso mojado
 	for _, list in { smokes, slowZones } do
 		for _, zone in list do
@@ -828,16 +830,30 @@ function DefenseService.Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		DefenseService.Unhide(player)
+		healedThisNight[player] = nil
 	end)
 
-	-- Tiempo maximo escondido
+	-- Tiempo maximo escondido, y recuperar el aliento: algo de vida mientras estas dentro
+	-- (Def.Hiding.HealPerSecond, como mucho HealMaxFractionPerNight de la vida maxima por
+	-- noche; la cuenta se reinicia en ClearAll, al acabar cada noche)
 	task.spawn(function()
+		local TICK = 0.5
 		while true do
-			task.wait(0.5)
+			task.wait(TICK)
 			local now = os.clock()
 			for player, entry in hiding do
 				if now >= entry.Until then
 					DefenseService.Unhide(player, "Te falta el aire: sales del escondite.", "bad")
+				else
+					local humanoid = entry.Character:FindFirstChildOfClass("Humanoid")
+					if humanoid and humanoid.Health > 0 and humanoid.Health < humanoid.MaxHealth then
+						local budget = humanoid.MaxHealth * Def.Hiding.HealMaxFractionPerNight - (healedThisNight[player] or 0)
+						local amount = math.min(Def.Hiding.HealPerSecond * TICK, budget, humanoid.MaxHealth - humanoid.Health)
+						if amount > 0 then
+							humanoid.Health += amount
+							healedThisNight[player] = (healedThisNight[player] or 0) + amount
+						end
+					end
 				end
 			end
 		end

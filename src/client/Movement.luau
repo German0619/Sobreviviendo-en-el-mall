@@ -65,6 +65,9 @@ function Movement.Start()
 					exhausted = true
 				end
 			end
+		elseif player:GetAttribute("Hidden") == true then
+			-- Recuperar el aliento: escondido se recarga mas rapido y sin esperar
+			stamina = math.min(maxStamina, stamina + Config.Movement.StaminaRegenPerSecond * Config.Defense.Hiding.StaminaRegenMultiplier * dt)
 		elseif now - lastSprint >= Config.Movement.StaminaRegenDelay then
 			stamina = math.min(maxStamina, stamina + Config.Movement.StaminaRegenPerSecond * dt)
 		end
