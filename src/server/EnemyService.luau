@@ -106,17 +106,20 @@ end
 
 -- Velocidad de la noche: dificultad x horas extra x Hora de oro x tareas falladas, todo junto
 -- como mucho Config.EnemySpeed.MaxMultiplier (los enemigos solo leen ctx.Difficulty.SpeedMultiplier).
+local nightmare = false -- (modo pesadilla de esta noche: tope de velocidad mas alto)
+
 local function applySpeed()
 	if currentDifficulty then
 		local failed = 1 + Config.Threat.SpeedPerFailedMission * getTotalThreat()
 		local withoutFailed = baseSpeedMultiplier * (1 + overtimeBonus) * eventSpeed
-		local speed = math.min(withoutFailed * failed, Config.EnemySpeed.MaxMultiplier)
+		local maxSpeed = Config.EnemySpeed.MaxMultiplier * (if nightmare then Config.Nightmare.SpeedMultiplier else 1)
+		local speed = math.min(withoutFailed * failed, maxSpeed)
 		currentDifficulty.SpeedMultiplier = speed
 		-- Lo que suman DE VERDAD las tareas falladas tras el tope (fraccion; lo lee el aviso de
 		-- "Tarea fallida" en MissionService) y si ya se llego al tope.
 		local folder = GameState.Folder
 		folder:SetAttribute("FailSpeedBonus", math.max(speed / math.max(withoutFailed, 0.01) - 1, 0))
-		folder:SetAttribute("EnemySpeedCapped", speed >= Config.EnemySpeed.MaxMultiplier - 1e-6)
+		folder:SetAttribute("EnemySpeedCapped", speed >= maxSpeed - 1e-6)
 	end
 end
 
@@ -288,6 +291,15 @@ function EnemyService.StartNight(night: number, options: { BudgetMultiplier: num
 	camerasStarted = false
 
 	local difficulty = Config.getDifficulty(night)
+	-- Modo pesadilla: mas rapidos y mas fuertes
+	nightmare = GameState.Folder:GetAttribute("Nightmare") == true
+	if nightmare then
+		difficulty.SpeedMultiplier *= Config.Nightmare.SpeedMultiplier
+		difficulty.DamageMultiplier *= Config.Nightmare.DamageMultiplier
+		-- Te detectan antes y desde mas lejos
+		difficulty.DetectionMultiplier *= Config.Nightmare.DetectionMultiplier
+		difficulty.SenseMultiplier *= Config.Nightmare.SenseMultiplier
+	end
 	currentDifficulty = difficulty
 	Common.SetDifficulty(difficulty) -- dano y distancia de vision de la noche
 	if RunService:IsStudio() then
@@ -314,6 +326,8 @@ function EnemyService.StartNight(night: number, options: { BudgetMultiplier: num
 		Rng = rng,
 		Allowed = Config.Debug.OnlyEnemies,
 		BudgetMultiplier = options and options.BudgetMultiplier,
+		-- Modo pesadilla: tantos enemigos como en una noche mas avanzada (la 1 como la 5)
+		BudgetNight = if nightmare then night + Config.Nightmare.BudgetNights else nil,
 	})
 	if RunService:IsStudio() then
 		print(string.format("[SpawnDirector] Noche %d: %s", night, SpawnDirector.Describe(plan, budget)))

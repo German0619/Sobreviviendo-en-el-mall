@@ -422,6 +422,19 @@ function LobbyService.GetPartyId(player: Player): string?
 end
 
 -- Inicio automatico (cuenta atras del cuadro): no exige anfitrion.
+-- Modo pesadilla de una sala abierta (lo decide PadService). Devuelve si se guardo.
+function LobbyService.SetNightmare(roomId: string, on: boolean): boolean
+	local room = Rooms.Update(roomId, function(old)
+		if not old or old.State ~= "Open" then
+			return nil
+		end
+		old.Nightmare = on
+		old.UpdatedAt = os.time()
+		return old
+	end)
+	return room ~= nil
+end
+
 function LobbyService.StartById(roomId: string): (boolean, string)
 	return startRoom(roomId, nil)
 end

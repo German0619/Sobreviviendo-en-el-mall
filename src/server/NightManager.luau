@@ -210,6 +210,10 @@ local function payout(night: number, wiped: boolean)
 				d.Lifetime.MoneyEarned += total
 				d.Lifetime.NightsSurvived += 1
 				d.BestNight = math.max(d.BestNight, night)
+				-- Modo pesadilla: su propio record (ranking aparte, Config.Leaderboards.BestNightmare)
+				if GameState.Folder:GetAttribute("Nightmare") == true then
+					d.BestNightmare = math.max(d.BestNightmare or 0, night)
+				end
 			end)
 			ClassService.OnNightSurvived(player) -- diamantes cada N noches y logros
 			BossService.OnNightSurvived(player, night) -- desde la noche 25: diamantes cada 5 noches
@@ -320,7 +324,10 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 	end
 
 	-- Si caen todos, hay unos segundos para revivir con Robux (solo si el producto existe)
-	local graceSeconds = if Config.DevProducts.Revive ~= 0 then Config.Revive.WipeGraceSeconds else 0
+	-- (en modo pesadilla no se revive pagando: sin espera)
+	local graceSeconds = if Config.DevProducts.Revive ~= 0 and GameState.Folder:GetAttribute("Nightmare") ~= true
+		then Config.Revive.WipeGraceSeconds
+		else 0
 	local wipeDeadline: number? = nil
 
 	local startedAt = os.clock()

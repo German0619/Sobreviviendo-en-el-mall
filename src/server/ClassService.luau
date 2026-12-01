@@ -250,10 +250,12 @@ function ClassService.OnNightSurvived(player: Player)
 	addMastery(player)
 	local every = Config.Diamonds.MilestoneNights
 	if every > 0 and data.Lifetime.NightsSurvived % every == 0 then
-		DataService.AddDiamonds(player, Config.Diamonds.MilestoneReward, false)
+		local nightmare = GameState.Folder:GetAttribute("Nightmare") == true
+		local amount = Config.runDiamonds(Config.Diamonds.MilestoneReward, nightmare)
+		DataService.AddDiamonds(player, amount, false)
 		notify(
 			player,
-			string.format("¡%d noches sobrevividas! +%d diamantes", data.Lifetime.NightsSurvived, Config.Diamonds.MilestoneReward),
+			string.format("¡%d noches sobrevividas! +%d diamantes%s", data.Lifetime.NightsSurvived, amount, if nightmare then " (☠ x2)" else ""),
 			"good"
 		)
 	end

@@ -55,12 +55,17 @@ local function fade(sound: Sound, volume: number, seconds: number, stopAfter: bo
 	end
 end
 
--- Sonido suelto en 2D (se borra al acabar).
-local function playOnce(def)
+-- Sonido suelto en 2D (se borra al acabar). nightmareFx: con la distorsion de pesadilla
+-- (las campanas del inicio de la noche); se define mas abajo.
+local setNightmareFx: (Sound, boolean) -> ()
+local function playOnce(def, nightmareFx: boolean?)
 	if not def or def.Volume <= 0 then
 		return
 	end
 	local s = makeSound(def, false, "OneShot")
+	if nightmareFx then
+		setNightmareFx(s, true)
+	end
 	s:Play()
 	s.Ended:Once(function()
 		s:Destroy()
@@ -75,6 +80,48 @@ end
 ----------------------------------------------------------------------
 -- Musica
 ----------------------------------------------------------------------
+
+-- Modo pesadilla (Config.Nightmare): la musica de espera y mejoras ("Preparation") suena
+-- algo distorsionada y mas grave. Fuera de pesadilla se quitan los efectos.
+local function isNightmare(): boolean
+	return GameState.Folder:GetAttribute("Nightmare") == true
+end
+
+-- Pone (on) o quita la distorsion y el tono grave de pesadilla a un sonido.
+function setNightmareFx(track: Sound, on: boolean)
+	local distortion = track:FindFirstChild("NightmareDistortion") :: DistortionSoundEffect?
+	local pitch = track:FindFirstChild("NightmarePitch") :: PitchShiftSoundEffect?
+	if on then
+		if not distortion then
+			local d = Instance.new("DistortionSoundEffect")
+			d.Name = "NightmareDistortion"
+			d.Parent = track
+			distortion = d
+		end
+		if not pitch then
+			local p = Instance.new("PitchShiftSoundEffect")
+			p.Name = "NightmarePitch"
+			p.Parent = track
+			pitch = p
+		end
+		(distortion :: DistortionSoundEffect).Level = Config.Nightmare.MusicDistortion;
+		(pitch :: PitchShiftSoundEffect).Octave = Config.Nightmare.MusicPitch
+	else
+		if distortion then
+			distortion:Destroy()
+		end
+		if pitch then
+			pitch:Destroy()
+		end
+	end
+end
+
+local function applyNightmareMusic()
+	local track = musicTracks.Preparation
+	if track then
+		setNightmareFx(track, isNightmare())
+	end
+end
 
 local function setMusic(key: string?)
 	if key == currentKey then
@@ -100,6 +147,7 @@ local function setMusic(key: string?)
 	track:Play()
 	fade(track, def.Volume, seconds)
 	current = track
+	applyNightmareMusic()
 end
 
 local function bossActive(): boolean
@@ -245,7 +293,7 @@ function Audio.Start()
 	f:GetAttributeChangedSignal("Phase"):Connect(function()
 		local phase = f:GetAttribute("Phase")
 		if phase == "Night" and lastPhase ~= "Night" then
-			playOnce(S.Sfx.NightStart)
+			playOnce(S.Sfx.NightStart, isNightmare()) -- campanas (distorsionadas en pesadilla)
 		elseif lastPhase == "Night" and phase == "Preparation" then -- noche ganada
 			playOnce(S.Sfx.NightEnd)
 		elseif phase == "GameOver" and lastPhase ~= "GameOver" then
@@ -258,6 +306,7 @@ function Audio.Start()
 	for _, attr in { "Night", "BossName", "BossDefeated" } do
 		f:GetAttributeChangedSignal(attr):Connect(refreshMusic)
 	end
+	f:GetAttributeChangedSignal("Nightmare"):Connect(applyNightmareMusic)
 	refreshMusic()
 	refreshAmbience()
 

@@ -158,6 +158,8 @@ local function refresh()
 		GameState.Folder:SetAttribute("RoomName", room.Name)
 		GameState.Folder:SetAttribute("RoomCode", room.Code)
 		GameState.Folder:SetAttribute("RoomPublic", room.Public)
+		-- Modo pesadilla elegido en el lobby (Config.Nightmare); lo leen enemigos, luz, revivir...
+		GameState.Folder:SetAttribute("Nightmare", room.Nightmare == true)
 	end
 end
 
@@ -178,6 +180,11 @@ end
 ----------------------------------------------------------------------
 
 function RoomService.Start()
+	-- Prueba en Studio (no hay salas reservadas): la partida en modo pesadilla
+	if RunService:IsStudio() and Config.Debug.StudioNightmare then
+		GameState.Folder:SetAttribute("Nightmare", true)
+	end
+
 	Remotes.event("RequestReturnToLobby").OnServerEvent:Connect(function(player: Player)
 		local now = os.clock()
 		if lastReturn[player] and now - lastReturn[player] < 3 then

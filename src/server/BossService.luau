@@ -168,8 +168,9 @@ local function reward(id: string, def)
 			end)
 			QuestService.Add(player, "Bosses") -- encargo semanal "Vence a un jefe"
 			if before >= 1 and repeatDiamonds > 0 then
-				DataService.AddDiamonds(player, repeatDiamonds, false)
-				Remotes.event("Notify"):FireClient(player, string.format("Jefe repetido: +%d diamantes.", repeatDiamonds), "good")
+				local amount = Config.runDiamonds(repeatDiamonds, GameState.Folder:GetAttribute("Nightmare") == true)
+				DataService.AddDiamonds(player, amount, false)
+				Remotes.event("Notify"):FireClient(player, string.format("Jefe repetido: +%d diamantes.", amount), "good")
 			elseif achievement then
 				Remotes.event("Notify"):FireClient(
 					player,
@@ -306,10 +307,11 @@ function BossService.OnNightSurvived(player: Player, night: number)
 	local cfg = Config.Bosses
 	local lastBossNight = cfg.Every * #cfg.Order
 	if night > lastBossNight and night % cfg.Every == 0 and cfg.PostBossDiamonds > 0 then
-		DataService.AddDiamonds(player, cfg.PostBossDiamonds, false)
+		local amount = Config.runDiamonds(cfg.PostBossDiamonds, GameState.Folder:GetAttribute("Nightmare") == true)
+		DataService.AddDiamonds(player, amount, false)
 		Remotes.event("Notify"):FireClient(
 			player,
-			string.format("¡Noche %d superada! +%d diamantes.", night, cfg.PostBossDiamonds),
+			string.format("¡Noche %d superada! +%d diamantes.", night, amount),
 			"good"
 		)
 	end

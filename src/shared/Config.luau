@@ -59,6 +59,9 @@ Config.Debug = {
 	StudioNoteNear = nil :: boolean?,
 	-- Notas del vigilante al entrar en Studio: "All" = todas (solo en el lobby, para verlas), "Empty" = ninguna
 	StudioNotes = nil :: string?,
+	-- true: en Studio el mall juega en modo pesadilla y en el lobby se puede activar sin
+	-- haber llegado a la noche 10 (Config.Nightmare)
+	StudioNightmare = nil :: boolean?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -2961,8 +2964,39 @@ Config.EnemySpeed = {
 	ChaseCapFraction = 0.95,
 }
 
-function Config.getEnemyChaseCap(): number
-	return Config.Stats.WalkSpeed.Base * Config.Movement.SprintMultiplier * Config.EnemySpeed.ChaseCapFraction
+-- nightmare: modo pesadilla (los enemigos te alcanzan corriendo: hay que esconderse)
+function Config.getEnemyChaseCap(nightmare: boolean?): number
+	local fraction = if nightmare then Config.Nightmare.ChaseCapFraction else Config.EnemySpeed.ChaseCapFraction
+	return Config.Stats.WalkSpeed.Base * Config.Movement.SprintMultiplier * fraction
+end
+
+-- Modo pesadilla (2026-11-30): el anfitrion lo activa en su sala del lobby si alguien del
+-- grupo sobrevivio la noche UnlockNight. La partida lo sabe por GameState.Nightmare.
+--   * enemigos SpeedMultiplier / DamageMultiplier mas rapidos y fuertes (tambien su tope
+--     MaxMultiplier) y su techo de persecucion sube a ChaseCapFraction de tu carrera
+--   * sin revivir pagando (Robux ni fichas); el Medico si revive
+--   * mas oscuro: lamparas a LampBrightness y la pantalla GradeBrightness mas oscura
+--   * diamantes ganados en la partida x DiamondMultiplier y record aparte (BestNightmare)
+Config.Nightmare = {
+	UnlockNight = 10,
+	SpeedMultiplier = 1.3,
+	DamageMultiplier = 1.6, -- (era 1.3; el usuario pidio mas daño)
+	DetectionMultiplier = 1.5, -- te detectan un 50 % mas rapido...
+	SenseMultiplier = 1.35, -- ...y te ven desde un 35 % mas lejos
+	BudgetNights = 4, -- enemigos de 4 noches mas adelante (la noche 1 con el presupuesto de la 5)
+	ChaseCapFraction = 1.05,
+	LampBrightness = 0.55,
+	GradeBrightness = -0.07,
+	DiamondMultiplier = 2,
+	-- Musica de espera y mejoras (client/Audio): algo distorsionada (0..1) y mas grave (octava)
+	-- (y las campanas del inicio de la noche)
+	MusicDistortion = 0.5,
+	MusicPitch = 0.88,
+}
+
+-- Diamantes ganados en la partida (cada 5 noches, jefes): x2 en modo pesadilla.
+function Config.runDiamonds(amount: number, nightmare: boolean): number
+	return if nightmare then amount * Config.Nightmare.DiamondMultiplier else amount
 end
 
 -- Multiplicador de dificultad por noche (la cantidad la decide el director).
@@ -3103,6 +3137,7 @@ Config.DefaultData = {
 	-- Daily/Weekly = { { Id, Progress, Claimed } }
 	Quests = { Day = 0, Week = 0, Daily = {}, Weekly = {} },
 	Notes = {}, -- [nota] = true: notas del antiguo vigilante encontradas (Config.Notes)
+	BestNightmare = 0, -- noche record en modo pesadilla (Config.Nightmare, ranking aparte)
 	Lifetime = {
 		NightsSurvived = 0,
 		MissionsCompleted = 0,
@@ -3139,6 +3174,15 @@ Config.Leaderboards = {
 			Stat = "BossesDefeated",
 			Format = "%d jefes",
 			Empty = "Aún nadie ha vencido a un jefe.",
+		},
+		-- Modo pesadilla (Config.Nightmare): su propio record. Pantalla de la plaza con el
+		-- atributo Board = "BestNightmare".
+		BestNightmare = {
+			Title = "☠ PESADILLA",
+			Store = "Leaderboard_BestNightmare_v1",
+			Stat = "BestNightmare",
+			Format = "Noche %d",
+			Empty = "Nadie ha sobrevivido aún a una pesadilla.",
 		},
 	},
 }

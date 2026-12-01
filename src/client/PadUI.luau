@@ -32,6 +32,8 @@ local COLORS = {
 	Public = Color3.fromRGB(50, 120, 200),
 	Friends = Color3.fromRGB(130, 70, 190),
 	Start = Color3.fromRGB(60, 170, 90),
+	Nightmare = Color3.fromRGB(170, 20, 30),
+	Locked = Color3.fromRGB(55, 58, 78),
 }
 
 local function corner(parent: Instance, scale: number)
@@ -167,6 +169,25 @@ function PadUI.Start()
 	local startButton = button(room, "Start", "INICIAR PARTIDA", COLORS.Start, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(0.2, 0.47))
 	local roomHint = textLabel(room, "Hint", UDim2.fromScale(0.9, 0.14), UDim2.fromScale(0.05, 0.81), 14, COLORS.Dim)
 	roomHint.Text = "Salta para salir de la sala"
+	-- Modo pesadilla (solo el anfitrion; Config.Nightmare)
+	local nightmareButton = button(room, "Nightmare", "☠ Pesadilla: no", COLORS.Locked, UDim2.fromScale(0.34, 0.2), UDim2.fromScale(0.63, 0.05))
+	local toggling = false
+	nightmareButton.Activated:Connect(function()
+		if toggling then
+			return
+		end
+		toggling = true
+		task.spawn(function()
+			local ok, message = Remotes.func("RequestToggleNightmare"):InvokeServer()
+			toggling = false
+			if not ok and type(message) == "string" and message ~= "" then
+				roomHint.Text = message
+				task.delay(4, function()
+					roomHint.Text = "Salta para salir de la sala"
+				end)
+			end
+		end)
+	end)
 
 	local starting = false
 	startButton.Activated:Connect(function()
@@ -213,7 +234,13 @@ function PadUI.Start()
 				local isPublic = model:GetAttribute("Public") == true
 				local count = model:GetAttribute("Count") or 0
 				local max = model:GetAttribute("Max") or Config.MaxPlayersPerRoom
-				roomTitle.Text = string.format("Sala de %s  %s", tostring(model:GetAttribute("HostName") or "?"), if isPublic then "🌐" else "🔒")
+				local nightmare = model:GetAttribute("Nightmare") == true
+				roomTitle.Text = string.format(
+					"Sala de %s  %s%s",
+					tostring(model:GetAttribute("HostName") or "?"),
+					if isPublic then "🌐" else "🔒",
+					if nightmare then "  ☠" else ""
+				)
 				if state == "Starting" then
 					roomInfo.Text = string.format("%d/%d jugadores · ¡viajando al mall!", count, max)
 				else
@@ -223,6 +250,19 @@ function PadUI.Start()
 				end
 				local isHost = model:GetAttribute("HostUserId") == player.UserId
 				startButton.Visible = isHost and state == "Open"
+				-- Boton de pesadilla: el anfitrion lo ve siempre (bloqueado si nadie llego a la noche 10)
+				nightmareButton.Visible = isHost and state == "Open"
+				roomTitle.Size = if nightmareButton.Visible then UDim2.fromScale(0.56, 0.2) else UDim2.fromScale(0.9, 0.2)
+				if nightmare then
+					nightmareButton.Text = "☠ PESADILLA: SÍ"
+					nightmareButton.BackgroundColor3 = COLORS.Nightmare
+				elseif model:GetAttribute("NightmareUnlocked") == true then
+					nightmareButton.Text = "☠ Pesadilla: no"
+					nightmareButton.BackgroundColor3 = COLORS.Locked
+				else
+					nightmareButton.Text = string.format("🔒 Pesadilla (noche %d)", Config.Nightmare.UnlockNight)
+					nightmareButton.BackgroundColor3 = COLORS.Locked
+				end
 				roomHint.Position = if startButton.Visible then UDim2.fromScale(0.05, 0.81) else UDim2.fromScale(0.05, 0.6)
 				room.Visible = true
 			else

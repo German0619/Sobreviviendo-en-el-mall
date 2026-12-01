@@ -843,6 +843,7 @@ local function update()
 		then COLORS.Bad:Lerp(Color3.new(1, 1, 1), 0.25 * (1 + math.sin(os.clock() * 5)) / 2)
 		else clockDefaultColor
 	nightLabel.Text = "NOCHE " .. tostring(state:GetAttribute("Night") or 1)
+		.. (if state:GetAttribute("Nightmare") == true then "  ·  ☠ PESADILLA" else "")
 
 	local endsAt = state:GetAttribute("PhaseEndsAt") or 0
 	local phaseText = PHASE_NAMES[phase] or phase
@@ -1082,11 +1083,15 @@ local function update()
 		local downed = player:GetAttribute("Downed") == true
 		local tokens = player:GetAttribute("ReviveTokens") or 0
 		local wipeAt = state:GetAttribute("WipeAt")
-		reviveButton.Visible = downed
+		local nightmareRun = state:GetAttribute("Nightmare") == true -- (sin revivir pagando)
+		reviveButton.Visible = downed and not nightmareRun
 		reviveButton.Text = if tokens > 0 then string.format("Revivir (ficha, tienes %d)", tokens) else "Revivir (Robux)"
 		if type(wipeAt) == "number" then
 			deadSubtitle.Text = string.format("Todo el equipo cayó. %d s para revivir.", math.max(0, math.ceil(wipeAt - now)))
 			deadSubtitle.TextColor3 = COLORS.Bad
+		elseif nightmareRun then
+			deadSubtitle.Text = "☠ Pesadilla: solo un Médico puede revivirte. Si no, volverás en la próxima noche."
+			deadSubtitle.TextColor3 = COLORS.Text
 		else
 			deadSubtitle.Text = "Un Médico puede revivirte gratis, o con Robux. Si no, volverás en la próxima noche."
 			deadSubtitle.TextColor3 = COLORS.Text

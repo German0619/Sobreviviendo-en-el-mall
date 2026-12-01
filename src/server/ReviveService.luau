@@ -141,6 +141,11 @@ local function requestPaidRevive(buyer: Player, target: Player)
 	if not ReviveService.IsDowned(target) then
 		return
 	end
+	-- Modo pesadilla (Config.Nightmare): no se revive pagando (el Medico si puede)
+	if GameState.Folder:GetAttribute("Nightmare") == true then
+		notify(buyer, "☠ En modo pesadilla no se puede revivir pagando. Solo un Médico puede revivir.", "bad")
+		return
+	end
 	local data = DataService.GetData(buyer)
 	if data and data.ReviveTokens > 0 then
 		DataService.Update(buyer, function(d)

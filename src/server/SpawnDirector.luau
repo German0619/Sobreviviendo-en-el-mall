@@ -29,6 +29,7 @@ export type PlanOptions = {
 	BudgetMultiplier: number?, -- noches de jefe: Config.SpawnDirector.BossBudgetMultiplier
 	Allowed: { string }?, -- solo estos tipos (Config.Debug.OnlyEnemies)
 	Floors: number?, -- plantas del mapa (2)
+	BudgetNight: number?, -- presupuesto de otra noche (modo pesadilla: noche + Config.Nightmare.BudgetNights)
 }
 
 -- Tipos disponibles esta noche, agrupados por nivel.
@@ -84,7 +85,7 @@ function SpawnDirector.Plan(night: number, playersPerFloor: { number }, opts: Pl
 	for f = 1, floors do
 		players += playersPerFloor[f] or 0
 	end
-	local budget = Config.getDangerBudget(night, math.max(players, 1), options.BudgetMultiplier)
+	local budget = Config.getDangerBudget(options.BudgetNight or night, math.max(players, 1), options.BudgetMultiplier)
 	local totalBudget = budget
 
 	local byTier = typesByTier(night, options.Allowed)

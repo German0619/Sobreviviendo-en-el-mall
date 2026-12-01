@@ -63,6 +63,11 @@ end
 ----------------------------------------------------------------------
 
 local lookAmount = 0 -- 0 = luz normal (noche 1) .. 1 = enfermiza del todo
+
+-- Modo pesadilla (Config.Nightmare): las lamparas alumbran menos
+local function nightmareDim(): number
+	return if GameState.Folder:GetAttribute("Nightmare") == true then Config.Nightmare.LampBrightness else 1
+end
 local gradeEffect: ColorCorrectionEffect? = nil
 
 local function lookForNight(night: number): number
@@ -82,7 +87,7 @@ function tintEntry(entry)
 	end
 	local k = L.TintAmount * lookAmount
 	entry.Color = entry.BaseColor:Lerp(L.LampColor, k)
-	local brightness = 1 + (L.LampBrightness - 1) * lookAmount
+	local brightness = (1 + (L.LampBrightness - 1) * lookAmount) * nightmareDim()
 	for light, base in entry.LightBase do
 		light.Color = base.Color:Lerp(L.LightColor, k)
 		light.Brightness = base.Brightness * brightness
@@ -96,7 +101,9 @@ local function applyGrade()
 		return
 	end
 	local a, b, t = L.BaseGrade, L.Grade, lookAmount
+	local isNightmare = GameState.Folder:GetAttribute("Nightmare") == true
 	grade.Brightness = a.Brightness + (b.Brightness - a.Brightness) * t
+		+ (if isNightmare then Config.Nightmare.GradeBrightness else 0)
 	grade.Contrast = a.Contrast + (b.Contrast - a.Contrast) * t
 	grade.Saturation = a.Saturation + (b.Saturation - a.Saturation) * t
 	grade.TintColor = a.Tint:Lerp(b.Tint, t)
@@ -497,6 +504,7 @@ function LightService.Start()
 		applyGrade()
 	end
 	GameState.Folder:GetAttributeChangedSignal("Night"):Connect(onNight)
+	GameState.Folder:GetAttributeChangedSignal("Nightmare"):Connect(onNight) -- (mas oscuro)
 	onNight()
 
 	-- Tubos que fallan: solo durante la noche

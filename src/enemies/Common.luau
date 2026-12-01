@@ -14,6 +14,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
+local GameStateFolder = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").GameState).Folder -- (modo pesadilla)
 local PlayerStats = require(ServerScriptService:WaitForChild("Server"):WaitForChild("PlayerStats"))
 local LightService = require(ServerScriptService:WaitForChild("Server"):WaitForChild("LightService"))
 local DefenseService = require(ServerScriptService:WaitForChild("Server"):WaitForChild("DefenseService"))
@@ -518,7 +519,7 @@ function Mover:Step(dt: number): boolean
 	local dir = flat / dist
 	-- Techo de persecucion (Config.EnemySpeed): corriendo siempre se escapa, salvo de los
 	-- ataques sorpresa (Uncapped). Despues, el cartel de piso mojado: mas lento en su radio.
-	local speed = if self.Uncapped then self.Speed else math.min(self.Speed, Config.getEnemyChaseCap())
+	local speed = if self.Uncapped then self.Speed else math.min(self.Speed, Config.getEnemyChaseCap(GameStateFolder:GetAttribute("Nightmare") == true))
 	speed *= DefenseService.GetSpeedFactor(pos)
 	local newPos = pos + dir * math.min(dist, speed * dt)
 

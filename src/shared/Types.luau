@@ -74,6 +74,7 @@ export type PlayerData = {
 	OnboardingTracked: boolean, -- jugador nuevo cuyo embudo de entrada se mide (server/Analytics)
 	Quests: QuestState, -- encargos diarios y semanales (server/QuestService)
 	Notes: { [string]: boolean }, -- notas del antiguo vigilante encontradas (server/NoteService)
+	BestNightmare: number, -- noche record en modo pesadilla
 	Lifetime: LifetimeStats,
 	SessionLock: SessionLock?,
 }

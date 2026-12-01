@@ -46,6 +46,7 @@ local COLORS = {
 	Friends = Color3.fromRGB(190, 120, 255),
 	Starting = Color3.fromRGB(255, 210, 90),
 	VIP = Color3.fromRGB(255, 190, 40), -- el anfitrion tiene el pase VIP
+	Nightmare = Color3.fromRGB(170, 20, 30), -- sala en modo pesadilla (Config.Nightmare)
 }
 
 type Pad = {
@@ -61,6 +62,7 @@ type Pad = {
 	Members: { Player },
 	StartsAt: number,
 	Starting: boolean, -- hay un intento de inicio en curso
+	Nightmare: boolean, -- modo pesadilla (lo activa el anfitrion; Config.Nightmare)
 }
 
 local pads: { Pad } = {}
@@ -221,6 +223,42 @@ local function resetPad(pad: Pad)
 	pad.Members = {}
 	pad.StartsAt = math.huge
 	pad.Starting = false
+	pad.Nightmare = false
+end
+
+-- Alguien de la sala sobrevivio la noche Config.Nightmare.UnlockNight (puede haber pesadilla)
+local function nightmareUnlocked(pad: Pad): boolean
+	for _, member in pad.Members do
+		local best = member:GetAttribute("BestNight")
+		if type(best) == "number" and best >= Config.Nightmare.UnlockNight then
+			return true
+		end
+	end
+	return RunService:IsStudio() and Config.Debug.StudioNightmare == true
+end
+
+local function setNightmare(pad: Pad, on: boolean): (boolean, string)
+	local roomId = pad.RoomId
+	if not roomId or pad.State ~= "Open" then
+		return false, "La sala no se puede cambiar ahora."
+	end
+	if on and not nightmareUnlocked(pad) then
+		return false, string.format("Alguien de la sala tiene que haber sobrevivido la noche %d.", Config.Nightmare.UnlockNight)
+	end
+	if not LobbyService.SetNightmare(roomId, on) then
+		return false, "El servicio de salas no responde. Inténtalo en un momento."
+	end
+	pad.Nightmare = on
+	for _, member in pad.Members do
+		notify(
+			member,
+			if on
+				then "☠ Modo PESADILLA: enemigos más duros, más oscuro y sin revivir pagando. Diamantes x2."
+				else "Modo pesadilla desactivado.",
+			if on then "bad" else "info"
+		)
+	end
+	return true, ""
 end
 
 ----------------------------------------------------------------------
@@ -377,8 +415,8 @@ local function updateDisplay(pad: Pad)
 		countText, hint = count .. "/" .. MAX, hostName .. " está creando una sala..."
 	elseif pad.State == "Open" then
 		local seconds = math.max(0, math.ceil(pad.StartsAt - now()))
-		countText = count .. "/" .. MAX .. (if pad.Public then "" else " 🔒")
-		hint = string.format("Sala de %s · empieza en %d s", hostName, seconds)
+		countText = count .. "/" .. MAX .. (if pad.Public then "" else " 🔒") .. (if pad.Nightmare then " ☠" else "")
+		hint = string.format("%sSala de %s · empieza en %d s", if pad.Nightmare then "☠ PESADILLA · " else "", hostName, seconds)
 	else
 		countText, hint = count .. "/" .. MAX, "¡Viajando al mall!"
 	end
@@ -392,6 +430,7 @@ local function updateDisplay(pad: Pad)
 	local color = if pad.State == "Starting"
 		then COLORS.Starting
 		elseif pad.State == "Free" then COLORS.Free
+		elseif pad.Nightmare then COLORS.Nightmare
 		elseif vipHost then COLORS.VIP
 		elseif pad.Public then COLORS.Public
 		else COLORS.Friends
@@ -411,6 +450,8 @@ local function updateDisplay(pad: Pad)
 	model:SetAttribute("HostName", hostName)
 	model:SetAttribute("HostUserId", if pad.Host then pad.Host.UserId else 0)
 	model:SetAttribute("StartsAt", if pad.State == "Open" then pad.StartsAt else 0)
+	model:SetAttribute("Nightmare", pad.Nightmare)
+	model:SetAttribute("NightmareUnlocked", pad.State == "Open" and nightmareUnlocked(pad))
 end
 
 ----------------------------------------------------------------------
@@ -440,6 +481,11 @@ local function tickPad(pad: Pad)
 		elseif now() >= pad.ChooseEndsAt then
 			task.spawn(createRoom, pad, true)
 		end
+	end
+
+	-- 2b. Pesadilla sin nadie que la tenga desbloqueada (se fue quien la tenia): se quita
+	if pad.Nightmare and pad.State == "Open" and #pad.Members > 0 and not nightmareUnlocked(pad) then
+		task.spawn(setNightmare, pad, false)
 	end
 
 	-- 3. Sala sin nadie: el cuadro queda libre
@@ -508,6 +554,7 @@ local function addPad(model: Instance)
 		Members = {},
 		StartsAt = math.huge,
 		Starting = false,
+		Nightmare = false,
 	}
 	table.insert(pads, pad)
 	updateDisplay(pad)
@@ -531,6 +578,21 @@ function PadService.Start()
 			return false, "Súbete a un cuadro libre para crear una sala."
 		end
 		return createRoom(pad, isPublic == true)
+	end
+
+	-- Anfitrion: activar / quitar el modo pesadilla de su sala
+	local lastToggle: { [Player]: number } = {}
+	Remotes.func("RequestToggleNightmare").OnServerInvoke = function(player: Player)
+		local t = os.clock()
+		if lastToggle[player] and t - lastToggle[player] < 1 then
+			return false, "Espera un momento."
+		end
+		lastToggle[player] = t
+		local pad = padOf[player]
+		if not pad or pad.Host ~= player then
+			return false, "Solo el anfitrión de la sala puede elegir el modo pesadilla."
+		end
+		return setNightmare(pad, not pad.Nightmare)
 	end
 
 	-- Saltar dentro del cuadro = salir de la sala y quedar fuera del cuadro
