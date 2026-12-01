@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
+local NotesBook = require(script.Parent.NotesBook)
 
 local COLORS = NativeUI.COLORS
 local label, frame, corner, stroke = NativeUI.label, NativeUI.frame, NativeUI.corner, NativeUI.stroke
@@ -31,6 +32,7 @@ local PAPER = Color3.fromRGB(236, 230, 214) -- marco de la foto (polaroid)
 local window: Frame
 local diamondsLabel: TextLabel
 local countLabel: TextLabel
+local notesButton: TextButton
 local cards: { [string]: TextButton } = {}
 local detail: {
 	Photo: ImageLabel,
@@ -133,6 +135,8 @@ local function refresh()
 		card.BackgroundColor3 = if id == selected then COLORS.RowSelected elseif unlocked then COLORS.Row else COLORS.Panel
 	end
 	countLabel.Text = string.format("Encontradas: %d / %d", count, #B.Order)
+	local notes, totalNotes = NotesBook.Count()
+	notesButton.Text = string.format("📜 NOTAS  %d/%d", notes, totalNotes)
 	refreshDetail(found)
 end
 
@@ -172,10 +176,15 @@ local function build(gui: ScreenGui)
 
 	-- Izquierda: casillas
 	local left = frame(body, "Entries", UDim2.fromScale(0.6, 1), UDim2.fromScale(0, 0))
-	countLabel = label(left, "Count", UDim2.fromScale(1, 0.06), UDim2.fromScale(0, 0), 16, {
+	countLabel = label(left, "Count", UDim2.fromScale(0.6, 0.06), UDim2.fromScale(0, 0), 16, {
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
+	-- NOTAS: las paginas del antiguo vigilante (client/NotesBook, se abre encima)
+	notesButton = NativeUI.button(left, "Notes", UDim2.fromScale(0.36, 0.065), UDim2.fromScale(0.64, -0.005), Color3.fromRGB(150, 116, 60), 16)
+	notesButton.Activated:Connect(function()
+		NotesBook.Open()
+	end)
 	local grid = frame(left, "Grid", UDim2.fromScale(1, 0.92), UDim2.fromScale(0, 0.08))
 	local columns = 5
 	local rows = math.ceil(#B.Order / columns)
@@ -286,6 +295,7 @@ function BestiaryPanel.Close()
 	if window then
 		window.Visible = false
 	end
+	NotesBook.Close()
 end
 
 function BestiaryPanel.IsOpen(): boolean
@@ -303,7 +313,7 @@ function BestiaryPanel.Start()
 	build(gui)
 
 	player.AttributeChanged:Connect(function(attribute: string)
-		if (attribute == "Bestiary" or attribute == "Diamonds") and window.Visible then
+		if (attribute == "Bestiary" or attribute == "Diamonds" or attribute == "Notes") and window.Visible then
 			refresh()
 		end
 	end)

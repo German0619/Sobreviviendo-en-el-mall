@@ -19,6 +19,7 @@ local Config = require(Shared.Config)
 local Types = require(Shared.Types)
 local Util = require(Shared.Util)
 local Signal = require(Shared.Signal)
+local Place = require(Shared.Place)
 
 type PlayerData = Types.PlayerData
 
@@ -128,6 +129,15 @@ local function pushAttributes(player: Player, data: PlayerData)
 	end
 	table.sort(found)
 	player:SetAttribute("Bestiary", table.concat(found, ","))
+	-- Notas del antiguo vigilante encontradas ("Note1,Note2", panel BESTIARIO > NOTAS)
+	local notes = {}
+	for noteId, has in data.Notes or {} do
+		if has then
+			table.insert(notes, noteId)
+		end
+	end
+	table.sort(notes)
+	player:SetAttribute("Notes", table.concat(notes, ","))
 end
 
 local function sanitize(data: PlayerData)
@@ -357,6 +367,16 @@ local function onPlayerAdded(player: Player)
 		end
 	elseif RunService:IsStudio() and bestiaryDebug == "Empty" then
 		data.Bestiary = {}
+	end
+	-- Notas del vigilante de prueba: "All" = todas encontradas (solo en el lobby: en el
+	-- mall no saldria ninguna pagina que recoger), "Empty" = ninguna
+	local notesDebug = Config.Debug.StudioNotes
+	if RunService:IsStudio() and notesDebug == "All" and Place.IsLobby then
+		for _, noteId in Config.Notes.Order do
+			data.Notes[noteId] = true
+		end
+	elseif RunService:IsStudio() and notesDebug == "Empty" then
+		data.Notes = {}
 	end
 
 	if player.Parent == nil then

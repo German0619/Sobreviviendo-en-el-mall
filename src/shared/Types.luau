@@ -73,6 +73,7 @@ export type PlayerData = {
 	TutorialDone: boolean, -- primera noche guiada terminada o saltada (server/Tutorial)
 	OnboardingTracked: boolean, -- jugador nuevo cuyo embudo de entrada se mide (server/Analytics)
 	Quests: QuestState, -- encargos diarios y semanales (server/QuestService)
+	Notes: { [string]: boolean }, -- notas del antiguo vigilante encontradas (server/NoteService)
 	Lifetime: LifetimeStats,
 	SessionLock: SessionLock?,
 }

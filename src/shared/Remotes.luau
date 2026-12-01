@@ -38,6 +38,8 @@ local EVENTS = {
 	"CosmeticResult", -- servidor -> cliente (lobby): (objeto, skin, repetida) resultado de un giro con Robux
 	"PlaySfx", -- servidor -> cliente: (nombre en Config.Sounds.Sfx) sonido solo para ese jugador
 	"TutorialSkip", -- cliente -> servidor (mall): saltar la primera noche guiada (server/Tutorial)
+	"PickNote", -- cliente -> servidor (mall): coger la pagina vieja de esta noche (server/NoteService)
+	"ShowNote", -- servidor -> cliente (mall): (idNota) leer la pagina recien encontrada
 }
 
 local FUNCTIONS = {

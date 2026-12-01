@@ -69,6 +69,7 @@ else
 		require(script.Analytics), -- eventos del Creator Dashboard (solo en el juego publicado)
 		require(script.Tutorial), -- primera noche guiada para jugadores nuevos (Config.Tutorial)
 		require(script.QuestService), -- encargos: avanzan jugando (se reclaman en el lobby)
+		require(script.NoteService), -- notas del antiguo vigilante (una pagina por noche)
 		require(script.DataService),
 	}
 end

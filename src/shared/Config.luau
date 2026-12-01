@@ -55,6 +55,10 @@ Config.Debug = {
 	StudioRolesSolo = nil :: boolean?,
 	-- true: en el lobby de Studio todos tus encargos salen completados (para reclamarlos)
 	StudioQuestsComplete = nil :: boolean?,
+	-- true: en Studio la nota de la noche sale cerca de ti (10-25 studs) (server/NoteService)
+	StudioNoteNear = nil :: boolean?,
+	-- Notas del vigilante al entrar en Studio: "All" = todas (solo en el lobby, para verlas), "Empty" = ninguna
+	StudioNotes = nil :: string?,
 	-- Pases que se simulan como comprados en Studio (ej. { "DoubleMoney", "VIP" })
 	StudioOwnedPasses = {} :: { string },
 	-- Skins puestas al entrar en Studio ([objeto] = skin de Config.Skins), para probarlas en
@@ -2315,6 +2319,88 @@ for id, entry in Config.Bestiary.Entries do
 	end
 end
 
+-- Notas del antiguo vigilante (server/NoteService, client/NotesFX, client/NoteReader,
+-- 2026-11-30). Cada noche aparece en un sitio al azar del mall la siguiente que te falta
+-- (solo la ves tu); al cogerla se lee y queda en BESTIARIO > NOTAS del lobby.
+-- Son paginas viejas: Date = cuando las escribio (1997-98); Margin = lo que anoto a mano
+-- otro que las encontro años despues (no es la primera vez que pasa).
+Config.Notes = {
+	MinDistance = 45, -- studs de ti a los que aparece (como minimo)...
+	MaxDistance = 220, -- ...y como maximo
+	PickDistance = 8,
+	Order = {
+		"Note1", "Note2", "Note3", "Note4", "Note5", "Note6",
+		"Note7", "Note8", "Note9", "Note10", "Note11", "Note12",
+	},
+	Entries = {
+		Note1 = {
+			Title = "Primer turno",
+			Date = "3 de marzo de 1997",
+			Text = "Me contrataron para el turno de noche de Plaza Luna. Me dijeron una sola regla: haz tus tareas antes de las 6 AM. Me pareció raro que lo repitieran tres veces.",
+		},
+		Note2 = {
+			Title = "Los escaparates",
+			Date = "9 de marzo de 1997",
+			Text = "Los maniquíes de la tienda de ropa no están donde los dejé. Lo apunto para estar seguro: al cerrar miraban al pasillo. Ahora miran hacia mí.",
+		},
+		Note3 = {
+			Title = "El ala sur",
+			Date = "17 de marzo de 1997",
+			Text = "El ala sur lleva años «en obras». Nadie trabaja ahí. Esta noche había luz dentro y se oían herramientas, aunque no hay electricidad en esa parte.",
+			Margin = "Sigue en obras. — 2004",
+		},
+		Note4 = {
+			Title = "La mascota",
+			Date = "2 de abril de 1997",
+			Text = "Encontré cajas con disfraces de Luni, la mascota de la inauguración. Uno estaba vacío y abierto por la espalda, como si alguien hubiera salido de él. Dejé las cajas cerradas. Ya no están.",
+		},
+		Note5 = {
+			Title = "Un compañero",
+			Date = "20 de abril de 1997",
+			Text = "Anoche un compañero perdió las 3 tareas. Antes de las 6 algo se lo llevó delante de mí, y nadie en la mañana recuerda su nombre. Desde entonces no dejo ni una sin hacer.",
+			Margin = "Al mío también. — 2009",
+		},
+		Note6 = {
+			Title = "La fuente",
+			Date = "11 de mayo de 1997",
+			Text = "La estatua de la fuente tenía el hacha en alto. Hoy la tiene apoyada en el suelo, y el agua del estanque está quieta, sin una onda. No me acerco a la fuente después de las 3.",
+		},
+		Note7 = {
+			Title = "El Gerente",
+			Date = "29 de mayo de 1997",
+			Text = "He visto al gerente a las 4 de la mañana, con su walkie, dando órdenes a nadie. Las persianas bajaban a su paso. Mañana pregunto en la oficina. (No hay nadie en la oficina por la mañana. Nunca lo hay.)",
+		},
+		Note8 = {
+			Title = "Los espejos",
+			Date = "14 de junio de 1997",
+			Text = "En el probador mi reflejo tardó un segundo en levantar la mano. Tapé el espejo con una sábana. Al volver, la sábana estaba doblada en el suelo, muy bien doblada.",
+			Margin = "No mires. — 2011",
+		},
+		Note9 = {
+			Title = "La colección",
+			Date = "2 de agosto de 1997",
+			Text = "Faltan compañeros del turno de noche, pero en la tienda de ropa hay maniquíes nuevos. Uno lleva mi placa de hace dos años, la que perdí. Alguien los está coleccionando.",
+			Margin = "Ahora hay más. — 2016",
+		},
+		Note10 = {
+			Title = "La Central",
+			Date = "30 de octubre de 1997",
+			Text = "Las cámaras se encienden solas y la megafonía dice tareas que no existen. El sistema del mall no está estropeado: aprende. Sabe dónde estoy, sabe cuándo me escondo.",
+		},
+		Note11 = {
+			Title = "Lo que quiere el mall",
+			Date = "24 de diciembre de 1997",
+			Text = "Ya lo entiendo. A Plaza Luna no le importa si sobrevivimos. Le importa que el trabajo se haga. Mientras se cumple la cuota, duerme a medias. Cuando fallamos, despierta.",
+		},
+		Note12 = {
+			Title = "Si estás leyendo esto",
+			Date = "1998",
+			Text = "No pude terminar mi último turno. Si encuentras esta nota, eres el nuevo. Haz las tareas, no te separes del grupo, no mires los espejos y, pase lo que pase, llega a las 6 AM. A las 6 se duerme todo. Casi todo.",
+			Margin = "Yo la encontré en 2019. Seguimos aquí.",
+		},
+	},
+}
+
 -- Primera noche guiada (server/Tutorial + client/TutorialUI, 2026-11-30). Para todos los
 -- que no la terminaron ni la saltaron (data.TutorialDone), tambien veteranos. Cada uno
 -- la ve en su pantalla durante la noche real; los pasos van en orden y cada uno se cumple
@@ -3016,6 +3102,7 @@ Config.DefaultData = {
 	-- Encargos (server/QuestService): Day/Week = dia y semana UTC de los sorteados;
 	-- Daily/Weekly = { { Id, Progress, Claimed } }
 	Quests = { Day = 0, Week = 0, Daily = {}, Weekly = {} },
+	Notes = {}, -- [nota] = true: notas del antiguo vigilante encontradas (Config.Notes)
 	Lifetime = {
 		NightsSurvived = 0,
 		MissionsCompleted = 0,
