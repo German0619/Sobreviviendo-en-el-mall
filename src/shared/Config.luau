@@ -3368,7 +3368,10 @@ end
 Config.Sounds = {
 	FadeSeconds = 2, -- fundido entre pistas de musica
 	Music = {
-		Lobby = snd("rbxassetid://135587479626467", 0.07), -- "Rooftop Isolation" (DistroKid); bajada otra vez a la mitad (seguia fuerte)
+		-- "Dead Mall Dreamz" (DistroKid). Sustituye a "Rooftop Isolation" (135587479626467), que
+		-- la moderacion de Roblox rechazo y ya no se oia. Volumen igualado con Preparation (un poco
+		-- mas bajo): esta pista suena ~1,6 veces mas fuerte que "Eerie Music Box".
+		Lobby = snd("rbxassetid://121398228645785", 0.1),
 		Preparation = snd("rbxassetid://139053896078359", 0.18), -- "Eerie Music Box" (APM)
 		Night = snd("rbxassetid://138890398994853", 0.35), -- "Horror Cinematic Dark Scary Ambience" (DistroKid)
 		LateNight = snd("rbxassetid://102615842265981", 0.35), -- desde LateNightFrom

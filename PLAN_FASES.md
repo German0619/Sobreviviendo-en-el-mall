@@ -686,7 +686,7 @@ Tras una revisión del código y partidas de prueba en Studio. Cada fase se prob
 
 **Fase B: fallos de la revisión** — [HECHO]
 > Kit de inicio, taquilla y partidas jugadas se entregan aunque los datos lleguen tarde (antes se perdían en las partidas desde el lobby). Pantalla de espera tras perder con el reloj a las 12 y la batería llena. Listas de los avisos traducidas por elemento (`Lang.format` acepta listas). Recibos en proceso: no se entregan dos veces. Expulsión por datos traducida. Tienda del lobby sin descripciones cortadas. Logros: los conseguidos salen completos, «Tu mejor» traducido y miles con el separador del idioma (`Lang.number`). Fuera el código del lobby de prueba (LobbyUI, StoreUI, ClassUI) y sus 5 remotes.
-> Fuera del código: la música del lobby (`rbxassetid://135587479626467`) da «not approved for the requester»: hay que darle permiso al universo en el Creator Dashboard o cambiarla.
+> Música del lobby: «Rooftop Isolation» (`135587479626467`) estaba rechazada por la moderación de Roblox (y era de otra cuenta), así que no se oía. Se cambió por «Dead Mall Dreamz» (DistroKid, `121398228645785`) al 0.1, igualada en volumen con la de preparación.
 
 **Fase C: cuadros de pesadilla** — [HECHO]
 > `Config.Nightmare.Pads = { 3, 6 }`: rojos, siempre en modo pesadilla y solo deja subir a quien sobrevivió la noche `UnlockNight` (cada jugador). Los demás cuadros son siempre normales; se quitó el interruptor del anfitrión.
