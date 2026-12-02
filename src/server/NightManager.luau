@@ -470,7 +470,7 @@ local function runGame()
 			waitSeconds(12)
 			participants = {}
 			-- Partida de una sala del lobby: todos vuelven al lobby a armar otra
-			if RoomService.IsReserved() and RoomService.SendAllToLobby("Fin del turno. Volviendo al lobby...") then
+			if RoomService.IsReserved() and RoomService.SendAllToLobby(Lang.msg("night.shiftEnd")) then
 				local deadline = os.clock() + 30
 				while #Players:GetPlayers() > 0 and os.clock() < deadline do
 					task.wait(0.5)

@@ -6,6 +6,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Util = require(Shared.Util)
 
@@ -40,7 +41,7 @@ local function part(model: Model, name: string, size: Vector3, cf: CFrame, color
 	return p
 end
 
-local function notify(player: Player, message: string, kind: string)
+local function notify(player: Player, message: any, kind: string)
 	Remotes.event("Notify"):FireClient(player, message, kind)
 end
 
@@ -145,7 +146,7 @@ return {
 				local mine = bought[player] or {}
 				bought[player] = mine
 				if mine[i] then
-					notify(player, "Ya compraste esta oferta.", "info")
+					notify(player, Lang.msg("merchant.alreadyBought"), "info")
 					return
 				end
 				if isWeapon then
@@ -154,15 +155,15 @@ return {
 					local uses = offer.Uses or (weaponDef and weaponDef.Uses)
 					local current = player:GetAttribute("WeaponUses_" .. itemId)
 					if type(current) == "number" and (not uses or current < 0 or current >= uses) then
-						notify(player, "Ya llevas esa arma cargada.", "info")
+						notify(player, Lang.msg("merchant.alreadyArmed"), "info")
 						return
 					end
 				elseif room(player, itemId) < offer.Amount then
-					notify(player, "No te cabe: llevas demasiados " .. item.DisplayName .. ".", "bad")
+					notify(player, Lang.msg("merchant.noRoom", { name = item.DisplayName }), "bad")
 					return
 				end
 				if not RunState.TrySpend(player, offer.Price) then
-					notify(player, "Billetes insuficientes.", "bad")
+					notify(player, Lang.msg("shop.notEnoughCash"), "bad")
 					return
 				end
 				mine[i] = true
@@ -175,17 +176,17 @@ return {
 						FlashlightService.Refresh(player)
 					end
 				end
-				notify(player, string.format("Compraste %s al mercader.", title), "good")
+				notify(player, Lang.msg("merchant.bought", { title = title }), "good")
 			end)
 		end
 		model.Parent = MissionsCommon.getPropsFolder()
 
 		local zone = LightService.GetZoneAt(point + Vector3.new(0, 3, 0))
-		Remotes.event("Notify"):FireAllClients("El mercader está en " .. (zone or "el mall") .. ". Se irá en un minuto.", "good")
+		Remotes.event("Notify"):FireAllClients(Lang.msg("merchant.arrived", { zone = zone or Lang.msg("merchant.theMall") }), "good")
 
 		return function()
 			model:Destroy()
-			Remotes.event("Notify"):FireAllClients("El mercader se ha ido.", "info")
+			Remotes.event("Notify"):FireAllClients(Lang.msg("merchant.left"), "info")
 		end
 	end,
 }

@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Signal = require(Shared.Signal)
 local Place = require(Shared.Place)
@@ -28,7 +29,7 @@ PassService.Granted = Signal.new()
 
 local owned: { [Player]: { [string]: boolean } } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -183,7 +184,7 @@ local function givePassSkin(player: Player, passName: string)
 	local skin = Config.Skins[skinId]
 	notify(
 		player,
-		string.format("¡Regalo del pase! Skin %s · %s (%s), ya equipada.", Config.Cosmetics.ItemNames[itemId], skin.DisplayName, Config.Rarities[skin.Rarity].DisplayName),
+		Lang.msg("pass.gift", { item = Config.Cosmetics.ItemNames[itemId], skin = skin.DisplayName, rarity = Config.Rarities[skin.Rarity].DisplayName }),
 		"good"
 	)
 	if Place.IsLobby then
@@ -206,12 +207,12 @@ function PassService.Start()
 			return
 		end
 		if PassService.Owns(player, passName) then
-			notify(player, "Ya tienes este pase.")
+			notify(player, Lang.msg("pass.alreadyOwned"))
 			return
 		end
 		local passId = Config.GamePasses[passName]
 		if passId == 0 then
-			notify(player, "Este pase aún no está configurado (falta su ID en Config.GamePasses).", "bad")
+			notify(player, Lang.msg("pass.notConfigured"), "bad")
 			return
 		end
 		MarketplaceService:PromptGamePassPurchase(player, passId)
@@ -222,7 +223,7 @@ function PassService.Start()
 		if purchased and passName then
 			grant(player, passName)
 			local info = Config.GamePassInfo[passName]
-			notify(player, "¡Pase activado: " .. (if info then info.DisplayName else passName) .. "!", "good")
+			notify(player, Lang.msg("pass.activated", { name = if info then info.DisplayName else passName }), "good")
 		end
 	end)
 

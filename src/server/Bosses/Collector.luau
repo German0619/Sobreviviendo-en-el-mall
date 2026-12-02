@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = script.Parent.Parent
@@ -28,7 +29,7 @@ local Converted = require(ServerScriptService:WaitForChild("Enemies"):WaitForChi
 
 local GOLD = Color3.fromRGB(255, 210, 120)
 
-local function notifyAll(text: string, kind: string)
+local function notifyAll(text: any, kind: string)
 	Remotes.event("Notify"):FireAllClients(text, kind)
 end
 
@@ -116,7 +117,7 @@ return {
 		end
 
 		local function defeat()
-			notifyAll("El Coleccionista recoge su colección y se va. Los maniquíes vuelven a quedarse quietos.", "good")
+			notifyAll(Lang.msg("boss.collector.leaves"), "good")
 			for _, enemy in converted do
 				EnemyService.RemoveEnemy(enemy)
 			end
@@ -160,7 +161,7 @@ return {
 			o.Weld.Part1 = o.Item
 			o.Weld.Parent = o.Item
 			player:SetAttribute("Carrying", "Ofrenda")
-			Remotes.event("Notify"):FireClient(player, "Llévalo al pedestal de " .. o.Store .. ".", "info")
+			Remotes.event("Notify"):FireClient(player, Lang.msg("boss.collector.bring", { store = o.Store }), "info")
 			o.DiedConn = humanoid.Died:Connect(function()
 				local at = o.Item.Position
 				release(o)
@@ -181,7 +182,7 @@ return {
 				TimeLimit = 900,
 				Silent = true,
 				CanTrigger = function(p: Player)
-					return p == o.Carrier, "Solo quien lleva el objeto puede devolverlo."
+					return p == o.Carrier, Lang.msg("boss.collector.onlyReturn")
 				end,
 				OnComplete = function(p: Player)
 					release(o)
@@ -195,7 +196,7 @@ return {
 					if delivered >= total then
 						defeat()
 					else
-						notifyAll(string.format("%s devolvió una ofrenda. Quedan %d.", p.DisplayName, total - delivered), "good")
+						notifyAll(Lang.msg("boss.collector.offering", { name = p.DisplayName, n = total - delivered }), "good")
 					end
 				end,
 			})
@@ -214,7 +215,7 @@ return {
 				TimeLimit = 900,
 				Silent = true,
 				CanTrigger = function(p: Player)
-					return p:GetAttribute("Carrying") == nil, "Ya llevas algo: entrégalo primero."
+					return p:GetAttribute("Carrying") == nil, Lang.msg("ev.case.alreadyCarrying")
 				end,
 				OnComplete = function(p: Player)
 					o.Pickup = nil
@@ -281,7 +282,7 @@ return {
 			label.TextStrokeTransparency = 0.3
 			label.Parent = countdown
 			countdown.Parent = root
-			notifyAll(string.format("¡Revivan a %s antes de %d s o el Coleccionista lo convertirá en maniquí!", player.DisplayName, def.TransformSeconds), "bad")
+			notifyAll(Lang.msg("boss.collector.reviveWarn", { name = player.DisplayName, s = def.TransformSeconds }), "bad")
 
 			local endsAt = os.clock() + def.TransformSeconds
 			while os.clock() < endsAt do
@@ -314,7 +315,7 @@ return {
 			convertedCount += 1
 			collector:SetConverted(convertedCount)
 			updateProgress()
-			notifyAll(string.format("%s se ha convertido en un maniquí del Coleccionista. Ahora es más rápido.", player.DisplayName), "bad")
+			notifyAll(Lang.msg("boss.collector.converted", { name = player.DisplayName }), "bad")
 		end)
 
 		return function()

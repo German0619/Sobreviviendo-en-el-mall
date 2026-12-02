@@ -25,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local Util = require(Shared.Util)
@@ -160,7 +161,7 @@ local function startEvent(id: string, night: number): boolean
 		print(string.format("[EventDirector] Empieza: %s%s", id, where))
 	end
 	Remotes.event("Notify"):FireAllClients(
-		string.format("EVENTO: %s%s. %s", def.DisplayName, where, def.Description or ""),
+		Lang.msg("event.announce", { name = def.DisplayName, where = if ctx.Floor then Lang.msg("event.where", { floor = Lang.msg("hud.floor." .. ctx.Floor) }) else "", desc = def.Description or "" }),
 		"event"
 	)
 

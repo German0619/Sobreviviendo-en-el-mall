@@ -11,6 +11,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -164,7 +165,7 @@ function Intercom:Trigger()
 		local root = Common.getRoot(player)
 		if root and (root.Position - position).Magnitude <= self.Def.LureRadius then
 			Common.discover(player, "Intercom")
-			Remotes.event("Notify"):FireClient(player, "¡Era una tarea falsa de la Megafonía! Los enemigos vienen hacia aquí.", "bad")
+			Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.intercom.fake"), "bad")
 		end
 	end
 	self:Clear()
@@ -198,7 +199,7 @@ end
 -- Destello sobre la marca: la borra.
 function Intercom:OnFlash(player: Player)
 	if self.Active then
-		Remotes.event("Notify"):FireClient(player, "La tarea era falsa: la marca desapareció.", "good")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.intercom.gone"), "good")
 		self:Clear()
 	end
 end

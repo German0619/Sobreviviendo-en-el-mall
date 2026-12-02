@@ -5,6 +5,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Tags = require(Shared.Tags)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Multi = require(script.Parent.Multi)
 
@@ -18,7 +19,7 @@ return Multi.new({
 		-- (se carga aqui para no crear un ciclo de require al arrancar)
 		local WeaponService = require(ServerScriptService:WaitForChild("Server"):WaitForChild("WeaponService")) :: any
 		if WeaponService.Refill(player, "Extinguisher") then
-			Remotes.event("Notify"):FireClient(player, "Tu extintor está recargado.", "good")
+			Remotes.event("Notify"):FireClient(player, Lang.msg("mission.extinguisher"), "good")
 		end
 	end,
 })

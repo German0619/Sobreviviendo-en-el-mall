@@ -5,6 +5,7 @@
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Hold = require(script.Parent.Hold)
 
@@ -27,7 +28,7 @@ local function revealEnemies(seconds: number)
 			end)
 		end
 	end
-	Remotes.event("Notify"):FireAllClients(string.format("Cámaras revisadas: ves a todos los enemigos %d s.", seconds), "good")
+	Remotes.event("Notify"):FireAllClients(Lang.msg("mission.cameras", { s = seconds }), "good")
 end
 
 return Hold.new({

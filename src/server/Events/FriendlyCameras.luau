@@ -2,6 +2,7 @@
 -- (punto de la mision CheckCameras) hace que todos vean a todas las entidades a traves
 -- de las paredes durante RevealSeconds. Si el mapa no tiene monitores, se revela al instante.
 
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Remotes = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Remotes)
 
 local Server = script.Parent.Parent
@@ -14,7 +15,7 @@ return {
 		local function reveal()
 			local count = EnemyService.RevealAll(def.RevealSeconds)
 			Remotes.event("Notify"):FireAllClients(
-				string.format("Cámaras: %d entidades a la vista durante %d s.", count, def.RevealSeconds),
+				Lang.msg("ev.cameras", { n = count, s = def.RevealSeconds }),
 				"good"
 			)
 			ctx.SetEndsAt(def.RevealSeconds)

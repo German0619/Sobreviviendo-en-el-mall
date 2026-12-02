@@ -646,8 +646,9 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - Pantalla de carga y sus consejos, HUD del lobby, cuadros de sala (crear sala, pública / solo amigos, pesadilla), primera noche guiada, HUD del mall (reloj, fases, lista de tareas, horas extra), avisos del ciclo de la noche, pantalla de muerte, victoria y fin de partida, botones táctiles.
 - Es lo que más decide si un jugador extranjero se queda: va primero.
 
-**Fase T2: avisos del servidor** — [PENDIENTE]
-- Los ~100 `Notify` de servicios, eventos, enemigos, jefes y misiones pasan a claves (tanda por carpetas: `server`, `server/Events`, `server/Bosses`, `enemies`, `server/Missions`).
+**Fase T2: avisos del servidor** — [PROGRAMADO, falta probar]
+- Los ~100 `Notify` de servicios, eventos, enemigos, jefes y misiones pasan a claves (tanda por carpetas: `server`, `server/Events`, `server/Bosses`, `enemies`, `server/Missions`). Hecho: todos mandan `Lang.msg(clave, datos)` y cada cliente los traduce.
+- Se quedan para otras fases: los textos que los servicios devuelven a un panel por remote (`return false, "..."` de logros, tienda, ruleta, cosméticos, taquilla...) van en **T4**; los nombres que van como dato (tareas, entidades, jefes, eventos, armas, zonas, `MissionFailEffects`, `CarryHint`, descripciones) van en **T3**; los textos de los carteles y prompts del mundo en **T6**.
 
 **Fase T3: contenido del juego (Config)** — [PENDIENTE]
 - Nombres y descripciones de tareas, entidades (bestiario: qué es y cómo sobrevivir), eventos, jefes, clases y rarezas, objetos de la tienda, armas, sodas, mejoras permanentes, taquilla, skins, logros, encargos y títulos.

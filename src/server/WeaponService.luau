@@ -29,6 +29,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local HeldModels = require(Shared.HeldModels)
@@ -43,7 +44,7 @@ local WeaponService = {}
 local W = Config.Weapons
 local lastUse: { [Player]: number } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -236,7 +237,7 @@ function WeaponService.AddTaserUses(player: Player, uses: number)
 	else
 		WeaponService.Equip(player, "Taser", uses)
 	end
-	notify(player, string.format("Taser recargado: +%d usos.", uses), "good")
+	notify(player, Lang.msg("weapon.taserRecharged", { n = uses }), "good")
 end
 
 -- Quita un arma (sin usos). Si era la activa, pasa a la ultima comprada que quede.
@@ -296,8 +297,8 @@ local function consume(player: Player, weaponId: string)
 		entry.Uses -= 1
 		if entry.Uses <= 0 then
 			WeaponService.Remove(player, weaponId)
-			local more = if weaponId == "Taser" then " Puedes comprar otro en la tienda." else ""
-			notify(player, string.format("%s se quedó sin usos.%s", displayName(weaponId), more), "bad")
+			local more = if weaponId == "Taser" then Lang.msg("weapon.buyAnother") else ""
+			notify(player, Lang.msg("weapon.outOfUses", { name = displayName(weaponId), more = more }), "bad")
 			return
 		end
 	end
@@ -359,7 +360,7 @@ local function useTaser(player: Player): boolean
 		end
 	end
 	if not best then
-		notify(player, "El taser no alcanza a ningún enemigo delante.")
+		notify(player, Lang.msg("weapon.taserMiss"))
 		return false
 	end
 
@@ -368,7 +369,7 @@ local function useTaser(player: Player): boolean
 	SkinBurst.Emit(player, "Taser", model:GetPivot().Position, nil, 0.9) -- donde pega
 	local enemyDef = Config.Enemies[best.EnemyType]
 	if enemyDef and enemyDef.TaserImmune then
-		notify(player, "¡No le hace nada!", "bad")
+		notify(player, Lang.msg("weapon.noEffect"), "bad")
 		return true
 	end
 	if best.OnTaser then
@@ -381,7 +382,7 @@ local function useTaser(player: Player): boolean
 		local seconds = if tier >= 3 then def.Tier3StunSeconds else def.StunSeconds
 		DefenseService.Stun(model, seconds)
 		if tier >= 3 then
-			notify(player, "Apenas lo aturdiste: es demasiado fuerte.", "bad")
+			notify(player, Lang.msg("weapon.barelyStunned"), "bad")
 		end
 	end
 	return true
@@ -537,7 +538,7 @@ local function useWetFloorSign(player: Player): boolean
 	local spot = root.Position + look * 3
 	local down = Workspace:Raycast(spot + Vector3.new(0, 1, 0), Vector3.new(0, -12, 0), params)
 	if not down then
-		notify(player, "Aquí no se puede poner el cartel.")
+		notify(player, Lang.msg("weapon.noSign"))
 		return false
 	end
 	local skinId = player:GetAttribute("Skin_WetFloorSign")
@@ -565,7 +566,7 @@ end
 local function useUV(player: Player): boolean
 	local on = player:GetAttribute("UVOn") ~= true
 	if on and (player:GetAttribute("Battery") or 0) <= 0 then
-		notify(player, "La linterna no tiene batería.", "bad")
+		notify(player, Lang.msg("weapon.noBattery"), "bad")
 		return false
 	end
 	WeaponService.SetUV(player, on)
@@ -607,7 +608,7 @@ local function useMop(player: Player): boolean
 		SkinBurst.Emit(player, "Mop", root.Position + look * 2.5, look, 0.9) -- el golpe del trapeador
 	end
 	if DefenseService.Push(player, def.Range, strength, Config.getSkinEffect(player, "Mop")) == 0 then
-		notify(player, "El trapeador no alcanzó a nadie.")
+		notify(player, Lang.msg("weapon.mopMiss"))
 	end
 	return true -- gasta el enfriamiento aunque no acierte
 end
@@ -963,7 +964,7 @@ function WeaponService.Use(player: Player, weaponId: string?, aim: Vector3?, fro
 	weaponId = weaponId or WeaponService.Get(player)
 	local entry = weaponId and ownedOf(player)[weaponId]
 	if not weaponId or not entry then
-		notify(player, "No llevas ningún arma. Cómprala en la tienda del mall.")
+		notify(player, Lang.msg("weapon.none"))
 		return
 	end
 	if player:GetAttribute("Weapon") ~= weaponId then

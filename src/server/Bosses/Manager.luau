@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = script.Parent.Parent
@@ -20,7 +21,7 @@ local MissionService = require(Server.MissionService)
 local MissionsCommon = require(Server.Missions.Common)
 local EventUtil = require(Server.Events.EventUtil)
 
-local function notifyAll(text: string, kind: string)
+local function notifyAll(text: any, kind: string)
 	Remotes.event("Notify"):FireAllClients(text, kind)
 end
 
@@ -127,7 +128,7 @@ return {
 		end
 
 		local function defeat()
-			notifyAll("Sin radios, el Gerente se rinde y se va del mall.", "good")
+			notifyAll(Lang.msg("boss.manager.giveUp"), "good")
 			EnemyService.RemoveEnemy(enemy)
 			ctx.Defeat()
 		end
@@ -153,7 +154,7 @@ return {
 					if left <= 0 then
 						defeat()
 					else
-						notifyAll(string.format("%s destruyó una radio del Gerente. Quedan %d.", player.DisplayName, left), "good")
+						notifyAll(Lang.msg("boss.manager.radio", { name = player.DisplayName, n = left }), "good")
 					end
 				end,
 				OnExpire = function()
@@ -194,7 +195,7 @@ return {
 						for _ = 1, left do
 							EnemyService.SpawnTemporary(types[math.random(1, #types)], floor, def.ReinforcementSeconds)
 						end
-						notifyAll(string.format("El Gerente pide refuerzos por el walkie (%d).", left), "bad")
+						notifyAll(Lang.msg("boss.manager.reinforce", { n = left }), "bad")
 					end
 				end
 				if now >= nextShutters then
@@ -218,7 +219,7 @@ return {
 					end
 					if #names > 0 then
 						enemy:Radio(1.5)
-						notifyAll("El Gerente ordena cerrar persianas: " .. table.concat(names, ", ") .. ".", "bad")
+						notifyAll(Lang.msg("boss.manager.shutters", { names = table.concat(names, ", ") }), "bad")
 					end
 				end
 			end

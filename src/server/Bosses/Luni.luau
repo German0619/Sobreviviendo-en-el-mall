@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = script.Parent.Parent
@@ -24,7 +25,7 @@ local EnemyService = require(Server.EnemyService)
 local LightService = require(Server.LightService)
 local MissionService = require(Server.MissionService)
 
-local function notifyAll(text: string, kind: string)
+local function notifyAll(text: any, kind: string)
 	Remotes.event("Notify"):FireAllClients(text, kind)
 end
 
@@ -114,10 +115,10 @@ return {
 								restarted += 1
 								if restarted >= need then
 									liftMallBlackout()
-									notifyAll(string.format("%s reinició el último generador: ¡vuelve la luz al mall!", player.DisplayName), "good")
+									notifyAll(Lang.msg("boss.luni.lastGen", { name = player.DisplayName }), "good")
 								else
 									notifyAll(
-										string.format("%s reinició un generador (%d/%d). Falta otro para que vuelva la luz.", player.DisplayName, restarted, need),
+										Lang.msg("boss.luni.gen", { name = player.DisplayName, done = restarted, need = need }),
 										"good"
 									)
 								end
@@ -146,10 +147,7 @@ return {
 					LightService.SetReason(z, MALL_BLACKOUT, true)
 				end
 				notifyAll(
-					string.format(
-						"¡El apagón se extiende a todo el mall! Reinicien %d generadores para que vuelva la luz.",
-						def.MallBlackoutGenerators or 2
-					),
+					Lang.msg("boss.luni.spreads", { n = def.MallBlackoutGenerators or 2 }),
 					"bad"
 				)
 				offerGenerators()
@@ -197,9 +195,9 @@ return {
 						return true
 					end
 					if d == math.huge then
-						return false, "Luni no está en esta planta: atráela hasta el cuarto del generador."
+						return false, Lang.msg("boss.luni.otherFloor")
 					end
-					return false, string.format("Luni tiene que estar dentro del cuarto (está a %d studs).", math.floor(d))
+					return false, Lang.msg("boss.luni.mustBeInside", { n = math.floor(d) })
 				end,
 				OnComplete = function(player: Player)
 					enemy:PowerDown()
@@ -207,7 +205,7 @@ return {
 					done += 1
 					mission = nil
 					if done >= blackouts then
-						notifyAll(string.format("¡%s activó el apagón de sector! Luni se queda sin energía.", player.DisplayName), "good")
+						notifyAll(Lang.msg("boss.luni.sectorBlackout", { name = player.DisplayName }), "good")
 						ctx.Defeat()
 						task.delay(6, function()
 							EnemyService.RemoveEnemy(enemy)
@@ -217,13 +215,7 @@ return {
 					end
 					-- Aun le queda energia: se recupera y hay que llevarla a otro generador
 					notifyAll(
-						string.format(
-							"¡%s dejó a Luni sin energía! Se recuperará en %d s: llévenla a otro generador (%d/%d).",
-							player.DisplayName,
-							def.RecoverSeconds,
-							done,
-							blackouts
-						),
+						Lang.msg("boss.luni.powerDown", { name = player.DisplayName, s = def.RecoverSeconds, done = done, total = blackouts }),
 						"good"
 					)
 					if panel then
@@ -237,7 +229,7 @@ return {
 						end
 						recovering = false
 						enemy:PowerUp()
-						notifyAll("¡Luni vuelve a tener energía!", "bad")
+						notifyAll(Lang.msg("boss.luni.recovered"), "bad")
 						pickPanel()
 					end)
 				end,
@@ -259,7 +251,7 @@ return {
 			end
 			zone = LightService.GetZoneAt(panel.Position) or (panel:GetAttribute("Zone") :: string?) or "?"
 			offer()
-			notifyAll("Atraigan a Luni al cuarto del generador (" .. zone .. ") y activen el apagón de sector.", "info")
+			notifyAll(Lang.msg("boss.luni.lure", { zone = zone }), "info")
 			return true
 		end
 		if not pickPanel() then

@@ -23,6 +23,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local Util = require(Shared.Util)
@@ -170,18 +171,18 @@ local function reward(id: string, def)
 			if before >= 1 and repeatDiamonds > 0 then
 				local amount = Config.runDiamonds(repeatDiamonds, GameState.Folder:GetAttribute("Nightmare") == true)
 				DataService.AddDiamonds(player, amount, false)
-				Remotes.event("Notify"):FireClient(player, string.format("Jefe repetido: +%d diamantes.", amount), "good")
+				Remotes.event("Notify"):FireClient(player, Lang.msg("boss.repeat", { n = amount }), "good")
 			elseif achievement then
 				Remotes.event("Notify"):FireClient(
 					player,
-					string.format("¡Primera vez! Reclama el logro \"%s\" en el lobby (+%d diamantes).", achievement.DisplayName, achievement.Diamonds),
+					Lang.msg("boss.first", { name = achievement.DisplayName, n = achievement.Diamonds }),
 					"good"
 				)
 			end
 		end
 	end
 	Remotes.event("Notify"):FireAllClients(
-		string.format("¡Vencieron a %s! +%s para cada uno.", def.DisplayName, Util.formatMoney(def.Reward or 0)),
+		Lang.msg("boss.beaten", { name = def.DisplayName, v = Util.formatMoney(def.Reward or 0) }),
 		"good"
 	)
 end
@@ -311,7 +312,7 @@ function BossService.OnNightSurvived(player: Player, night: number)
 		DataService.AddDiamonds(player, amount, false)
 		Remotes.event("Notify"):FireClient(
 			player,
-			string.format("¡Noche %d superada! +%d diamantes.", night, amount),
+			Lang.msg("boss.nightDone", { night = night, n = amount }),
 			"good"
 		)
 	end

@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -61,7 +62,7 @@ function ShopService.RestoreAfterRevive(player: Player)
 	WeaponService.Restore(player, saved.Weapons)
 	FlashlightService.Refresh(player)
 	-- (notify se define mas abajo)
-	Remotes.event("Notify"):FireClient(player, "Recuperaste tus objetos.", "good")
+	Remotes.event("Notify"):FireClient(player, Lang.msg("shop.itemsRestored"), "good")
 end
 
 -- Revivir gratis (Medico) o empezar otra partida: lo que llevaba se pierde.
@@ -81,7 +82,7 @@ function ShopService.ClearInventory(player: Player)
 	FlashlightService.Refresh(player)
 end
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -213,25 +214,25 @@ function ShopService.UseItem(player: Player, itemId: any)
 		return
 	end
 	if ShopService.GetCount(player, itemId) <= 0 then
-		notify(player, "No tienes " .. item.DisplayName .. ". Cómprala en la tienda del mall.")
+		notify(player, Lang.msg("shop.dontHave", { name = item.DisplayName }))
 		return
 	end
 
 	if item.Use == "RechargeBattery" then
 		local max = player:GetAttribute("MaxBattery") or Config.Stats.Battery.Base
 		if (player:GetAttribute("Battery") or 0) >= max - 0.5 then
-			notify(player, "La batería ya está llena.")
+			notify(player, Lang.msg("shop.batteryFull"))
 			return
 		end
 		FlashlightService.Recharge(player)
-		notify(player, "Linterna recargada.", "good")
+		notify(player, Lang.msg("shop.flashlightRecharged"), "good")
 	elseif item.Use == "Heal" then
 		if humanoid.Health >= humanoid.MaxHealth then
-			notify(player, "Ya tienes la vida completa.")
+			notify(player, Lang.msg("shop.healthFull"))
 			return
 		end
 		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + (item.Amount or 0))
-		notify(player, string.format("+%d de vida.", item.Amount or 0), "good")
+		notify(player, Lang.msg("shop.healed", { n = item.Amount or 0 }), "good")
 	elseif item.Use == "ThrowFlare" then
 		-- item.Flare: { Duration, Radius } (la Bengala de magnesio del mercader)
 		if not DefenseService.ThrowFlare(player, item.Flare) then
@@ -246,12 +247,12 @@ function ShopService.UseItem(player: Player, itemId: any)
 		-- Bateria de litio: recarga y un rato sin gastar
 		FlashlightService.Recharge(player)
 		player:SetAttribute("FreeBatteryUntil", Workspace:GetServerTimeNow() + (item.FreeSeconds or 60))
-		notify(player, string.format("Linterna recargada: %d s sin gastar batería.", item.FreeSeconds or 60), "good")
+		notify(player, Lang.msg("shop.lithium", { s = item.FreeSeconds or 60 }), "good")
 	elseif item.Use == "SmokeBomb" then
 		if not DefenseService.SmokeBomb(player, item.Radius or 14, item.Duration or 8) then
 			return
 		end
-		notify(player, "¡Bomba de humo! Los enemigos no te ven unos segundos.", "good")
+		notify(player, Lang.msg("shop.smoke"), "good")
 	elseif item.Use == "MysterySoda" then
 		local effects = Config.ChoiceSoda.Effects
 		VendingService.ApplyEffect(player, effects[math.random(1, #effects)], item.DurationMultiplier or 1)
@@ -319,7 +320,7 @@ function ShopService.Start()
 					local weapons = WeaponService.Snapshot(player)
 					if next(items) ~= nil or #weapons > 0 then
 						stash[player] = { Items = items, Weapons = weapons }
-						notify(player, "Perdiste tus objetos. Si te reviven pagando, los recuperas.", "bad")
+						notify(player, Lang.msg("shop.itemsLost"), "bad")
 					else
 						stash[player] = nil
 					end

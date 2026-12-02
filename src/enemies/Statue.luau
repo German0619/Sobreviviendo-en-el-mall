@@ -14,6 +14,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local EntityModels = require(Shared.EntityModels)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -79,7 +80,7 @@ function Statue.new(spawnPosition: Vector3, ctx)
 	self.Frozen = false
 
 	if home then
-		Remotes.event("Notify"):FireAllClients("Se oye piedra crujir en la fuente central...", "bad")
+		Remotes.event("Notify"):FireAllClients(Lang.msg("enemy.statue.creak"), "bad")
 	end
 	return self
 end

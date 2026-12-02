@@ -22,6 +22,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Common = require(script.Parent.Common)
 
@@ -41,7 +42,7 @@ local function refreshDropoffs()
 	end
 end
 
-local function notify(player: Player, message: string)
+local function notify(player: Player, message: any)
 	Remotes.event("Notify"):FireClient(player, message, "info")
 end
 
@@ -106,7 +107,7 @@ function Carry.new(opts)
 	local function tryDeliver(player: Player, spot: BasePart?)
 		local entry = carrying[player]
 		if not entry or entry.Type ~= opts.Type or (spot and entry.Mission.Spot ~= spot) then
-			notify(player, "No llevas lo que hace falta aquí.")
+			notify(player, Lang.msg("carry.missing"))
 			return
 		end
 		-- complete() devuelve false si no se acepta (p. ej. la noche termino)
@@ -176,7 +177,7 @@ function Carry.new(opts)
 
 		prompt.Triggered:Connect(function(player: Player)
 			if carrying[player] then
-				notify(player, "Ya llevas algo. Entrégalo primero.")
+				notify(player, Lang.msg("carry.already"))
 				return
 			end
 			if holder() or player:GetAttribute("Alive") ~= true then

@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -39,7 +40,7 @@ function BestiaryService.Discover(player: Player, entityId: string)
 	DataService.Update(player, function(d)
 		d.Bestiary[entityId] = true
 	end)
-	Remotes.event("Notify"):FireClient(player, string.format("📖 Nueva entrada en el bestiario: %s (léela en el lobby).", entry.Name), "event")
+	Remotes.event("Notify"):FireClient(player, Lang.msg("bestiary.new", { name = entry.Name }), "event")
 	if RunService:IsStudio() then
 		print(string.format("[Bestiario] %s encontró: %s", player.Name, entityId))
 	end

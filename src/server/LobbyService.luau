@@ -50,7 +50,7 @@ local lastRequest: { [Player]: { [string]: number } } = {}
 local cachedList: { any } = {}
 local cachedAt = -math.huge
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -127,7 +127,7 @@ local function syncLocal(id: string, room: Room?)
 	for _, player in localMembers(id) do
 		if not room then
 			setParty(player, nil)
-			notify(player, "La sala se cerró.", "bad")
+			notify(player, Lang.msg("room.closed"), "bad")
 		elseif not Rooms.FindMember(room, player.UserId) then
 			setParty(player, nil)
 		else
@@ -153,7 +153,7 @@ local function dispatch(room: Room)
 			if not since or now - since > TELEPORT_TIMEOUT then
 				if (attempts[player] or 0) >= RoomsConfig.MaxTeleportAttempts then
 					setParty(player, nil)
-					notify(player, "No pudiste viajar al mall. Vuelve a entrar a una sala.", "bad")
+					notify(player, Lang.msg("room.travelBackFailed"), "bad")
 				else
 					table.insert(group, player)
 				end
@@ -172,7 +172,7 @@ local function dispatch(room: Room)
 	if not ok then
 		for _, player in group do
 			teleporting[player] = nil
-			notify(player, "No se pudo viajar al mall: " .. tostring(err), "bad")
+			notify(player, Lang.msg("room.travelMallFailed", { err = tostring(err) }), "bad")
 		end
 	end
 end

@@ -7,6 +7,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -276,7 +277,7 @@ function Moth:Update(dt: number)
 			end
 			if not self.Warned[target] then
 				self.Warned[target] = true
-				Remotes.event("Notify"):FireClient(target, "¡Las polillas te chupan la batería! Apaga la linterna.", "bad")
+				Remotes.event("Notify"):FireClient(target, Lang.msg("enemy.moth.drain"), "bad")
 			end
 		end
 		if self.Swarm then

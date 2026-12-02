@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = script.Parent.Parent
@@ -123,13 +124,13 @@ return {
 				table.sort(got)
 				Remotes.event("Notify"):FireClient(
 					player,
-					if #got > 0 then "Suministros: " .. table.concat(got, ", ") else "La caja tenía cosas, pero ya no te caben.",
+					if #got > 0 then Lang.msg("ev.supplies.got", { items = table.concat(got, ", ") }) else Lang.msg("ev.supplies.full"),
 					"good"
 				)
 				ctx.Finish()
 			end,
 			OnExpire = function()
-				Remotes.event("Notify"):FireAllClients("Nadie abrió la caja de suministros: desapareció.", "bad")
+				Remotes.event("Notify"):FireAllClients(Lang.msg("ev.supplies.gone"), "bad")
 				ctx.Finish()
 			end,
 		})

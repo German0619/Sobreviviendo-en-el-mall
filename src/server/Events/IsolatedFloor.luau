@@ -5,6 +5,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 
@@ -159,7 +160,7 @@ return {
 				TimeLimit = def.MissionSeconds,
 				RepairTask = true,
 				OnComplete = function()
-					Remotes.event("Notify"):FireAllClients("Las rejas se abren: las plantas vuelven a estar conectadas.", "good")
+					Remotes.event("Notify"):FireAllClients(Lang.msg("ev.isolated.open"), "good")
 					ctx.Finish()
 				end,
 				OnExpire = function()

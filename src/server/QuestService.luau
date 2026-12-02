@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Place = require(Shared.Place)
 
@@ -106,8 +107,8 @@ local function apply(player: Player, stat: string, fn: (number, any) -> number)
 	end)
 	publish(player, DataService.GetData(player))
 	for _, text in finished do
-		local where = if Place.IsLobby then "en ENCARGOS" else "en el lobby (ENCARGOS)"
-		Remotes.event("Notify"):FireClient(player, string.format("📋 Encargo completado: %s. Reclámalo %s.", text, where), "good")
+		local where = Lang.msg(if Place.IsLobby then "quest.where.lobby" else "quest.where.mall")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("quest.done", { text = text, where = where }), "good")
 		if RunService:IsStudio() then
 			print(string.format("[Encargos] %s completa: %s", player.Name, text))
 		end

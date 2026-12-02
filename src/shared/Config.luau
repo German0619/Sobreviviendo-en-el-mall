@@ -2505,7 +2505,7 @@ Config.Notes = {
 		NoteQuiet = {
 			Title = "Una vida tranquila",
 			Date = "1999",
-			Text = "Tengo 33 años. Trabajo en la sección de caballeros de Plaza Luna y salgo a las 8 en punto: nunca hago horas extra. No fumo, bebo un vaso de leche caliente antes de dormir y duermo ocho horas exactas. Me levanto sin cansancio, como un recién nacido. Solo quiero una vida tranquila... por eso no me gusta que nadie abra mi taquilla.",
+			Text = "Tengo 33 años. Trabajo en la sección de caballeros de Plaza Luna y salgo a las 8 en punto: nunca hago horas extra. No fumo, bebo un vaso de leche caliente antes de dormir y duermo ocho horas exactas. Me levanto sin cansancio, como un recién nacido. Solo quiero una vida tranquila.",
 			Secret = true,
 		},
 	},

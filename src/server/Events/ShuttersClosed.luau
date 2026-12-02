@@ -3,6 +3,7 @@
 -- puede hacer desde fuera o desde dentro. Si caduca, sale otra. Al acabar el tiempo
 -- maximo se abren solas.
 
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Remotes = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Remotes)
 
 local Server = script.Parent.Parent
@@ -72,11 +73,11 @@ return {
 			for _, player in EventUtil.alivePlayers() do
 				local root = EventUtil.rootOf(player)
 				if root and LightService.GetZoneAt(root.Position) == store.Zone then
-					Remotes.event("Notify"):FireClient(player, "¡Te quedaste encerrado en " .. store.Zone .. "! Abre la persiana desde dentro.", "bad")
+					Remotes.event("Notify"):FireClient(player, Lang.msg("ev.shutters.locked", { zone = store.Zone }), "bad")
 				end
 			end
 		end
-		Remotes.event("Notify"):FireAllClients("Tiendas selladas: " .. table.concat(names, ", ") .. ".", "bad")
+		Remotes.event("Notify"):FireAllClients(Lang.msg("ev.shutters.sealed", { names = table.concat(names, ", ") }), "bad")
 
 		ctx.SetEndsAt(def.MaxSeconds)
 		task.delay(def.MaxSeconds, ctx.Finish)

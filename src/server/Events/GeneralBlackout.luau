@@ -5,6 +5,7 @@
 local Server = script.Parent.Parent
 local LightService = require(Server.LightService)
 local MissionService = require(Server.MissionService)
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Remotes = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Remotes)
 
 local REASON = "EventBlackout"
@@ -40,10 +41,10 @@ return {
 					missions[handle] = nil
 					pending -= 1
 					if pending <= 0 then
-						Remotes.event("Notify"):FireAllClients("Generadores en marcha: vuelve la luz.", "good")
+						Remotes.event("Notify"):FireAllClients(Lang.msg("ev.blackout.restored"), "good")
 						ctx.Finish()
 					else
-						Remotes.event("Notify"):FireAllClients(string.format("Generador reiniciado. Falta %d.", pending), "info")
+						Remotes.event("Notify"):FireAllClients(Lang.msg("ev.blackout.remaining", { n = pending }), "info")
 					end
 				end,
 				OnExpire = function()

@@ -28,6 +28,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Signal = require(Shared.Signal)
 
@@ -63,7 +64,7 @@ end
 -- Utilidades
 ----------------------------------------------------------------------
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -291,7 +292,7 @@ function DefenseService.Flash(player: Player)
 	end
 	local cost = Def.Flash.BatteryCost * (PlayerStats.GetPerk(player, "FlashCostMultiplier") or 1)
 	if not FlashlightService.TrySpendBattery(player, cost) then
-		notify(player, string.format("El destello necesita %d de batería.", math.ceil(cost)), "bad")
+		notify(player, Lang.msg("defense.flashNeeds", { n = math.ceil(cost) }), "bad")
 		return
 	end
 	local cooldown = Def.Flash.Cooldown * (PlayerStats.GetPerk(player, "FlashCooldownMultiplier") or 1)
@@ -394,7 +395,7 @@ function DefenseService.UseClassAbility(player: Player)
 	player:SetAttribute("AbilityReadyAt", now + Def.Shove.Cooldown)
 	SfxService.PlayAt("Shove", getRoot(player) :: BasePart)
 	if DefenseService.Push(player, Def.Shove.Range, Def.Shove) == 0 then
-		notify(player, "El porrazo no alcanzó a nadie.")
+		notify(player, Lang.msg("defense.shoveMiss"))
 	end
 end
 
@@ -680,7 +681,7 @@ function DefenseService.GetTargetPosition(player: Player, root: BasePart): Vecto
 	return root.Position
 end
 
-function DefenseService.Unhide(player: Player, message: string?, kind: string?)
+function DefenseService.Unhide(player: Player, message: any, kind: string?)
 	local entry = hiding[player]
 	if not entry then
 		return
@@ -709,7 +710,7 @@ end
 
 -- Un enemigo te alcanzo dentro del escondite: te saca a la fuerza.
 function DefenseService.ForceOut(player: Player)
-	DefenseService.Unhide(player, "¡Te encontraron!", "bad")
+	DefenseService.Unhide(player, Lang.msg("defense.found"), "bad")
 end
 
 function DefenseService.Hide(player: Player, spot: BasePart)
@@ -717,11 +718,11 @@ function DefenseService.Hide(player: Player, spot: BasePart)
 		return
 	end
 	if (player:GetAttribute("HideReadyAt") or 0) > serverNow() then
-		notify(player, "Espera un momento antes de volver a esconderte.")
+		notify(player, Lang.msg("defense.hideWait"))
 		return
 	end
 	if occupants[spot] then
-		notify(player, "Ya hay alguien escondido ahí.")
+		notify(player, Lang.msg("defense.spotTaken"))
 		return
 	end
 	local character = player.Character
@@ -843,7 +844,7 @@ function DefenseService.Start()
 			local now = os.clock()
 			for player, entry in hiding do
 				if now >= entry.Until then
-					DefenseService.Unhide(player, "Te falta el aire: sales del escondite.", "bad")
+					DefenseService.Unhide(player, Lang.msg("defense.noAir"), "bad")
 				else
 					local humanoid = entry.Character:FindFirstChildOfClass("Humanoid")
 					if humanoid and humanoid.Health > 0 and humanoid.Health < humanoid.MaxHealth then

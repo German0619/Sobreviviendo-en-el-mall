@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -25,7 +26,7 @@ local PermanentUpgradeService = {}
 
 local lastRequest: { [Player]: number } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -92,7 +93,7 @@ function PermanentUpgradeService.Reset(player: Player): boolean
 		d.UpgradePoints = (d.UpgradePoints or 0) + refund
 	end)
 	PlayerStats.Apply(player)
-	notify(player, string.format("Mejoras reiniciadas: +%d puntos de mejora para repartir.", refund), "good")
+	notify(player, Lang.msg("upgrades.reset", { n = refund }), "good")
 	if RunService:IsStudio() then
 		print(string.format("[Mejoras] %s reinició: +%d puntos", player.Name, refund))
 	end
@@ -126,7 +127,7 @@ function PermanentUpgradeService.GrantRunStart(player: Player)
 	end
 
 	if #parts > 0 then
-		notify(player, "Mejoras permanentes: " .. table.concat(parts, ", "), "good")
+		notify(player, Lang.msg("upgrades.active", { items = table.concat(parts, ", ") }), "good")
 		if RunService:IsStudio() then
 			print("[Mejoras] Inicio de partida para " .. player.Name .. ": " .. table.concat(parts, ", "))
 		end

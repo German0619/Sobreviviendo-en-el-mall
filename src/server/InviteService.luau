@@ -21,6 +21,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Place = require(Shared.Place)
 
@@ -39,7 +40,7 @@ if not IS_STUDIO then
 	store = if ok then result else nil
 end
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -82,7 +83,7 @@ local function grantInviter(inviter: Player, inviteeId: number, inviteeName: str
 	DataService.Save(inviter)
 	notify(
 		inviter,
-		string.format("👥 %s sobrevivió su primera noche: +%d 💎 por invitarle (%d/%d).", inviteeName or "Tu amigo", C.Diamonds, data.Invites.Count, C.MaxRewarded),
+		Lang.msg("invite.friendSurvived", { name = inviteeName or Lang.msg("invite.yourFriend"), n = C.Diamonds, count = data.Invites.Count, max = C.MaxRewarded }),
 		"good"
 	)
 	debugPrint(string.format("%s cobra por invitar a %d", inviter.Name, inviteeId))
@@ -147,7 +148,7 @@ function InviteService.OnNightSurvived(player: Player)
 		d.InviteRewarded = true
 	end)
 	DataService.AddDiamonds(player, C.Diamonds, false)
-	notify(player, string.format("👥 ¡Primera noche superada! +%d 💎 por venir invitado por un amigo.", C.Diamonds), "good")
+	notify(player, Lang.msg("invite.firstNight", { n = C.Diamonds }), "good")
 	debugPrint(string.format("%s cobra por venir invitado por %d", player.Name, inviterId))
 
 	local inviter = Players:GetPlayerByUserId(inviterId)
@@ -171,7 +172,7 @@ function InviteService.Start()
 				end)
 				notify(
 					player,
-					string.format("👥 Vienes invitado por un amigo: si sobrevives tu primera noche, los dos ganan %d 💎.", C.Diamonds),
+					Lang.msg("invite.invitedHint", { n = C.Diamonds }),
 					"good"
 				)
 				debugPrint(string.format("%s viene invitado por %d", player.Name, referrer))

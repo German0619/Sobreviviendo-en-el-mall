@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Place = require(Shared.Place)
@@ -31,7 +32,7 @@ local MonetizationService = {}
 
 local MAX_STORED_RECEIPTS = 100
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -57,14 +58,14 @@ local function buildHandlers()
 		if data.MaxSlots >= Config.Roulette.MaxSlots then
 			-- Ya tenia el maximo: compensar con diamantes para no perder la compra
 			DataService.AddDiamonds(player, Config.Roulette.SpinCost * 2, true)
-			notify(player, "Ya tenías todos los slots: recibiste diamantes a cambio.", "info")
+			notify(player, Lang.msg("shop.slotsAlreadyAll"), "info")
 			return true
 		end
 		DataService.Update(player, function(d)
 			d.MaxSlots += 1
 			d.ClassSlots[d.MaxSlots] = Config.DefaultClass -- el slot nuevo empieza con la clase por defecto
 		end)
-		notify(player, string.format("¡Nuevo slot de clase! Ahora tienes %d.", data.MaxSlots), "good")
+		notify(player, Lang.msg("shop.newSlot", { n = data.MaxSlots }), "good")
 		return true
 	end)
 
@@ -112,7 +113,7 @@ local function buildHandlers()
 				return false
 			end
 			DataService.AddDiamonds(player, pack.Amount, true)
-			notify(player, string.format("+%d diamantes", pack.Amount), "good")
+			notify(player, Lang.msg("shop.diamondsGained", { n = pack.Amount }), "good")
 			return true
 		end)
 	end
@@ -167,14 +168,14 @@ local function promptProduct(player: Player, kind: any, index: any)
 	if kind == "ClassSlot" then
 		local data = DataService.GetData(player)
 		if data and data.MaxSlots >= Config.Roulette.MaxSlots then
-			notify(player, "Ya tienes el máximo de slots.", "info")
+			notify(player, Lang.msg("shop.maxSlots"), "info")
 			return
 		end
 		productId = Config.DevProducts.ClassSlot
 	elseif kind == "Diamonds" and type(index) == "number" then
 		-- nil = aun no se sabe: se trata como restringido
 		if player:GetAttribute("PaidRandomRestricted") ~= false then
-			notify(player, "En tu país los diamantes no están a la venta (solo se ganan jugando).", "info")
+			notify(player, Lang.msg("shop.noDiamondsSale"), "info")
 			return
 		end
 		local pack = Config.DevProducts.DiamondPacks[index]
@@ -182,7 +183,7 @@ local function promptProduct(player: Player, kind: any, index: any)
 	elseif kind == "LuckySpin" then
 		-- Es un objeto aleatorio pagado: no se vende donde esta restringido
 		if player:GetAttribute("PaidRandomRestricted") ~= false then
-			notify(player, "En tu país el tiro afortunado no está disponible.", "info")
+			notify(player, Lang.msg("shop.noLucky"), "info")
 			return
 		end
 		-- La clase que salga iria al slot equipado: no si esta bloqueado
@@ -198,7 +199,7 @@ local function promptProduct(player: Player, kind: any, index: any)
 	elseif kind == "CosmeticSpin" then
 		-- Objeto aleatorio pagado: no se vende donde esta restringido
 		if player:GetAttribute("PaidRandomRestricted") ~= false then
-			notify(player, "En tu país el giro con Robux no está disponible: gira con diamantes ganados jugando.", "info")
+			notify(player, Lang.msg("shop.noRobuxSpin"), "info")
 			return
 		end
 		productId = Config.DevProducts.CosmeticSpin
@@ -206,7 +207,7 @@ local function promptProduct(player: Player, kind: any, index: any)
 		-- Solo si hay algo que reiniciar
 		local PermanentUpgradeService = require(script.Parent.PermanentUpgradeService) :: any
 		if not Place.IsLobby or PermanentUpgradeService.GetSpent(player) <= 0 then
-			notify(player, "No tienes mejoras permanentes que reiniciar.", "info")
+			notify(player, Lang.msg("shop.noUpgradesToReset"), "info")
 			return
 		end
 		productId = Config.DevProducts.PermanentReset
@@ -214,11 +215,11 @@ local function promptProduct(player: Player, kind: any, index: any)
 		-- Solo si llevas un taser que se gasta (con el pase Taser infinito no hace falta)
 		local taserUses = player:GetAttribute("WeaponUses_Taser")
 		if type(taserUses) ~= "number" then
-			notify(player, "Necesitas llevar un taser para recargarlo.", "info")
+			notify(player, Lang.msg("shop.needTaser"), "info")
 			return
 		end
 		if taserUses < 0 then
-			notify(player, "Tu taser es infinito: no necesita recarga.", "info")
+			notify(player, Lang.msg("shop.taserInfinite"), "info")
 			return
 		end
 		productId = Config.DevProducts.TaserRecharge
@@ -226,7 +227,7 @@ local function promptProduct(player: Player, kind: any, index: any)
 		return
 	end
 	if productId == 0 then
-		notify(player, "Este producto aún no está configurado (falta su ID en Config.DevProducts).", "bad")
+		notify(player, Lang.msg("shop.productNotConfigured"), "bad")
 		return
 	end
 	MarketplaceService:PromptProductPurchase(player, productId)

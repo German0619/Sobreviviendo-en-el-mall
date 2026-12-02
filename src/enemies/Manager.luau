@@ -7,6 +7,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -221,7 +222,7 @@ function Manager:SetMarked(player: Player?)
 	self.Marked = player
 	if player then
 		setMark(player, true)
-		Remotes.event("Notify"):FireClient(player, "¡El Gerente te ha visto! Te persigue: escóndete o despístalo.", "bad")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.manager.saw"), "bad")
 	end
 end
 

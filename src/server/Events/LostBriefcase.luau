@@ -9,6 +9,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 local Util = require(Shared.Util)
@@ -139,7 +140,7 @@ return {
 			RunState.AddCash(player, reward)
 			SfxService.PlayFor(player, "Pickup")
 			Remotes.event("Notify"):FireAllClients(
-				string.format("%s entregó el maletín perdido: +%s.", player.DisplayName, Util.formatMoney(reward)),
+				Lang.msg("ev.case.delivered", { name = player.DisplayName, v = Util.formatMoney(reward) }),
 				"good"
 			)
 			ctx.Finish()
@@ -161,12 +162,12 @@ return {
 			CurseService.Curse(player)
 			Remotes.event("Notify"):FireClient(
 				player,
-				string.format("Te quedaste el maletín: +%s. Estás MALDITO: recibes el doble de daño hasta que caigas.", Util.formatMoney(reward)),
+				Lang.msg("ev.case.kept", { v = Util.formatMoney(reward) }),
 				"bad"
 			)
 			for _, other in game:GetService("Players"):GetPlayers() do
 				if other ~= player then
-					Remotes.event("Notify"):FireClient(other, string.format("%s se quedó el maletín y ahora está maldito.", player.DisplayName), "info")
+					Remotes.event("Notify"):FireClient(other, Lang.msg("ev.case.keptOther", { name = player.DisplayName }), "info")
 				end
 			end
 			case:Destroy()
@@ -192,7 +193,7 @@ return {
 			removeSlow = PlayerStats.AddEffect(player, "Briefcase", { WalkSpeed = def.CarryWalkMultiplier })
 			Remotes.event("Notify"):FireClient(
 				player,
-				string.format("Llevas el maletín (pesa). Entrégalo en Objetos perdidos, o quédatelo [F]: +%s pero quedarás maldito.", Util.formatMoney(reward)),
+				Lang.msg("ev.case.carrying", { v = Util.formatMoney(reward) }),
 				"info"
 			)
 			-- Quedarselo: prompt en el propio maletin con otra tecla (la E es la de entregar)
@@ -202,7 +203,7 @@ return {
 			keepPrompt.MaxActivationDistance = 10
 			keepPrompt.Triggered:Connect(function(p: Player)
 				if p ~= carrier then
-					Remotes.event("Notify"):FireClient(p, "Solo quien lleva el maletín puede quedárselo.", "info")
+					Remotes.event("Notify"):FireClient(p, Lang.msg("ev.case.onlyKeep"), "info")
 					return
 				end
 				keep(p)
@@ -228,7 +229,7 @@ return {
 				TimeLimit = timeLeft(),
 				Silent = true,
 				CanTrigger = function(p: Player)
-					return p == carrier, "Solo quien lleva el maletín puede entregarlo."
+					return p == carrier, Lang.msg("ev.case.onlyDeliver")
 				end,
 				OnComplete = deliver,
 			})
@@ -247,7 +248,7 @@ return {
 				TimeLimit = timeLeft(),
 				Silent = true,
 				CanTrigger = function(p: Player)
-					return p:GetAttribute("Carrying") == nil, "Ya llevas algo: entrégalo primero."
+					return p:GetAttribute("Carrying") == nil, Lang.msg("ev.case.alreadyCarrying")
 				end,
 				OnComplete = pickUp,
 			})
@@ -271,7 +272,7 @@ return {
 				end
 				if cursed > 0 then
 					Remotes.event("Notify"):FireAllClients(
-						"Nadie entregó el maletín... Están todos MALDITOS: reciben el doble de daño hasta que caigan.",
+						Lang.msg("ev.case.nobody"),
 						"bad"
 					)
 				end

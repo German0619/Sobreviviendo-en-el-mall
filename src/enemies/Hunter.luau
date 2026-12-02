@@ -11,6 +11,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -208,13 +209,13 @@ function Hunter:Mark(player: Player)
 	Remotes.event("Notify"):FireClient(
 		player,
 		if solo
-			then "El Cazador te ha marcado. ¡Corre o escóndete lejos de él!"
-			else "El Cazador te ha marcado por ir solo. ¡Reúnete con tu equipo!",
+			then Lang.msg("enemy.hunter.marked")
+			else Lang.msg("enemy.hunter.markedAlone"),
 		"bad"
 	)
 end
 
-function Hunter:Unmark(reason: string?)
+function Hunter:Unmark(reason: any)
 	local player = self.Marked
 	self.Marked = nil
 	self.NextMarkAt = os.clock() + self.Def.MarkCooldown
@@ -308,16 +309,16 @@ function Hunter:Update(dt: number)
 			self:Unmark(nil)
 			prey = nil
 		elseif now >= self.MarkUntil then
-			self:Unmark("El Cazador pierde tu rastro... por ahora.")
+			self:Unmark(Lang.msg("enemy.hunter.lost"))
 			prey = nil
 		elseif DefenseService.IsHidden(prey) and (root.Position - pos).Magnitude > self.Def.HideEscapeDistance then
-			self:Unmark("Te escondiste a tiempo: el Cazador pierde tu rastro.")
+			self:Unmark(Lang.msg("enemy.hunter.hid"))
 			prey = nil
 		else
 			if isolation(prey) <= self.Def.GroupDistance then
 				self.GroupedFor += dt
 				if self.GroupedFor >= self.Def.GroupSeconds then
-					self:Unmark("Ya no estás solo: el Cazador te deja.")
+					self:Unmark(Lang.msg("enemy.hunter.grouped"))
 					prey = nil
 				end
 			else

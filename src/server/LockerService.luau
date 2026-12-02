@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -20,7 +21,7 @@ local LockerService = {}
 
 local lastRequest: { [Player]: number } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -86,7 +87,7 @@ function LockerService.GrantRunStart(player: Player)
 		end
 	end)
 	task.spawn(DataService.Save, player) -- que no se entreguen dos veces si se cae el servidor
-	notify(player, "De tu taquilla: " .. table.concat(parts, ", "), "good")
+	notify(player, Lang.msg("locker.from", { items = table.concat(parts, ", ") }), "good")
 	if RunService:IsStudio() then
 		print("[Taquilla] Inicio de partida para " .. player.Name .. ": " .. table.concat(parts, ", "))
 	end

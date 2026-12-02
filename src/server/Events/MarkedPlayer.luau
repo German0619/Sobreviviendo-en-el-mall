@@ -2,6 +2,7 @@
 -- Se anula quedandose junto a un companero unos segundos. Jugando solo, dura lo que dure.
 
 local Players = game:GetService("Players")
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Remotes = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Remotes)
 local DefenseService = require(script.Parent.Parent.DefenseService)
 
@@ -39,10 +40,10 @@ return {
 		highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 		highlight.Parent = target.Character
 
-		Remotes.event("Notify"):FireClient(target, "¡Estás marcado! Los enemigos van a por ti. Ponte junto a un compañero.", "bad")
+		Remotes.event("Notify"):FireClient(target, Lang.msg("ev.marked.you"), "bad")
 		for _, other in list do
 			if other ~= target then
-				Remotes.event("Notify"):FireClient(other, target.DisplayName .. " está marcado: acércate a él para anularlo.", "bad")
+				Remotes.event("Notify"):FireClient(other, Lang.msg("ev.marked.other", { name = target.DisplayName }), "bad")
 			end
 		end
 
@@ -66,7 +67,7 @@ return {
 				end
 				together = if near then together + 0.5 else 0
 				if together >= def.ClearSeconds then
-					Remotes.event("Notify"):FireAllClients("La marca se anuló: ya nadie atrae a los enemigos.", "good")
+					Remotes.event("Notify"):FireAllClients(Lang.msg("ev.marked.cleared"), "good")
 					ctx.Finish()
 					return
 				end

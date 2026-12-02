@@ -10,6 +10,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Util = require(Shared.Util)
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -291,7 +292,7 @@ function Cashier:Steal(player: Player)
 	end
 	self.Loot[player] = (self.Loot[player] or 0) + amount
 	self:PlayStealEffect(player)
-	notify(player, string.format("¡El Cajero te robó %s! Atúrdelo antes de que escape.", Util.formatMoney(amount)), "bad")
+	notify(player, Lang.msg("enemy.cashier.stole", { v = Util.formatMoney(amount) }), "bad")
 	self.State = "Flee"
 	self.FleeUntil = os.clock() + self.Def.FleeSeconds
 	self.FleePoint = self:PickFleePoint(self.Model:GetPivot().Position)
@@ -315,7 +316,7 @@ function Cashier:DropLoot(byPlayer: Player?)
 	end
 	if winner then
 		RunState.AddCash(winner, total)
-		notify(winner, string.format("¡Aturdiste al Cajero! Te quedas con lo que llevaba: %s.", Util.formatMoney(total)), "good")
+		notify(winner, Lang.msg("enemy.cashier.stunned", { v = Util.formatMoney(total) }), "good")
 		for victim, amount in self.Loot do
 			if victim ~= winner and victim.Parent then
 				notify(victim, string.format("%s se quedó con tus %s al aturdir al Cajero.", winner.DisplayName, Util.formatMoney(amount)), "bad")
@@ -332,7 +333,7 @@ end
 function Cashier:KeepLoot()
 	for player, amount in self.Loot do
 		if player.Parent then
-			notify(player, string.format("El Cajero escapó con tus %s.", Util.formatMoney(amount)), "bad")
+			notify(player, Lang.msg("enemy.cashier.escaped", { v = Util.formatMoney(amount) }), "bad")
 		end
 	end
 	self.Loot = {}

@@ -9,6 +9,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = script.Parent.Parent
@@ -107,7 +108,7 @@ return {
 		local area = buildSprinklers(origin, radius)
 		local zone = LightService.GetZoneAt(origin + Vector3.new(0, 3, 0))
 		Remotes.event("Notify"):FireAllClients(
-			string.format("Los rociadores se activaron%s.", if zone then " en " .. zone else ""),
+			Lang.msg(if zone then "ev.sprinklers.zone" else "ev.sprinklers", { zone = zone }),
 			"bad"
 		)
 
@@ -138,7 +139,7 @@ return {
 						PlayerStats.AddEffect(player, "FireAlarm", { WalkSpeed = def.WalkMultiplier }, nil, 1.2)
 						if not warnedWet[player] then
 							warnedWet[player] = true
-							Remotes.event("Notify"):FireClient(player, "El suelo está mojado: vas más lento.", "bad")
+							Remotes.event("Notify"):FireClient(player, Lang.msg("ev.sprinklers.wet"), "bad")
 						end
 					end
 				end
@@ -147,7 +148,7 @@ return {
 				end)
 				if out > 0 and not warnedFlares then
 					warnedFlares = true
-					Remotes.event("Notify"):FireAllClients("El agua de los rociadores apagó las bengalas.", "bad")
+					Remotes.event("Notify"):FireAllClients(Lang.msg("ev.sprinklers.flares"), "bad")
 				end
 				task.wait(0.5)
 			end

@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -121,7 +122,7 @@ local function pick(player: Player)
 	end)
 	Remotes.event("ShowNote"):FireClient(player, id)
 	if id == Config.Notes.Secret.Id then
-		Remotes.event("Notify"):FireClient(player, "📜 Esta página no es del vigilante... Nuevo título: «Vida tranquila».", "good")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("note.secret"), "good")
 		return
 	end
 	local found, total = 0, #Config.Notes.Order
@@ -133,7 +134,7 @@ local function pick(player: Player)
 	end
 	Remotes.event("Notify"):FireClient(
 		player,
-		string.format("📜 Encontraste una página vieja (%d/%d). Puedes releerla en el lobby: BESTIARIO > NOTAS.", found, total),
+		Lang.msg("note.found", { found = found, total = total }),
 		"info"
 	)
 end

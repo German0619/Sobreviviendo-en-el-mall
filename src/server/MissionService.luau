@@ -22,6 +22,7 @@ local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
 local Util = require(Shared.Util)
 local Signal = require(Shared.Signal)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -88,7 +89,7 @@ local rewardMultiplier = 1 -- evento Hora de oro
 local eventMissions = {} -- [handle] = true (misiones de evento activas)
 local eventCounter = 0
 
-local function notifyAll(text: string, kind: string)
+local function notifyAll(text: any, kind: string)
 	Remotes.event("Notify"):FireAllClients(text, kind)
 end
 
@@ -165,14 +166,13 @@ local function endMission(mission, player: Player?, silent: boolean?)
 			d.Lifetime.MissionsCompleted += 1
 		end)
 		notifyAll(
-			string.format(
-				"%s completó: %s (+%s para el equipo)  ·  %d/%d",
-				player.DisplayName,
-				mission.DisplayName,
-				Util.formatMoney(reward),
-				math.min(doneCount, goal),
-				goal
-			),
+			Lang.msg("mission.completed", {
+				name = player.DisplayName,
+				mission = mission.DisplayName,
+				v = Util.formatMoney(reward),
+				done = math.min(doneCount, goal),
+				goal = goal,
+			}),
 			"good"
 		)
 		MissionService.Completed:Fire(mission, player)
@@ -189,18 +189,18 @@ local function endMission(mission, player: Player?, silent: boolean?)
 		local total = math.floor(after * 100 + 0.5)
 		local speedText
 		if added >= 1 and folder:GetAttribute("EnemySpeedCapped") == true then
-			speedText = string.format("Los enemigos van un %d %% más rápido y ya están a su velocidad máxima (total esta noche: +%d %%).", added, total)
+			speedText = Lang.msg("mission.fail.capped", { added = added, total = total })
 		elseif added >= 1 then
-			speedText = string.format("Los enemigos van un %d %% más rápido (total esta noche: +%d %%).", added, total)
+			speedText = Lang.msg("mission.fail.faster", { added = added, total = total })
 		elseif folder:GetAttribute("EnemySpeedCapped") == true then
-			speedText = "Los enemigos ya van a su velocidad máxima."
+			speedText = Lang.msg("mission.fail.maxed")
 		else
-			speedText = "Los enemigos se impacientan."
+			speedText = Lang.msg("mission.fail.impatient")
 		end
-		local text = string.format("Tarea fallida: %s. %s", mission.DisplayName, speedText)
+		local text: any = Lang.msg("mission.fail", { mission = mission.DisplayName, speed = speedText })
 		local extra = Config.MissionFailEffects and Config.MissionFailEffects[mission.Type]
 		if extra then
-			text ..= " " .. extra
+			text = Lang.msg("mission.fail.extra", { text = text, extra = extra })
 		end
 		notifyAll(text, "bad")
 	end
@@ -530,7 +530,7 @@ function MissionService.StartEventMission(opts)
 		end
 		finish()
 		if not opts.Silent then
-			notifyAll(string.format("%s resolvió: %s", player.DisplayName, opts.DisplayName), "good")
+			notifyAll(Lang.msg("mission.solved", { name = player.DisplayName, mission = opts.DisplayName }), "good")
 		end
 		task.spawn(opts.OnComplete, player)
 	end)

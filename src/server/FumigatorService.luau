@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -32,7 +33,7 @@ local MIST = Color3.fromRGB(140, 255, 140)
 local channeling: { [Player]: boolean } = {}
 local usedNight: { [Player]: number } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -170,7 +171,7 @@ function FumigatorService.Use(player: Player)
 		return
 	end
 	if not owns(player) or player:GetAttribute("FumigatorReady") ~= true or not isNight() then
-		notify(player, "El fumigador ya se usó esta noche.", "info")
+		notify(player, Lang.msg("fumigator.used"), "info")
 		return
 	end
 	if player:GetAttribute("Hidden") == true then
@@ -178,7 +179,7 @@ function FumigatorService.Use(player: Player)
 	end
 	local enemy = findTarget(player)
 	if not enemy then
-		notify(player, string.format("Acércate a un enemigo (a %d studs) y apúntale.", F.Range), "info")
+		notify(player, Lang.msg("fumigator.getCloser", { n = F.Range }), "info")
 		return
 	end
 	local character = player.Character
@@ -197,25 +198,25 @@ function FumigatorService.Use(player: Player)
 	local model = enemy.Model :: Model
 	channeling[player] = true
 	player:SetAttribute("FumigateEndsAt", Workspace:GetServerTimeNow() + seconds)
-	notify(player, string.format("Fumigando a %s: no te muevas (%d s).", def and def.DisplayName or enemyType, seconds), "info")
+	notify(player, Lang.msg("fumigator.spraying", { name = def and def.DisplayName or enemyType, s = seconds }), "info")
 
 	local color = mistColor(player)
 	local mist = spray(root.Position + Vector3.new(0, 1, 0), model:GetPivot().Position, color)
 	SkinBurst.Emit(player, "Fumigator", model:GetPivot().Position, nil, 0.8) -- al empezar a rociar
 	local endsAt = os.clock() + seconds
-	local reason: string? = nil
+	local reason: any = nil
 	while os.clock() < endsAt do
 		task.wait(0.1)
 		if not root.Parent or humanoid.Health <= 0 then
-			reason = "Fumigación cancelada."
+			reason = Lang.msg("fumigator.cancel")
 		elseif humanoid.Health < startHealth then
-			reason = "¡Te golpearon! Fumigación cancelada."
+			reason = Lang.msg("fumigator.cancelHit")
 		elseif Vector3.new(root.Position.X - startPos.X, 0, root.Position.Z - startPos.Z).Magnitude > F.MoveTolerance then
-			reason = "Te moviste: fumigación cancelada."
+			reason = Lang.msg("fumigator.cancelMoved")
 		elseif not model.Parent or (model:GetPivot().Position - root.Position).Magnitude > F.Range + 3 then
-			reason = "El enemigo se alejó: fumigación cancelada."
+			reason = Lang.msg("fumigator.cancelFar")
 		elseif not isNight() then
-			reason = "Fumigación cancelada."
+			reason = Lang.msg("fumigator.cancel")
 		end
 		if reason then
 			break
@@ -226,7 +227,7 @@ function FumigatorService.Use(player: Player)
 	channeling[player] = nil
 	player:SetAttribute("FumigateEndsAt", nil)
 	if reason then
-		notify(player, reason .. " Puedes volver a intentarlo.", "bad")
+		notify(player, Lang.msg("fumigator.retry", { reason = reason }), "bad")
 		return
 	end
 
@@ -240,14 +241,14 @@ function FumigatorService.Use(player: Player)
 	refreshReady(player)
 	local name = def and def.DisplayName or enemyType
 	Remotes.event("Notify"):FireAllClients(
-		string.format("%s fumigó a %s: desaparecen todos durante %d s.", player.DisplayName, name, F.SuppressSeconds),
+		Lang.msg("fumigator.done", { by = player.DisplayName, name = name, s = F.SuppressSeconds }),
 		"good"
 	)
 	-- Aviso cuando vuelven (si sigue la misma noche)
 	local token = EnemyService.GetNightToken()
 	task.delay(F.SuppressSeconds, function()
 		if EnemyService.GetNightToken() == token then
-			Remotes.event("Notify"):FireAllClients(string.format("Se acabó la fumigación: %s vuelve.", name), "bad")
+			Remotes.event("Notify"):FireAllClients(Lang.msg("fumigator.over", { name = name }), "bad")
 		end
 	end)
 end

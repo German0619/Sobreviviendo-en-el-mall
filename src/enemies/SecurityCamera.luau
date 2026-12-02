@@ -14,6 +14,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Signal = require(Shared.Signal)
 
@@ -50,7 +51,7 @@ end
 -- (player, position) una camara vio a alguien. Lo usa la Central (jefe de la noche 20).
 SecurityCamera.Spotted = Signal.new()
 -- Aviso al jugador visto (la Central lo cambia por el suyo; "" = sin aviso)
-SecurityCamera.ReportMessage = nil :: string?
+SecurityCamera.ReportMessage = nil :: any
 
 local function report(player: Player, position: Vector3)
 	local now = os.clock()
@@ -61,7 +62,7 @@ local function report(player: Player, position: Vector3)
 		if SecurityCamera.ReportMessage == nil then
 			Common.discover(player, "Watcher")
 		end
-		local message = SecurityCamera.ReportMessage or "¡Una cámara te vio! El Vigilante viene hacia aquí."
+		local message = SecurityCamera.ReportMessage or Lang.msg("cam.seen")
 		if message ~= "" then
 			Remotes.event("Notify"):FireClient(player, message, "bad")
 		end
@@ -190,7 +191,7 @@ function SecurityCamera:OnFlash(player: Player)
 	end
 	DefenseService.Stun(self.Model :: any, CamConfig.DisabledSeconds)
 	self:SetDisabled(true)
-	Remotes.event("Notify"):FireClient(player, string.format("Cámara cegada %d s.", CamConfig.DisabledSeconds), "good")
+	Remotes.event("Notify"):FireClient(player, Lang.msg("cam.blinded", { s = CamConfig.DisabledSeconds }), "good")
 end
 
 -- El porrazo no le hace nada (esta en lo alto de la pared).

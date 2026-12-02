@@ -23,6 +23,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -39,7 +40,7 @@ local creatorUserId: number? = nil -- anfitrion de la sala en el lobby
 local expected: { number } = {} -- UserIds de los miembros que viajan al mall
 local fetchedRoom = false -- ya se leyo la sala al menos una vez
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -69,7 +70,7 @@ local function canReachLobby(): boolean
 	return Config.Places.LobbyPlaceId ~= 0 and not RunService:IsStudio()
 end
 
-function RoomService.SendToLobby(player: Player, message: string?)
+function RoomService.SendToLobby(player: Player, message: any)
 	if not canReachLobby() then
 		return false
 	end
@@ -80,7 +81,7 @@ function RoomService.SendToLobby(player: Player, message: string?)
 end
 
 -- Fin de la partida: todos al lobby. Devuelve false si no se puede (Studio / sin ID).
-function RoomService.SendAllToLobby(message: string?): boolean
+function RoomService.SendAllToLobby(message: any): boolean
 	if not canReachLobby() then
 		return false
 	end
@@ -193,11 +194,11 @@ function RoomService.Start()
 		lastReturn[player] = now
 		if not canReachLobby() then
 			notify(player, if RunService:IsStudio()
-				then "Los teleports no funcionan en Studio."
-				else "Falta el ID del place del lobby (Config.Places.LobbyPlaceId).", "bad")
+				then Lang.msg("room.noTeleportStudioShort")
+				else Lang.msg("room.noLobbyId"), "bad")
 			return
 		end
-		RoomService.SendToLobby(player, "Volviendo al lobby...")
+		RoomService.SendToLobby(player, Lang.msg("room.backToLobby"))
 	end)
 
 	TeleportService.TeleportInitFailed:Connect(function(player: Player, result: Enum.TeleportResult, message: string)
@@ -231,7 +232,7 @@ function RoomService.Start()
 			local function redirect(player: Player)
 				task.wait(2)
 				if player.Parent then
-					RoomService.SendToLobby(player, "Las partidas se crean desde el lobby. Llevándote allí...")
+					RoomService.SendToLobby(player, Lang.msg("room.createInLobby"))
 				end
 			end
 			Players.PlayerAdded:Connect(redirect)
@@ -248,7 +249,7 @@ function RoomService.Start()
 		if #Players:GetPlayers() > Config.MaxPlayersPerRoom then
 			task.wait(1)
 			if player.Parent then
-				RoomService.SendToLobby(player, "La sala está llena. Volviendo al lobby...")
+				RoomService.SendToLobby(player, Lang.msg("room.fullBack"))
 			end
 		end
 		requestRefresh()

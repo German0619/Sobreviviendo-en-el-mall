@@ -4,6 +4,7 @@
 -- desaparece al terminar el evento.
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Util = require(Shared.Util)
 
@@ -96,11 +97,11 @@ return {
 					bag:Destroy()
 					RunState.AddCash(player, value)
 					SfxService.PlayFor(player, "Pickup")
-					Remotes.event("Notify"):FireClient(player, string.format("+%s del botín de %s.", Util.formatMoney(value), zone), "good")
+					Remotes.event("Notify"):FireClient(player, Lang.msg("ev.store.loot", { v = Util.formatMoney(value), zone = zone }), "good")
 				end)
 			end
 		end
-		Remotes.event("Notify"):FireAllClients(string.format("La tienda %s se abrió con botín dentro...", zone), "info")
+		Remotes.event("Notify"):FireAllClients(Lang.msg("ev.store.opened", { zone = zone }), "info")
 
 		-- Alarma: la primera vez que alguien entra
 		local alarmPart = nil
@@ -134,7 +135,7 @@ return {
 						sound.Parent = alarmPart
 						sound:Play()
 						Remotes.event("Notify"):FireAllClients(
-							string.format("¡Saltó la alarma de %s! Los enemigos van hacia allí.", zone),
+							Lang.msg("ev.store.alarm", { zone = zone }),
 							"bad"
 						)
 						-- Parpadeo rojo mientras dura el senuelo

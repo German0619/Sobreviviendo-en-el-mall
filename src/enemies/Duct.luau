@@ -12,6 +12,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 local RunService = game:GetService("RunService")
@@ -254,7 +255,7 @@ function Duct:StartRattle(vent: BasePart, target: Player?)
 		if root then
 			local offset = root.Position - vent.Position
 			if Vector3.new(offset.X, 0, offset.Z).Magnitude <= self.Def.DropRange + 6 and offset.Y < 0 and offset.Y > -22 then
-				Remotes.event("Notify"):FireClient(player, "¡Algo se mueve en la rejilla de arriba!", "bad")
+				Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.duct.moving"), "bad")
 			end
 		end
 	end

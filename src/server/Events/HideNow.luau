@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -30,7 +31,7 @@ local function hit(player: Player, fraction: number)
 	player:SetAttribute("LastHitBy", "HideNow") -- (analiticas de muertes)
 	player:SetAttribute("LastHitAt", Workspace:GetServerTimeNow())
 	humanoid:TakeDamage(humanoid.MaxHealth * fraction)
-	Remotes.event("Notify"):FireClient(player, "¡Te alcanzó el barrido! La próxima vez, escóndete.", "bad")
+	Remotes.event("Notify"):FireClient(player, Lang.msg("ev.hidenow.hit"), "bad")
 	if RunService:IsStudio() then
 		print(string.format("[¡Escóndanse!] alcanza a %s", player.Name))
 	end
@@ -54,7 +55,7 @@ return {
 			end
 			folder:SetAttribute("HideNowSweeping", true)
 			ctx.SetEndsAt(def.SweepSeconds)
-			Remotes.event("Notify"):FireAllClients("¡Ya pasa! No salgas del escondite.", "bad")
+			Remotes.event("Notify"):FireAllClients(Lang.msg("ev.hidenow.passing"), "bad")
 
 			local alreadyHit: { [Player]: boolean } = {}
 			local sweepEnd = os.clock() + def.SweepSeconds
@@ -68,7 +69,7 @@ return {
 				task.wait(0.2)
 			end
 			if not ctx.Ended then
-				Remotes.event("Notify"):FireAllClients("El barrido terminó: ya pueden salir.", "good")
+				Remotes.event("Notify"):FireAllClients(Lang.msg("ev.hidenow.over"), "good")
 				ctx.Finish()
 			end
 		end)

@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local Signal = require(Shared.Signal)
@@ -639,7 +640,7 @@ function EnemyService.Kill(enemy, killer: Player?)
 		local def = Config.Enemies[enemyType]
 		Remotes.event("Notify"):FireClient(
 			killer,
-			string.format("Mataste a %s: +%d billetes para el equipo. Volverá en %d s.", if def then def.DisplayName else enemyType, Config.Combat.KillReward, Config.Combat.RespawnSeconds),
+			Lang.msg("enemy.killed", { name = if def then def.DisplayName else enemyType, v = Config.Combat.KillReward, s = Config.Combat.RespawnSeconds }),
 			"good"
 		)
 	end

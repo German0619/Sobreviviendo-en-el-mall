@@ -25,6 +25,7 @@ local Config = require(Shared.Config)
 local Place = require(Shared.Place)
 local Tags = require(Shared.Tags)
 local Util = require(Shared.Util)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -100,7 +101,7 @@ local function buyFrom(player: Player, machineType: string)
 		return
 	end
 	if not RunState.TrySpend(player, machine.Price) then
-		Remotes.event("Notify"):FireClient(player, "Billetes insuficientes.", "bad")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("shop.notEnoughCash"), "bad")
 		return
 	end
 
@@ -156,15 +157,15 @@ function VendingService.ApplyEffect(player: Player, effectId: string, durationMu
 		end
 		positiveEffect[player] = effectId
 		PlayerStats.AddEffect(player, POSITIVE_KEY, effect.Modifiers, effect.Flags, duration)
-		message = string.format("%s (%ds)", effect.DisplayName, math.floor(duration))
+		message = Lang.msg("soda.applied", { name = effect.DisplayName, s = math.floor(duration) })
 	else
 		-- Negativa: sumar al tiempo que le quedaba (si ya la tenias)
 		local remaining = math.max(0, (ends[effectId] or now) - now)
 		total = remaining + duration
 		PlayerStats.AddEffect(player, NEGATIVE_PREFIX .. effectId, effect.Modifiers, effect.Flags, total)
 		message = if remaining > 0
-			then string.format("%s +%ds (total %ds)", effect.DisplayName, math.floor(duration), math.floor(total))
-			else string.format("%s (%ds)", effect.DisplayName, math.floor(duration))
+			then Lang.msg("soda.extended", { name = effect.DisplayName, s = math.floor(duration), total = math.floor(total) })
+			else Lang.msg("soda.applied", { name = effect.DisplayName, s = math.floor(duration) })
 	end
 
 	local endsAt = now + total
@@ -204,7 +205,7 @@ local function requestChoice(player: Player, effectId: any)
 	if Config.DevProducts.PremiumSoda == 0 then
 		Remotes.event("Notify"):FireClient(
 			player,
-			"La soda a elección aún no está configurada (falta Config.DevProducts.PremiumSoda).",
+			Lang.msg("soda.notConfigured"),
 			"bad"
 		)
 		return
@@ -227,7 +228,7 @@ function VendingService.OnChoiceSodaPurchased(player: Player): boolean
 	end)
 	Remotes.event("Notify"):FireClient(
 		player,
-		"Te guardamos una ficha de soda a elección: úsala en una máquina premium.",
+		Lang.msg("soda.tokenSaved"),
 		"info"
 	)
 	return true

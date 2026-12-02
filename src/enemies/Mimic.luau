@@ -13,6 +13,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 local RunService = game:GetService("RunService")
@@ -305,12 +306,12 @@ function Mimic:Bite(player: Player)
 	end
 	Common.damage(player, self.Def.Damage)
 	Common.discover(player, "Mimic")
-	Remotes.event("Notify"):FireClient(player, "¡La máquina te mordió! Era un Mímico.", "bad")
+	Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.mimic.bit"), "bad")
 	for _, other in Common.getAlivePlayers() do
 		local root = Common.getRoot(other)
 		if other ~= player and root and (root.Position - machine.Position).Magnitude < 40 then
 			Common.discover(other, "Mimic")
-			Remotes.event("Notify"):FireClient(other, "¡Una máquina expendedora era un Mímico!", "bad")
+			Remotes.event("Notify"):FireClient(other, Lang.msg("enemy.mimic.other"), "bad")
 		end
 	end
 	-- Se queda enseñando los dientes un momento y se va a otra maquina

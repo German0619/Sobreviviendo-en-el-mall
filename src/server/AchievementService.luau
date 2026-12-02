@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Place = require(Shared.Place)
 
@@ -26,7 +27,7 @@ local AchievementService = {}
 
 local lastRequest: { [Player]: number } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -58,8 +59,8 @@ function AchievementService.Check(player: Player)
 		end
 	end)
 	for _, achievementId in unlocked do
-		local where = if Place.IsLobby then "en LOGROS" else "en el lobby (LOGROS)"
-		notify(player, string.format("¡Logro: %s! Reclama tus diamantes %s.", Config.Achievements[achievementId].DisplayName, where), "good")
+		local where = Lang.msg(if Place.IsLobby then "ach.where.lobby" else "ach.where.mall")
+		notify(player, Lang.msg("ach.unlocked", { name = Config.Achievements[achievementId].DisplayName, where = where }), "good")
 	end
 end
 

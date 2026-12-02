@@ -17,6 +17,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = script.Parent.Parent
@@ -32,8 +33,8 @@ local RED = Color3.fromRGB(255, 50, 40)
 local GREEN = Color3.fromRGB(60, 230, 110)
 local LIGHT_REASON = "Central"
 
-local function say(text: string, kind: string?)
-	Remotes.event("Notify"):FireAllClients("CENTRAL: " .. text, kind or "bad")
+local function say(text: any, kind: string?)
+	Remotes.event("Notify"):FireAllClients(Lang.msg("boss.central", { text = text }), kind or "bad")
 end
 
 -- Armario de servidores (si no hay monitores en esa planta).
@@ -104,7 +105,7 @@ end
 return {
 	Start = function(ctx)
 		local def = ctx.Def
-		say("Protocolo de seguridad activado. Intrusos detectados.")
+		say(Lang.msg("boss.central.protocol"))
 
 		------------------------------------------------------------
 		-- Servidores
@@ -156,7 +157,7 @@ return {
 		end
 
 		local function defeat()
-			say("Sistema... descon...ectado.", "good")
+			say(Lang.msg("boss.central.down"), "good")
 			-- Las camaras siguen girando, pero ya no avisan a nadie
 			SecurityCamera.ReportMessage = ""
 			ctx.Defeat()
@@ -177,10 +178,10 @@ return {
 			if not windowEndsAt then
 				local seconds = if aliveCount() <= 1 then def.SoloSyncSeconds else def.SyncSeconds
 				windowEndsAt = os.clock() + seconds
-				say(string.format("Reinicio detectado. Restaurando en %d s...", seconds))
+				say(Lang.msg("boss.central.restoring", { s = seconds }))
 			end
 			Remotes.event("Notify"):FireAllClients(
-				string.format("%s reinició un servidor (%s). Faltan %d.", player.DisplayName, server.Zone, total - restartedCount),
+				Lang.msg("boss.central.restarted", { name = player.DisplayName, zone = server.Zone, n = total - restartedCount }),
 				"good"
 			)
 			updateProgress()
@@ -219,7 +220,7 @@ return {
 		-- Camaras: si una te ve, los enemigos van hacia ti
 		------------------------------------------------------------
 		EnemyService.EnsureCameras()
-		SecurityCamera.ReportMessage = "¡LA CENTRAL te ha visto por una cámara! Los enemigos van hacia ti."
+		SecurityCamera.ReportMessage = Lang.msg("boss.central.sawYou")
 		local spottedConn = SecurityCamera.Spotted:Connect(function(_player: Player, position: Vector3)
 			if not ctx.Ended and not ctx.Defeated then
 				DefenseService.AddLure(position, def.CameraLureSeconds, def.CameraLureRadius)
@@ -261,7 +262,7 @@ return {
 						LightService.SetReason(zone, LIGHT_REASON, false)
 					end
 				end)
-				say("Ahorro de energía en " .. zone .. ".")
+				say(Lang.msg("boss.central.saving", { zone = zone }))
 				return true
 			end,
 			Shutters = function()
@@ -284,7 +285,7 @@ return {
 				if #names == 0 then
 					return false
 				end
-				say("Cierre de seguridad: " .. table.concat(names, ", ") .. ".")
+				say(Lang.msg("boss.central.lockdown", { names = table.concat(names, ", ") }))
 				return true
 			end,
 			Intercom = function()
@@ -297,7 +298,7 @@ return {
 				enemy.Def.Interval = def.IntercomInterval
 				enemy.NextAnnounce = os.clock() + 3
 				table.insert(intercoms, enemy)
-				say("Nuevas instrucciones por megafonía. Obedezcan.")
+				say(Lang.msg("boss.central.pa"))
 				return true
 			end,
 		}
@@ -320,7 +321,7 @@ return {
 								offer(server)
 							end
 						end
-						say("Reinicio incompleto. Sistemas restaurados.")
+						say(Lang.msg("boss.central.incomplete"))
 					end
 					updateProgress()
 				end

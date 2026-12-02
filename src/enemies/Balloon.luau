@@ -11,6 +11,7 @@
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local ServerScriptService = game:GetService("ServerScriptService")
 local TweenService = game:GetService("TweenService")
@@ -254,7 +255,7 @@ function Balloon:Pop(noisy: boolean)
 		for _, player in Common.getAlivePlayers() do
 			local root = Common.getRoot(player)
 			if root and (root.Position - position).Magnitude <= self.Def.LureRadius then
-				Remotes.event("Notify"):FireClient(player, "¡PUM! Un globo reventó y los enemigos van hacia allí.", "bad")
+				Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.balloon.pop"), "bad")
 			end
 		end
 	end

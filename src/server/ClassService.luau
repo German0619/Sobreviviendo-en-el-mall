@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Util = require(Shared.Util)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local Place = require(Shared.Place)
@@ -38,7 +39,7 @@ local restricted = {} -- [Player] = boolean (PaidRandomItemsRestricted)
 local lastRequest = {} -- [Player] = os.clock()
 local luckyFromWheel = {} -- [Player] = os.clock() del ultimo tiro afortunado pedido en la ruleta fisica
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -232,7 +233,7 @@ local function addMastery(player: Player)
 		PlayerStats.Apply(player)
 		notify(
 			player,
-			string.format("¡Maestría de %s: nivel %d! Su bonificación mejora.", Config.Classes[className].DisplayName, newLevel),
+			Lang.msg("class.mastery", { name = Config.Classes[className].DisplayName, level = newLevel }),
 			"good"
 		)
 	end
@@ -255,7 +256,7 @@ function ClassService.OnNightSurvived(player: Player)
 		DataService.AddDiamonds(player, amount, false)
 		notify(
 			player,
-			string.format("¡%d noches sobrevividas! +%d diamantes%s", data.Lifetime.NightsSurvived, amount, if nightmare then " (☠ x2)" else ""),
+			Lang.msg("class.nights", { nights = data.Lifetime.NightsSurvived, n = amount, x2 = if nightmare then " (☠ x2)" else "" }),
 			"good"
 		)
 	end

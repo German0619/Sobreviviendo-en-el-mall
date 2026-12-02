@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -52,7 +53,7 @@ local function hintPlayer(player: Player, entityId: string, line: string)
 		if d and d.Bestiary and d.Bestiary[entityId] then
 			return
 		end
-		Remotes.event("Notify"):FireClient(player, string.format("📻 %s: «%s»", cfg.Speaker, line), "radio")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("radio.line", { speaker = Lang.msg("radio.speaker"), line = line }), "radio")
 		if RunService:IsStudio() then
 			print(string.format("[Radio] %s oye la pista de: %s", player.Name, entityId))
 		end

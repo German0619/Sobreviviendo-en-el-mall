@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local Server = ServerScriptService:WaitForChild("Server")
@@ -108,7 +109,7 @@ local function updateScent()
 				if not scent[player] then
 					Remotes.event("Notify"):FireClient(
 						player,
-						string.format("Pisaste un derrame: el Rastro sigue tu olor (%d s).", def.MarkSeconds),
+						Lang.msg("enemy.tracker.scent", { s = def.MarkSeconds }),
 						"bad"
 					)
 				end
@@ -117,7 +118,7 @@ local function updateScent()
 			elseif scent[player] and DefenseService.IsInSmoke(root.Position) then
 				-- La espuma del extintor tapa el olor
 				scent[player] = now
-				Remotes.event("Notify"):FireClient(player, "La espuma del extintor tapó tu olor.", "good")
+				Remotes.event("Notify"):FireClient(player, Lang.msg("enemy.tracker.foam"), "good")
 			end
 			if scent[player] and not DefenseService.IsHidden(player) then
 				local last = lastPrint[player]

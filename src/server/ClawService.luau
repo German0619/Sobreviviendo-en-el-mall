@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -51,7 +52,7 @@ local function debugPrint(...)
 	end
 end
 
-local function notifyAll(text: string, kind: string)
+local function notifyAll(text: any, kind: string)
 	Remotes.event("Notify"):FireAllClients(text, kind)
 end
 
@@ -95,9 +96,9 @@ local function release(reason: string)
 	clearAttributes(player)
 	debugPrint("suelta a", player.Name, "(" .. reason .. ")")
 	if reason == "done" then
-		notifyAll(string.format("La Garra soltó a %s.", player.DisplayName), "good")
+		notifyAll(Lang.msg("claw.released", { name = player.DisplayName }), "good")
 	elseif reason == "quota" and player.Parent then
-		Remotes.event("Notify"):FireClient(player, "La Garra te soltó: ya no quedan tareas.", "good")
+		Remotes.event("Notify"):FireClient(player, Lang.msg("claw.releasedQuota"), "good")
 	end
 end
 
@@ -118,7 +119,7 @@ local function kill(player: Player)
 	if DefenseService.IsHidden(player) then
 		DefenseService.ForceOut(player)
 	end
-	notifyAll(string.format("La Garra se llevó a %s.", player.DisplayName), "bad")
+	notifyAll(Lang.msg("claw.tookAway", { name = player.DisplayName }), "bad")
 	debugPrint("mata a", player.Name)
 	-- (causa para las analiticas de muertes, como Common.damage)
 	player:SetAttribute("LastHitBy", "Claw")
@@ -181,14 +182,14 @@ local function grab()
 
 	Remotes.event("Notify"):FireClient(
 		player,
-		string.format("¡La Garra te atrapó! Completa %d tareas tú mismo en %d segundos o te llevará.", def.Required, def.Seconds),
+		Lang.msg("claw.grabbedYou", { n = def.Required, s = def.Seconds }),
 		"bad"
 	)
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
 			Remotes.event("Notify"):FireClient(
 				other,
-				string.format("La Garra atrapó a %s: tiene %d s para completar %d tareas. ¡Cúbrele!", player.DisplayName, def.Seconds, def.Required),
+				Lang.msg("claw.grabbedOther", { name = player.DisplayName, s = def.Seconds, n = def.Required }),
 				"bad"
 			)
 		end
