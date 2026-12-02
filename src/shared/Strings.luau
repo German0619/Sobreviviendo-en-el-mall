@@ -78,19 +78,13 @@ return {
 		en = "{count}/{max} players · starts in {s} s",
 		pt = "{count}/{max} jogadores · começa em {s} s",
 	},
-	["pad.nightmare.off"] = { es = "☠ Pesadilla: no", en = "☠ Nightmare: no", pt = "☠ Pesadelo: não" },
-	["pad.nightmare.on"] = { es = "☠ PESADILLA: SÍ", en = "☠ NIGHTMARE: YES", pt = "☠ PESADELO: SIM" },
-	["pad.nightmare.locked"] = {
-		es = "🔒 Pesadilla (noche {night})",
-		en = "🔒 Nightmare (night {night})",
-		pt = "🔒 Pesadelo (noite {night})",
+	-- Cuadros de pesadilla (rojos, Config.Nightmare.Pads)
+	["pad.createNightmare"] = { es = "☠ Crear sala de PESADILLA", en = "☠ Create NIGHTMARE room", pt = "☠ Criar sala de PESADELO" },
+	["pad.nightmare.room"] = {
+		es = "☠ Sala de PESADILLA: enemigos más duros, más oscuro, sin revivir pagando y sin curarte entre noches. Diamantes x2.",
+		en = "☠ NIGHTMARE room: tougher enemies, darker, no paid revives and no healing between nights. Diamonds x2.",
+		pt = "☠ Sala de PESADELO: inimigos mais duros, mais escuro, sem reviver pagando e sem se curar entre noites. Diamantes x2.",
 	},
-	["pad.nightmare.enabled"] = {
-		es = "☠ Modo PESADILLA: enemigos más duros, más oscuro y sin revivir pagando. Diamantes x2.",
-		en = "☠ NIGHTMARE mode: tougher enemies, darker, and no paid revives. Diamonds x2.",
-		pt = "☠ Modo PESADELO: inimigos mais duros, mais escuro e sem reviver pagando. Diamantes x2.",
-	},
-	["pad.nightmare.disabled"] = { es = "Modo pesadilla desactivado.", en = "Nightmare mode off.", pt = "Modo pesadelo desativado." },
 	["pad.created.public"] = {
 		es = "Sala pública creada. Salta para salir.",
 		en = "Public room created. Jump to leave.",
@@ -107,15 +101,10 @@ return {
 		en = "You joined {host}'s room. Jump to leave.",
 		pt = "Você entrou na sala de {host}. Pule para sair.",
 	},
-	["pad.err.cantChange"] = {
-		es = "La sala no se puede cambiar ahora.",
-		en = "The room can't be changed right now.",
-		pt = "A sala não pode ser alterada agora.",
-	},
 	["pad.err.nightmareLocked"] = {
-		es = "Alguien de la sala tiene que haber sobrevivido la noche {night}.",
-		en = "Someone in the room must have survived night {night}.",
-		pt = "Alguém da sala precisa ter sobrevivido à noite {night}.",
+		es = "☠ Cuadro de pesadilla: necesitas haber sobrevivido la noche {night}.",
+		en = "☠ Nightmare pad: you need to have survived night {night}.",
+		pt = "☠ Quadro de pesadelo: você precisa ter sobrevivido à noite {night}.",
 	},
 	["pad.err.cantCreate"] = {
 		es = "Ya no puedes crear la sala en este cuadro.",
@@ -146,12 +135,6 @@ return {
 		es = "Súbete a un cuadro libre para crear una sala.",
 		en = "Step on a free pad to create a room.",
 		pt = "Suba em um quadrado livre para criar uma sala.",
-	},
-	["pad.err.wait"] = { es = "Espera un momento.", en = "Wait a moment.", pt = "Aguarde um momento." },
-	["pad.err.hostNightmare"] = {
-		es = "Solo el anfitrión de la sala puede elegir el modo pesadilla.",
-		en = "Only the room host can choose nightmare mode.",
-		pt = "Só o anfitrião da sala pode escolher o modo pesadelo.",
 	},
 
 	----------------------------------------------------------------------

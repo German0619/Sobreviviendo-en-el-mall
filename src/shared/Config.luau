@@ -3085,7 +3085,11 @@ end
 --   * mas oscuro: lamparas a LampBrightness y la pantalla GradeBrightness mas oscura
 --   * diamantes ganados en la partida x DiamondMultiplier y record aparte (BestNightmare)
 Config.Nightmare = {
+	-- Para entrar en un cuadro de pesadilla hay que haber sobrevivido esta noche (record)
 	UnlockNight = 10,
+	-- Cuadros de sala del lobby (atributo PadId) que son SIEMPRE de pesadilla (rojos).
+	-- Los demas son siempre de modo normal.
+	Pads = { 3, 6 },
 	SpeedMultiplier = 1.3,
 	DamageMultiplier = 1.6, -- (era 1.3; el usuario pidio mas daño)
 	DetectionMultiplier = 1.5, -- te detectan un 50 % mas rapido...

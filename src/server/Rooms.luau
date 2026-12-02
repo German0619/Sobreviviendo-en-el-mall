@@ -35,7 +35,7 @@ export type Room = {
 	Max: number,
 	Phase: string,
 	Night: number,
-	Nightmare: boolean?, -- modo pesadilla (lo activa el anfitrion: PadService / Config.Nightmare)
+	Nightmare: boolean?, -- modo pesadilla (salas de los cuadros de pesadilla: Config.Nightmare.Pads)
 	CreatedAt: number,
 	UpdatedAt: number,
 }

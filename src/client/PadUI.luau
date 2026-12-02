@@ -5,10 +5,12 @@
 --     (el servidor la crea publica si no eliges a tiempo).
 --   * Dentro de una sala: anfitrion, jugadores, cuenta atras, INICIAR PARTIDA
 --     (solo el anfitrion) y el recordatorio "Salta para salir".
+--   * Cuadros de pesadilla (rojos, Config.Nightmare.Pads): el panel lo dice y se
+--     tine de rojo. El modo no se elige: lo decide el cuadro.
 --
 -- Todo el estado viene del servidor (PadService): el atributo PadId del jugador
 -- y los atributos del modelo del cuadro (State, Count, Max, Public, HostName,
--- HostUserId, StartsAt). Tamanos en Scale con limites en pixeles.
+-- HostUserId, StartsAt, NightmarePad). Tamanos en Scale con limites en pixeles.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -34,7 +36,7 @@ local COLORS = {
 	Friends = Color3.fromRGB(130, 70, 190),
 	Start = Color3.fromRGB(60, 170, 90),
 	Nightmare = Color3.fromRGB(170, 20, 30),
-	Locked = Color3.fromRGB(55, 58, 78),
+	NightmarePanel = Color3.fromRGB(45, 8, 12),
 }
 
 local function corner(parent: Instance, scale: number)
@@ -118,6 +120,16 @@ local function findPad(id: number): Model?
 	return nil
 end
 
+-- Panel en rojo (cuadro de pesadilla) o normal
+local function tint(f: Frame, nightmare: boolean)
+	f.BackgroundColor3 = if nightmare then COLORS.NightmarePanel else COLORS.Panel
+	local stroke = f:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if nightmare then COLORS.Nightmare else Color3.new(1, 1, 1)
+		stroke.Transparency = if nightmare then 0.2 else 0.7
+	end
+end
+
 function PadUI.Start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PadUI"
@@ -131,7 +143,8 @@ function PadUI.Start()
 	-- Elegir tipo de sala
 	------------------------------------------------------------------
 	local choose = panel(gui, "Choose")
-	textLabel(choose, "Title", UDim2.fromScale(0.9, 0.2), UDim2.fromScale(0.05, 0.07), 24).Text = Lang.t("pad.create")
+	local chooseTitle = textLabel(choose, "Title", UDim2.fromScale(0.9, 0.2), UDim2.fromScale(0.05, 0.07), 24)
+	chooseTitle.Text = Lang.t("pad.create")
 	local choosing = false
 	local chooseEndsAt = 0
 	local publicButton = button(choose, "Public", Lang.t("pad.public"), COLORS.Public, UDim2.fromScale(0.43, 0.36), UDim2.fromScale(0.05, 0.32))
@@ -158,6 +171,10 @@ function PadUI.Start()
 	Remotes.event("PadPrompt").OnClientEvent:Connect(function(padId: number?)
 		choosing = padId ~= nil
 		chooseEndsAt = os.clock() + Config.Rooms.PadChooseSeconds
+		local model = if padId then findPad(padId) else nil
+		local nightmare = model ~= nil and model:GetAttribute("NightmarePad") == true
+		chooseTitle.Text = Lang.t(if nightmare then "pad.createNightmare" else "pad.create")
+		tint(choose, nightmare)
 		choose.Visible = choosing
 	end)
 
@@ -170,25 +187,6 @@ function PadUI.Start()
 	local startButton = button(room, "Start", Lang.t("pad.start"), COLORS.Start, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(0.2, 0.47))
 	local roomHint = textLabel(room, "Hint", UDim2.fromScale(0.9, 0.14), UDim2.fromScale(0.05, 0.81), 14, COLORS.Dim)
 	roomHint.Text = Lang.t("pad.jumpToLeave")
-	-- Modo pesadilla (solo el anfitrion; Config.Nightmare)
-	local nightmareButton = button(room, "Nightmare", Lang.t("pad.nightmare.off"), COLORS.Locked, UDim2.fromScale(0.34, 0.2), UDim2.fromScale(0.63, 0.05))
-	local toggling = false
-	nightmareButton.Activated:Connect(function()
-		if toggling then
-			return
-		end
-		toggling = true
-		task.spawn(function()
-			local ok, message = Remotes.func("RequestToggleNightmare"):InvokeServer()
-			toggling = false
-			if not ok and message ~= nil and message ~= "" then
-				roomHint.Text = Lang.resolve(message)
-				task.delay(4, function()
-					roomHint.Text = Lang.t("pad.jumpToLeave")
-				end)
-			end
-		end)
-	end)
 
 	local starting = false
 	startButton.Activated:Connect(function()
@@ -250,19 +248,7 @@ function PadUI.Start()
 				end
 				local isHost = model:GetAttribute("HostUserId") == player.UserId
 				startButton.Visible = isHost and state == "Open"
-				-- Boton de pesadilla: el anfitrion lo ve siempre (bloqueado si nadie llego a la noche 10)
-				nightmareButton.Visible = isHost and state == "Open"
-				roomTitle.Size = if nightmareButton.Visible then UDim2.fromScale(0.56, 0.2) else UDim2.fromScale(0.9, 0.2)
-				if nightmare then
-					nightmareButton.Text = Lang.t("pad.nightmare.on")
-					nightmareButton.BackgroundColor3 = COLORS.Nightmare
-				elseif model:GetAttribute("NightmareUnlocked") == true then
-					nightmareButton.Text = Lang.t("pad.nightmare.off")
-					nightmareButton.BackgroundColor3 = COLORS.Locked
-				else
-					nightmareButton.Text = Lang.t("pad.nightmare.locked", { night = Config.Nightmare.UnlockNight })
-					nightmareButton.BackgroundColor3 = COLORS.Locked
-				end
+				tint(room, nightmare)
 				roomHint.Position = if startButton.Visible then UDim2.fromScale(0.05, 0.81) else UDim2.fromScale(0.05, 0.6)
 				room.Visible = true
 			else

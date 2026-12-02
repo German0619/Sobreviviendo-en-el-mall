@@ -59,7 +59,6 @@ local FUNCTIONS = {
 	"RequestBuyPermanent", -- (mejora) -> (ok, mensaje). Siguiente nivel de una mejora permanente (lobby)
 	"RequestBuyLocker", -- (objeto) -> (ok, mensaje). Guarda un consumible en la taquilla del conserje (lobby)
 	"RequestEquipTitle", -- (idTitulo | "") -> (ok, mensaje). Equipar un titulo desbloqueado (Config.Titles)
-	"RequestToggleNightmare", -- () -> (ok, mensaje). Anfitrion: modo pesadilla de su sala (lobby)
 	"RequestClaimQuest", -- ("D1".."D3" | "W1".."W2") -> (ok, mensaje). Diamantes de un encargo completado (lobby)
 }
 

@@ -1156,6 +1156,7 @@ local ROWS: { { string } } = {
 	-- T6: salas del lobby (cuadros): se componen en el servidor
 	{ "–/5", "–/5", "–/5" },
 	{ "Toca para crear un grupo", "Step on to create a group", "Pise para criar um grupo" },
+	{ "requiere noche %d", "requires night %d", "requer noite %d" }, -- (cuadros de pesadilla)
 	{ "¡Viajando al mall!", "Traveling to the mall!", "Viajando para o shopping!" },
 }
 
