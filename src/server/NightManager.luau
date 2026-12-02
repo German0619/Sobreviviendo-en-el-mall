@@ -281,15 +281,27 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 	EnemyService.StopNight()
 	LightService.ResetAll()
 	MissionService.ResetNight()
+	-- Modo pesadilla: no se recupera la vida entre noches. Los vivos siguen con la que
+	-- tenian y los que cayeron la noche pasada vuelven con la de revivir.
+	-- (participants aun es la noche anterior; vacio en la primera noche)
+	local noHeal = GameState.Folder:GetAttribute("Nightmare") == true and not Config.Nightmare.HealBetweenNights
+	local afterANight = next(participants) ~= nil
 	for _, player in Players:GetPlayers() do
 		if not isAliveNow(player) then
+			if noHeal and participants[player] then
+				player:SetAttribute("SpawnHealthFraction", Config.Revive.HealthFraction) -- (PlayerStats)
+			end
 			task.spawn(spawnPlayer, player)
-		else
+		elseif not noHeal then
 			healFully(player)
 		end
 		FlashlightService.Recharge(player)
 	end
-	notifyAll(Lang.msg("night.prep", { night = night, s = prepSeconds }))
+	if noHeal and afterANight then
+		notifyAll(Lang.msg("night.prepNightmare", { night = night, s = prepSeconds }), "bad")
+	else
+		notifyAll(Lang.msg("night.prep", { night = night, s = prepSeconds }))
+	end
 	waitSeconds(prepSeconds)
 
 	-- Noche

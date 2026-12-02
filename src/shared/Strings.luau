@@ -433,6 +433,11 @@ return {
 		en = "Night {night} starts in {s} seconds. Get ready.",
 		pt = "A noite {night} começa em {s} segundos. Preparem-se.",
 	},
+	["night.prepNightmare"] = {
+		es = "☠ La noche {night} empieza en {s} segundos. En pesadilla no recuperas vida entre noches.",
+		en = "☠ Night {night} starts in {s} seconds. In nightmare mode you don't heal between nights.",
+		pt = "☠ A noite {night} começa em {s} segundos. No pesadelo você não recupera vida entre noites.",
+	},
 	["night.oneBoss"] = { es = "¡JEFE!", en = "BOSS!", pt = "CHEFE!" },
 	["night.twoBosses"] = { es = "¡DOS JEFES!", en = "TWO BOSSES!", pt = "DOIS CHEFES!" },
 	["night.bossStart"] = {
