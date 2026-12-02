@@ -53,6 +53,8 @@ local phase = "Waiting"
 local startRequested = false
 local participants = {} -- [Player] = true (jugadores que empezaron la noche)
 local rng = Random.new()
+local runActive = false -- hay una partida en curso (desde runGame hasta su final)
+local runStartGiven: { [Player]: boolean } = {} -- ya recibio el kit de inicio de esta partida
 
 -- text: texto suelto o mensaje con clave (Lang.msg; lo traduce cada cliente)
 local function notifyAll(text: string | Lang.Message, kind: string?)
@@ -418,21 +420,35 @@ local function waitForStart()
 	EnemyService.StopNight()
 	MissionService.StopNight()
 	LightService.ResetAll()
+	-- El HUD de espera no arrastra la partida anterior: reloj a las 12 y bateria llena
+	GameState.Folder:SetAttribute("GameHour", 0)
+	GameState.Folder:SetAttribute("Overtime", nil)
 	-- Quien cayo en la partida anterior (o entro a mitad) vuelve a aparecer
 	for _, player in Players:GetPlayers() do
 		if DataService.GetData(player) and not isAliveNow(player) then
 			task.spawn(spawnPlayer, player)
 		end
+		FlashlightService.Recharge(player)
 	end
 	if RoomService.IsReserved() then
 		-- Partida iniciada en el lobby: esperar a que lleguen todos los miembros
+		-- y a que carguen sus datos (el lobby aun puede estar guardando su salida):
+		-- sin datos no reciben el kit de inicio ni la taquilla
 		while #Players:GetPlayers() == 0 do
 			task.wait(0.25)
 		end
 		local timeout = Config.Rooms.ArrivalTimeout
 		setPhase("Waiting", timeout)
 		local deadline = os.clock() + timeout
-		while os.clock() < deadline and not RoomService.AllMembersArrived() do
+		local function everyoneLoaded(): boolean
+			for _, player in Players:GetPlayers() do
+				if not DataService.GetData(player) then
+					return false
+				end
+			end
+			return true
+		end
+		while os.clock() < deadline and not (RoomService.AllMembersArrived() and everyoneLoaded()) do
 			task.wait(0.25)
 		end
 		return
@@ -446,18 +462,29 @@ local function waitForStart()
 	end
 end
 
+-- Inicio de partida de un jugador (una vez por partida, cuando ya tiene datos):
+-- partidas jugadas, mejoras permanentes (billetes extra y kit) y taquilla del conserje.
+-- Si sus datos aun no cargaron, se le entrega al cargar (ProfileLoaded).
+local function grantRunStart(player: Player)
+	if runStartGiven[player] or not player.Parent or not DataService.GetData(player) then
+		return
+	end
+	runStartGiven[player] = true
+	DataService.Update(player, function(d)
+		d.Lifetime.RunsPlayed += 1
+	end)
+	PermanentUpgradeService.GrantRunStart(player)
+	LockerService.GrantRunStart(player)
+end
+
 local function runGame()
 	local night = Config.Debug.StartNight
 	-- Partida nueva: billetes y mejoras a 0
 	RunState.ResetAll()
+	runStartGiven = {}
+	runActive = true
 	for _, player in Players:GetPlayers() do
-		DataService.Update(player, function(d)
-			d.Lifetime.RunsPlayed += 1
-		end)
-		-- Mejoras permanentes: billetes extra y kit de inicio
-		PermanentUpgradeService.GrantRunStart(player)
-		-- Taquilla del conserje: 1 de cada objeto guardado
-		LockerService.GrantRunStart(player)
+		grantRunStart(player)
 	end
 
 	while #Players:GetPlayers() > 0 do
@@ -545,6 +572,10 @@ function NightManager.Start()
 
 	-- Al cargar los datos: aparecer si no estamos en plena noche
 	DataService.ProfileLoaded:Connect(function(player: Player)
+		-- Partida ya empezada y sus datos llegaron tarde: su kit de inicio
+		if runActive then
+			task.spawn(grantRunStart, player)
+		end
 		if phase == "Night" or phase == "GameOver" then
 			Remotes.event("Notify"):FireClient(player, Lang.msg("night.inProgress"), "info")
 		else
@@ -554,6 +585,7 @@ function NightManager.Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		participants[player] = nil
+		runStartGiven[player] = nil
 	end)
 
 	-- El anfitrion inicia la partida desde la sala de espera
@@ -579,6 +611,7 @@ function NightManager.Start()
 		while true do
 			waitForStart()
 			local ok, err = pcall(runGame)
+			runActive = false
 			if not ok then
 				warn("[NightManager] Error en la partida:", err)
 				BossService.StopNight()

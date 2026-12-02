@@ -656,6 +656,16 @@ return {
 		pt = "👥 Você veio convidado por um amigo: se sobreviver à primeira noite, os dois ganham {n} 💎.",
 	},
 	["locker.from"] = { es = "De tu taquilla: {items}", en = "From your locker: {items}", pt = "Do seu armário: {items}" },
+	-- Elementos de listas que el servidor manda sin unir (Lang traduce cada uno)
+	["locker.item"] = { es = "{item} (quedan {n})", en = "{item} ({n} left)", pt = "{item} (restam {n})" },
+	["upgrades.cash"] = { es = "+{n} billetes", en = "+{n} bills", pt = "+{n} notas" },
+	["supplies.item"] = { es = "{item} x{n}", en = "{item} x{n}", pt = "{item} x{n}" },
+	["data.loadFailed"] = {
+		es = "No pudimos cargar tus datos. Vuelve a entrar en un momento.",
+		en = "We couldn't load your data. Please rejoin in a moment.",
+		pt = "Não conseguimos carregar seus dados. Entre de novo daqui a pouco.",
+	},
+	["ach.best"] = { es = "Tu mejor: {rarity}", en = "Your best: {rarity}", pt = "Seu melhor: {rarity}" },
 	----------------------------------------------------------------------
 	-- T2 (2): misiones, tienda, notas, pases, mejoras, encargos, radio, salas
 	----------------------------------------------------------------------

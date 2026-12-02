@@ -119,17 +119,16 @@ local function buildHandlers()
 	end
 end
 
-local function processReceipt(receipt)
-	local player = Players:GetPlayerByUserId(receipt.PlayerId)
-	if not player then
-		return Enum.ProductPurchaseDecision.NotProcessedYet
-	end
-	local data = DataService.WaitForData(player, 15)
+-- Recibos que se estan entregando ahora mismo. Algunos handlers esperan (revivir carga el
+-- personaje, el tiro afortunado guarda): si Roblox repite el mismo recibo en ese rato, se
+-- le dice que aun no esta y se entrega una sola vez.
+local processing: { [string]: boolean } = {}
+
+local function deliver(receipt, player: Player, purchaseId: string)
+	local data = DataService.GetData(player)
 	if not data then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-
-	local purchaseId = tostring(receipt.PurchaseId)
 	if table.find(data.ProcessedReceipts, purchaseId) then
 		return Enum.ProductPurchaseDecision.PurchaseGranted -- ya entregado antes
 	end
@@ -160,6 +159,29 @@ local function processReceipt(receipt)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
+local function processReceipt(receipt)
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	if not player then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	if not DataService.WaitForData(player, 15) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+
+	local purchaseId = tostring(receipt.PurchaseId)
+	if processing[purchaseId] then
+		return Enum.ProductPurchaseDecision.NotProcessedYet -- se esta entregando en otra llamada
+	end
+	processing[purchaseId] = true
+	local ok, decision = pcall(deliver, receipt, player, purchaseId)
+	processing[purchaseId] = nil
+	if not ok then
+		warn("[MonetizationService] Error procesando el recibo", purchaseId, decision)
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	return decision
 end
 
 -- Pide al cliente la compra de un producto por nombre.

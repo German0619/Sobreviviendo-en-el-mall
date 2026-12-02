@@ -199,7 +199,7 @@ Config.Stats = {
 		CostGrowth = 1.3,
 	},
 	Battery = {
-		DisplayName = "Bateria de linterna",
+		DisplayName = "Batería de linterna",
 		Base = 120, -- segundos de luz
 		PerLevel = 15,
 		MaxLevel = 10,
@@ -550,7 +550,7 @@ Config.Achievements = {
 	Survive25 = { DisplayName = "Insomne", Description = "Sobrevive 25 noches en total.", Stat = "NightsSurvived", Goal = 25, Diamonds = 150 },
 	Missions10 = { DisplayName = "Manos a la obra", Description = "Completa 10 tareas.", Stat = "MissionsCompleted", Goal = 10, Diamonds = 50 },
 	Missions100 = { DisplayName = "Empleado del mes", Description = "Completa 100 tareas.", Stat = "MissionsCompleted", Goal = 100, Diamonds = 200 },
-	Money10k = { DisplayName = "Buen sueldo", Description = "Gana 10,000 billetes en total.", Stat = "MoneyEarned", Goal = 10000, Diamonds = 100 },
+	Money10k = { DisplayName = "Buen sueldo", Description = "Gana 10.000 billetes en total.", Stat = "MoneyEarned", Goal = 10000, Diamonds = 100 },
 	EpicClass = { DisplayName = "Suerte épica", Description = "Consigue una clase Épica o mejor.", Stat = "BestRarity", Goal = 3, Diamonds = 75 },
 	LegendaryClass = {
 		DisplayName = "Leyenda en la ruleta",
@@ -617,7 +617,7 @@ Config.Titles = {
 		EternalNight = { Text = "Noche eterna", How = "Sobrevive la noche 30.", Stat = "BestNight", Goal = 30 },
 		Survivor = { Text = "Superviviente", How = "Sobrevive 100 noches en total.", Stat = "NightsSurvived", Goal = 100 },
 		Tireless = { Text = "Incansable", How = "Completa 500 tareas.", Stat = "MissionsCompleted", Goal = 500 },
-		Millionaire = { Text = "Millonario", How = "Gana 100,000 billetes en total.", Stat = "MoneyEarned", Goal = 100000 },
+		Millionaire = { Text = "Millonario", How = "Gana 100.000 billetes en total.", Stat = "MoneyEarned", Goal = 100000 },
 		Exterminator = { Text = "Exterminador", How = "Mata a 250 enemigos.", Stat = "EnemiesKilled", Goal = 250 },
 		GuardianAngel = { Text = "Ángel de la guarda", How = "Revive a 25 compañeros.", Stat = "Revives", Goal = 25 },
 		Shadow = { Text = "Sombra", How = "Escóndete 150 veces.", Stat = "Hides", Goal = 150 },

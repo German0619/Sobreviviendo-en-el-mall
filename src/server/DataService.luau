@@ -25,6 +25,7 @@ local Types = require(Shared.Types)
 local Util = require(Shared.Util)
 local Signal = require(Shared.Signal)
 local Place = require(Shared.Place)
+local Lang = require(Shared.Lang)
 
 type PlayerData = Types.PlayerData
 
@@ -378,7 +379,7 @@ local function onPlayerAdded(player: Player)
 	elseif store then
 		local ok, loaded = loadFromStore(player.UserId)
 		if not ok or not loaded then
-			player:Kick("No pudimos cargar tus datos. Vuelve a entrar en un momento.")
+			player:Kick(Lang.tIn(Lang.languageOf(player), "data.loadFailed"))
 			return
 		end
 		data = loaded

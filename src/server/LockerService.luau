@@ -73,7 +73,8 @@ function LockerService.GrantRunStart(player: Player)
 			local count = ShopService.GiveItem(player, itemId, math.min(Config.Locker.PerRun, stored))
 			if count > 0 then
 				given[itemId] = count
-				table.insert(parts, string.format("%s (quedan %d)", itemName(itemId), stored - count))
+				-- (mensaje por objeto: cada cliente lo traduce; Lang une la lista)
+				table.insert(parts, Lang.msg("locker.item", { item = itemName(itemId), n = stored - count }))
 			end
 		end
 	end
@@ -87,9 +88,9 @@ function LockerService.GrantRunStart(player: Player)
 		end
 	end)
 	task.spawn(DataService.Save, player) -- que no se entreguen dos veces si se cae el servidor
-	notify(player, Lang.msg("locker.from", { items = table.concat(parts, ", ") }), "good")
+	notify(player, Lang.msg("locker.from", { items = parts }), "good")
 	if RunService:IsStudio() then
-		print("[Taquilla] Inicio de partida para " .. player.Name .. ": " .. table.concat(parts, ", "))
+		print("[Taquilla] Inicio de partida para " .. player.Name .. ": " .. Lang.tIn("es", "locker.from", { items = parts }))
 	end
 end
 

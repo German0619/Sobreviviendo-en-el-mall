@@ -70,11 +70,7 @@ local function label(parent: Instance, text: string, size: UDim2, position: UDim
 	return l
 end
 
-local function formatNumber(n: number): string
-	local s = tostring(math.floor(n))
-	local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	return (formatted:gsub("^,", ""))
-end
+local formatNumber = Lang.number -- (separador de miles del idioma)
 
 local function buildDiamondCounter(gui: ScreenGui)
 	-- Lateral derecho, por encima del centro (lejos del boton de salto tactil)

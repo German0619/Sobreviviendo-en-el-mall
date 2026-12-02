@@ -160,6 +160,28 @@ function Lang.trLoose(text: any): any
 	return Lang.trLooseIn(Lang.language(), text)
 end
 
+-- Un dato de un mensaje en el idioma dado: texto (Content), mensaje { Key, Args } o una
+-- LISTA de cualquiera de los dos (se traduce cada elemento y se unen con ", "). El servidor
+-- manda listas en vez de unirlas el mismo: unidas ya no coincidirian con el diccionario.
+-- (los elementos de una lista son nombres de zonas u objetos, a veces compuestos como
+-- "Sala 1" o "Almacenes Estrella P2": se traducen con la version flexible, trLooseIn)
+local function formatValue(value: any, language: string, inList: boolean?): string
+	if type(value) == "table" then
+		if type(value.Key) == "string" then
+			return Lang.tIn(language, value.Key, value.Args)
+		end
+		local parts = {}
+		for _, item in ipairs(value) do
+			table.insert(parts, formatValue(item, language, true))
+		end
+		return table.concat(parts, ", ")
+	end
+	if inList then
+		return tostring(Lang.trLooseIn(language, value))
+	end
+	return tostring(Lang.trIn(language, value))
+end
+
 local function format(template: string, args: { [string]: any }?, language: string): string
 	if not args then
 		return template
@@ -168,10 +190,8 @@ local function format(template: string, args: { [string]: any }?, language: stri
 		local value = args[name]
 		if value == nil then
 			return "{" .. name .. "}"
-		elseif type(value) == "table" and type(value.Key) == "string" then
-			return Lang.tIn(language, value.Key, value.Args)
 		end
-		return tostring(Lang.trIn(language, value))
+		return formatValue(value, language)
 	end))
 end
 
@@ -225,6 +245,26 @@ end
 -- Texto de una clave en el idioma de este cliente.
 function Lang.t(key: string, args: { [string]: any }?): string
 	return Lang.tIn(Lang.language(), key, args)
+end
+
+-- Separador de miles de cada idioma (ingles "4,624"; ruso con espacio "4 624")
+local THOUSANDS: { [string]: string } = { es = ".", pt = ".", it = ".", en = ",", ru = " " }
+
+-- Numero entero con separador de miles en un idioma dado.
+function Lang.numberIn(language: string, n: number): string
+	local value = math.floor(math.abs(n))
+	local sep = THOUSANDS[language] or ","
+	local digits = tostring(value)
+	local out = string.reverse((string.gsub(string.reverse(digits), "(%d%d%d)", "%1" .. string.reverse(sep))))
+	if string.sub(out, 1, #sep) == sep then
+		out = string.sub(out, #sep + 1)
+	end
+	return (if n < 0 then "-" else "") .. out
+end
+
+-- Numero entero con separador de miles en el idioma de este cliente ("4.624").
+function Lang.number(n: number): string
+	return Lang.numberIn(Lang.language(), n)
 end
 
 -- Mensaje para mandar por un remote (lo traduce cada cliente).

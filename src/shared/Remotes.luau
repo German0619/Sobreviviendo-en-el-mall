@@ -48,13 +48,7 @@ local FUNCTIONS = {
 	"RequestSpin", -- cliente -> servidor: () -> (ok, mensaje, className). Reemplaza la clase equipada.
 	"RequestEquipSlot", -- cliente -> servidor: (slot) -> (ok, mensaje)
 	"RequestLockSlot", -- cliente -> servidor: (slot, bloquear) -> (ok, mensaje). Sin giros sobre un slot bloqueado
-	-- Lobby. Las salas se crean y se unen SOLO subiendose a un cuadro (PadService);
-	-- List/Create/Join/JoinByCode/Leave ya no se atienden (quedan del lobby de prueba).
-	"RequestRoomList", -- () -> { salas publicas }
-	"RequestCreateRoom", -- (esPublica, nombre) -> (ok, mensaje). Crea la sala y te mete en ella
-	"RequestJoinRoom", -- (idSala) -> (ok, mensaje)
-	"RequestJoinByCode", -- (codigo) -> (ok, mensaje)
-	"RequestLeaveRoom", -- () -> (ok, mensaje)
+	-- Lobby. Las salas se crean y se unen SOLO subiendose a un cuadro (PadService).
 	"RequestStartRoom", -- () -> (ok, mensaje). Solo el anfitrion: todos viajan al mall
 	"RequestPadCreate", -- (esPublica) -> (ok, mensaje). Quien eligio en su cuadro libre
 	"RequestClaimAchievement", -- (idLogro) -> (ok, mensaje). Da los diamantes de un logro desbloqueado

@@ -219,7 +219,7 @@ return {
 					end
 					if #names > 0 then
 						enemy:Radio(1.5)
-						notifyAll(Lang.msg("boss.manager.shutters", { names = table.concat(names, ", ") }), "bad")
+						notifyAll(Lang.msg("boss.manager.shutters", { names = names }), "bad") -- (lista: se traduce cada zona)
 					end
 				end
 			end

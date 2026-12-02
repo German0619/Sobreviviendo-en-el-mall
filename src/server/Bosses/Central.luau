@@ -285,7 +285,7 @@ return {
 				if #names == 0 then
 					return false
 				end
-				say(Lang.msg("boss.central.lockdown", { names = table.concat(names, ", ") }))
+				say(Lang.msg("boss.central.lockdown", { names = names })) -- (lista: cada cliente traduce las zonas)
 				return true
 			end,
 			Intercom = function()
