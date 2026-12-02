@@ -677,6 +677,27 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - Recorrer cada pantalla en inglés y portugués (Studio y simulador de móvil): textos que no caben (el portugués suele ser más largo), frases sin traducir, teclas y números bien colocados.
 - Tras publicar: mirar en las analíticas de dónde vienen los jugadores para decidir más idiomas.
 
+### Revisión del juego y cambios de diciembre de 2026 (fases A–E)
+
+Tras una revisión del código y partidas de prueba en Studio. Cada fase se probó en Studio y tiene su commit (rama `arreglos-pesadilla-idiomas`).
+
+**Fase A: sin autoguardado** — [HECHO]
+> Se guarda al salir, al cerrar el servidor y cuando un servicio lo pide (compras, giros, reclamos). Los guardados de un jugador van en cola (por UserId) y la carga espera a un guardado de salida en curso. Como el bloqueo de sesión ya no se refresca, la carga espera siempre a otro servidor (en el último intento le quita el bloqueo, por si se cayó).
+
+**Fase B: fallos de la revisión** — [HECHO]
+> Kit de inicio, taquilla y partidas jugadas se entregan aunque los datos lleguen tarde (antes se perdían en las partidas desde el lobby). Pantalla de espera tras perder con el reloj a las 12 y la batería llena. Listas de los avisos traducidas por elemento (`Lang.format` acepta listas). Recibos en proceso: no se entregan dos veces. Expulsión por datos traducida. Tienda del lobby sin descripciones cortadas. Logros: los conseguidos salen completos, «Tu mejor» traducido y miles con el separador del idioma (`Lang.number`). Fuera el código del lobby de prueba (LobbyUI, StoreUI, ClassUI) y sus 5 remotes.
+> Fuera del código: la música del lobby (`rbxassetid://135587479626467`) da «not approved for the requester»: hay que darle permiso al universo en el Creator Dashboard o cambiarla.
+
+**Fase C: cuadros de pesadilla** — [HECHO]
+> `Config.Nightmare.Pads = { 3, 6 }`: rojos, siempre en modo pesadilla y solo deja subir a quien sobrevivió la noche `UnlockNight` (cada jugador). Los demás cuadros son siempre normales; se quitó el interruptor del anfitrión.
+
+**Fase D: en pesadilla no se recupera la vida entre noches** — [HECHO]
+> Los vivos siguen con su vida; los caídos vuelven con `Config.Revive.HealthFraction`. `Config.Nightmare.HealBetweenNights` lo controla.
+
+**Fase E: italiano y ruso** — [HECHO]
+> `it` y `ru` en las 386 claves de `Strings`, las 1102 filas de `Content`, la pantalla de carga y `TRADUCCION_DASHBOARD.md` (sección 6). Comprobado por script (marcadores iguales en los 5 idiomas) y en pantalla con `StudioLocale` = "ru" e "it": el cirílico se ve bien con las fuentes actuales. De paso: `WorldText` no arrancaba en el lobby (carteles, cuadros y prompts del lobby salían siempre en español) y cuatro títulos/botones no pasaban por `Lang.tr`.
+> Falta mirar a mano en el simulador de móvil los textos más largos en italiano y ruso, y pegar la sección 6 de `TRADUCCION_DASHBOARD.md` en el Dashboard.
+
 **Orden:** T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8. Desde T1 el juego ya se puede publicar en inglés "a medias" (lo esencial traducido y el resto en español) si conviene; cada fase se prueba y se hace commit por separado, como siempre.
 
 **Orden elegido:**

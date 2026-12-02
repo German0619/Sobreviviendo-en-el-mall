@@ -260,7 +260,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "MEJORAS", ACCENT, Lang.tr("Permanentes · valen en todas tus partidas"))
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("MEJORAS"), ACCENT, Lang.tr("Permanentes · valen en todas tus partidas"))
 	close.Activated:Connect(function()
 		PermanentPanel.Close()
 	end)

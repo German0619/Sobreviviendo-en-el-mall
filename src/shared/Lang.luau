@@ -5,11 +5,13 @@
 --   Lang.msg(clave, datos?)  -> mensaje { Key, Args } para mandarlo por un remote: el
 --                              servidor no traduce, cada cliente lo traduce a su idioma
 --   Lang.resolve(x)          -> x si es texto; si es un mensaje, su texto traducido
---   Lang.language()          -> "es" | "en" | "pt"
+--   Lang.language()          -> "es" | "en" | "pt" | "it" | "ru"
+--   Lang.number(n)           -> entero con el separador de miles del idioma ("4.624")
 --
 -- Idioma: el de la cuenta de Roblox del jugador (Player.LocaleId). Variantes del español
--- -> es, del portugues -> pt, cualquier otro -> en. En el servidor (sin jugador) es "es".
--- En Studio, Config.Debug.StudioLocale ("en", "pt") lo fuerza para probar.
+-- -> es, del portugues -> pt, del italiano -> it, del ruso -> ru, cualquier otro -> en.
+-- En el servidor (sin jugador) es "es".
+-- En Studio, Config.Debug.StudioLocale ("en", "pt", "it", "ru") lo fuerza para probar.
 -- Los datos pueden ser a su vez mensajes (p. ej. el nombre traducido de una entidad).
 
 local Players = game:GetService("Players")
@@ -26,14 +28,12 @@ export type Message = { Key: string, Args: { [string]: any }? }
 local warned: { [string]: boolean } = {}
 local cachedLanguage: string? = nil
 
+-- Idiomas con traduccion (Strings y Content); cualquier otro -> ingles
+local SUPPORTED: { [string]: boolean } = { es = true, en = true, pt = true, it = true, ru = true }
+
 local function fromLocale(locale: string?): string
 	local code = string.lower(string.sub(locale or "", 1, 2))
-	if code == "es" then
-		return "es"
-	elseif code == "pt" then
-		return "pt"
-	end
-	return "en"
+	return if SUPPORTED[code] then code else "en"
 end
 
 function Lang.language(): string

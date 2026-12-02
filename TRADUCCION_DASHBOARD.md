@@ -1,7 +1,8 @@
 # Traducción fuera del juego (fase T7)
 
 Textos para pegar en el **Creator Dashboard** (create.roblox.com → tu experiencia → *Localization*).
-El idioma original sigue siendo **español**; añade **Inglés (en-us)** y **Portugués (Brasil, pt-br)**.
+El idioma original sigue siendo **español**; añade **Inglés (en-us)**, **Portugués (Brasil, pt-br)**, **Italiano (it-it)** y **Ruso (ru-ru)**.
+Italiano y ruso están en la sección 6, con las mismas filas que las tablas de arriba.
 
 > Los nombres de pases y productos salen de `Config.GamePassInfo` y de los comentarios de `Config.DevProducts`.
 > Si en la web tienen otro nombre, adapta estos textos al que tengan.
@@ -46,9 +47,45 @@ El idioma original sigue siendo **español**; añade **Inglés (en-us)** y **Por
 ## 4. Icono y miniaturas
 
 El icono y las miniaturas se suben por idioma en *Localization → Game Information → Icon / Thumbnails*.
-Si llevan texto escrito, hay que hacer una versión en inglés y otra en portugués; si no llevan texto, vale la misma imagen.
+Si llevan texto escrito, hay que hacer una versión por idioma (inglés, portugués, italiano y ruso); si no llevan texto, vale la misma imagen.
 
 ## 5. Después de pegar
 
-1. En *Localization → Settings*, activa **Inglés** y **Portugués (Brasil)** como idiomas admitidos.
+1. En *Localization → Settings*, activa **Inglés**, **Portugués (Brasil)**, **Italiano** y **Ruso** como idiomas admitidos.
 2. Comprueba en la ficha pública de la experiencia (cambiando el idioma de tu cuenta o con el selector de idioma de la web) que el nombre y la descripción salen traducidos.
+
+## 6. Italiano y ruso
+
+### Experiencia
+
+| | Italiano | Русский |
+|---|---|---|
+| **Nombre** | Sopravvivere al centro commerciale | Выжить в торговом центре |
+| **Descripción** | Survival horror cooperativo. Sei il custode del turno di notte di Plaza Luna: completa i compiti prima delle 6 del mattino, resta con il tuo gruppo e nasconditi da ciò che si muove nel buio. Scegli una classe, potenzia la tua attrezzatura e scopri cosa è successo al vecchio guardiano. | Кооперативный хоррор на выживание. Ты уборщик ночной смены в Plaza Luna: выполни задачи до 6 утра, держись группы и прячься от того, что движется в темноте. Выбери класс, улучши снаряжение и узнай, что случилось со старым сторожем. |
+
+### Pases de juego
+
+| Pase | Italiano | Русский |
+|---|---|---|
+| DoubleMoney | **x2 Banconote** — Guadagni il doppio ogni notte, in tutte le tue partite. | **x2 Купюры** — Получаешь вдвое больше каждую ночь, во всех играх. |
+| PremiumFlashlight | **Torcia Premium** — Inizi ogni vita con la Torcia Pro, con un fascio dorato. | **Премиум-фонарик** — Каждую жизнь начинаешь с Фонариком Pro с золотым лучом. |
+| VIP | **VIP** — 50 💎 gratis ogni giorno, ruota più economica del 20%, [VIP] in chat e nome dorato. | **VIP** — 50 💎 бесплатно каждый день, рулетка дешевле на 20%, [VIP] в чате и золотое имя. |
+| InfiniteTaser | **Taser infinito** — Il taser che compri nel centro commerciale non si consuma mai. Stesso effetto e tempo di ricarica. | **Бесконечный тазер** — Тазер, купленный в торговом центре, никогда не изнашивается. Тот же эффект и перезарядка. |
+| Fumigator | **Disinfestatore di entità** — Una volta a notte, disinfesta un nemico da vicino: spariscono tutti quelli del suo tipo per 60 s. Non funziona con i boss. | **Фумигатор существ** — Раз за ночь обработай врага вблизи: все враги этого вида исчезают на 60 с. На боссов не действует. |
+| Pistol | **Pistola** — Inizi ogni notte con una pistola da 12 proiettili. Mira con il mirino: uccide i nemici (non i boss né la Statua). | **Пистолет** — Каждую ночь начинаешь с пистолетом на 12 патронов. Целься прицелом: убивает врагов (но не боссов и не Статую). |
+| Shotgun | **Fucile a pompa** — Inizi ogni notte con un fucile a pompa da 6 cartucce. Corto raggio: colpisce tutti quelli nel suo mirino circolare con il triplo dei danni della pistola. | **Дробовик** — Каждую ночь начинаешь с дробовиком на 6 патронов. Малая дальность: попадает во всех в круглом прицеле с тройным уроном пистолета. |
+
+### Productos
+
+| Producto | Italiano | Русский |
+|---|---|---|
+| Revive (25 R$) | **Rianimazione** — Rianima all'istante (te o un compagno). | **Возрождение** — Мгновенное возрождение (тебя или напарника). |
+| ClassSlot (99 R$) | **Slot di classe extra** — Un altro slot per conservare un'altra classe. | **Доп. слот класса** — Ещё один слот для другого класса. |
+| PremiumSoda (15 R$) | **Bibita a scelta** — Scegli l'effetto della bibita. | **Газировка на выбор** — Выбери эффект газировки. |
+| LuckySpin (49 R$) | **Tiro fortunato** — Un giro con classe Epica o superiore garantita. | **Счастливый бросок** — Вращение с гарантированным Эпическим классом или выше. |
+| TaserRecharge (15 R$) | **Ricarica taser** — +10 usi per il taser che hai. | **Перезарядка тазера** — +10 использований для твоего тазера. |
+| CosmeticSpin (79 R$) | **Giro skin** — Un giro della ruota delle skin. | **Вращение скинов** — Одно вращение рулетки скинов. |
+| PermanentReset (99 R$) | **Azzera potenziamenti** — Azzera i tuoi potenziamenti permanenti e recupera quanto speso in punti. | **Сброс улучшений** — Сбрасывает постоянные улучшения и возвращает потраченное очками. |
+| Diamantes 100 (49 R$) | **100 diamanti** — Per la ruota delle classi. | **100 алмазов** — Для рулетки классов. |
+| Diamantes 550 (199 R$) | **550 diamanti** — Per la ruota delle classi. | **550 алмазов** — Для рулетки классов. |
+| Diamantes 1200 (399 R$) | **1200 diamanti** — Per la ruota delle classi. | **1200 алмазов** — Для рулетки классов. |

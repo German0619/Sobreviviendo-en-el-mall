@@ -66,7 +66,7 @@ Config.Debug = {
 	StudioInvitedBy = nil :: number?,
 	-- Titulos de prueba en Studio: "All" = todos desbloqueados (para equiparlos)
 	StudioTitles = nil :: string?,
-	-- "en" / "pt": en Studio ves el juego en ese idioma (shared/Lang); nil = el de tu cuenta
+	-- "en" / "pt" / "it" / "ru": en Studio ves el juego en ese idioma (shared/Lang); nil = el de tu cuenta
 	StudioLocale = nil :: string?,
 	-- true: en Studio la pagina de la noche es siempre la secreta (Config.Notes.Secret)
 	StudioSecretNote = nil :: boolean?,

@@ -30,6 +30,7 @@ local LOBBY_MODULES = {
 	Audio = true, -- musica del lobby (en el mall: musica por fase, ambiente y sonidos)
 	WaterFX = true, -- agua de la fuente de la plaza (laminas que giran y focos que titilan)
 	SkinFX = true, -- brillos animados de las skins (vistas previas del lobby y en la mano en el mall)
+	WorldText = true, -- traduce carteles, cuadros de sala y prompts del mundo (tambien en el mall)
 }
 
 -- Las clases solo se cambian en el lobby (ClassPanel).

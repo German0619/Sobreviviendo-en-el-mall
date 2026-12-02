@@ -132,7 +132,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "TIENDA", ACCENT)
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("TIENDA"), ACCENT)
 	close.Activated:Connect(function()
 		ShopPanel.Close()
 	end)

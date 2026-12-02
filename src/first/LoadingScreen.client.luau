@@ -23,7 +23,7 @@ local DIM = Color3.fromRGB(150, 150, 165)
 local MIN_SECONDS = 2.5 -- se ve al menos esto (no parpadea si todo carga al instante)
 local MAX_SECONDS = 45 -- por si algo no llega nunca
 
--- Textos en los tres idiomas (autonomo: no puede usar shared/Lang, aun no ha llegado).
+-- Textos en cada idioma (autonomo: no puede usar shared/Lang, aun no ha llegado).
 -- Idioma: el de la cuenta (LocaleId); en Studio, Config.Debug.StudioLocale (ver applyStudioLocale).
 local TEXTS = {
 	es = {
@@ -113,11 +113,69 @@ local TEXTS = {
 			"Quase pronto. Fique com o grupo.",
 		},
 	},
+	it = {
+		subtitle = "SOPRAVVIVERE AL CENTRO COMMERCIALE",
+		tipTitle = "CONSIGLIO",
+		tips = {
+			"Il Manichino si muove solo quando non lo guardi.",
+			"Se un compagno ti si avvicina in modo strano, illuminalo: l'Eco copia i volti.",
+			"Pulisci le pozze: la Traccia le fiuta e ti segue.",
+			"Ogni compito che scade rende più veloci tutti i nemici.",
+			"Se lasciate scadere 3 compiti, l'Artiglio afferra chi ha fatto meno.",
+			"La Statua si ferma solo con la luce di un bengala.",
+			"Camerini, armadietti e armadi: nasconditi e trattieni il respiro.",
+			"L'Ala Sud è in ristrutturazione e al buio. Porta batteria in più.",
+			"Non fissare il Palloncino: il suo scoppio attira i nemici.",
+			"Le Falene mangiano la batteria della tua torcia. Spegnila.",
+			"Se un compito non è nella tua lista, sono gli Altoparlanti che mentono.",
+			"Raggiungete la quota prima delle 6 AM o inizieranno gli straordinari.",
+			"Ogni 5 notti arriva un boss. Dalla 25, a due a due.",
+			"Il Cacciatore punta chi è più isolato. Non separarti.",
+			"Se senti rumore nelle grate del soffitto, cammina: non correre.",
+			"Il Cassiere ruba banconote. Stordiscilo prima che scappi.",
+		},
+		steps = {
+			"Apertura delle porte di Plaza Luna...",
+			"Accensione delle luci di emergenza...",
+			"Risveglio dei manichini...",
+			"Ricerca del tuo badge da dipendente...",
+			"Quasi pronto. Resta con il gruppo.",
+		},
+	},
+	ru = {
+		subtitle = "ВЫЖИТЬ В ТОРГОВОМ ЦЕНТРЕ",
+		tipTitle = "СОВЕТ",
+		tips = {
+			"Манекен двигается, только когда ты на него не смотришь.",
+			"Если напарник странно к тебе подходит, посвети на него: Эхо копирует лица.",
+			"Убирай разливы: Следопыт чует их и идёт за тобой.",
+			"Каждая проваленная задача делает всех врагов быстрее.",
+			"Если провалить 3 задачи, Коготь схватит того, кто сделал меньше всех.",
+			"Статую останавливает только свет фальшфейера.",
+			"Примерочные, шкафчики и шкафы: прячься и задерживай дыхание.",
+			"Южное крыло на ремонте и в темноте. Бери запасной заряд.",
+			"Не смотри в упор на Шарик: его хлопок приманивает врагов.",
+			"Мотыльки съедают заряд фонарика. Выключи его.",
+			"Если задачи нет в твоём списке, это врёт Громкоговоритель.",
+			"Выполните норму до 6 утра, иначе начнутся сверхурочные.",
+			"Каждые 5 ночей приходит босс. С 25-й — по двое.",
+			"Охотник выбирает самого одинокого. Не отходи от группы.",
+			"Если слышишь шум в решётках потолка, иди шагом: не беги.",
+			"Кассир крадёт купюры. Оглуши его, пока он не сбежал.",
+		},
+		steps = {
+			"Открываем двери Plaza Luna...",
+			"Включаем аварийное освещение...",
+			"Будим манекены...",
+			"Ищем твой бейдж сотрудника...",
+			"Почти готово. Держись группы.",
+		},
+	},
 }
 
 local function languageOf(locale: string): string
 	local code = string.lower(string.sub(locale, 1, 2))
-	if code == "es" or code == "pt" then
+	if TEXTS[code] then
 		return code
 	end
 	return "en"

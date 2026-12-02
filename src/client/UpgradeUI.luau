@@ -164,7 +164,7 @@ local function build()
 	UIKit.adapt(gui) -- escala segun la pantalla y respeta el notch
 	local content
 	local ROW = 82
-	window, content = UIKit.window(gui, "MEJORAS", Vector2.new(560, 130 + #Config.StatOrder * ROW), UpgradeUI.Close)
+	window, content = UIKit.window(gui, Lang.tr("MEJORAS"), Vector2.new(560, 130 + #Config.StatOrder * ROW), UpgradeUI.Close)
 
 	-- Billetes: pastilla arriba con la nota de que duran esta partida
 	local moneyPill = UIKit.make("Frame", {
