@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
@@ -69,7 +70,7 @@ local function setPhoto(image: ImageLabel, placeholder: TextLabel, id: string, e
 	image.ImageTransparency = if hasImage then 0 else 1
 	image.BackgroundColor3 = if unlocked then Color3.fromRGB(30, 32, 40) else LOCKED
 	placeholder.Visible = not hasImage
-	placeholder.Text = if unlocked then string.upper(string.sub(entry.Name, 1, 1)) else "?"
+	placeholder.Text = if unlocked then string.upper(string.sub(Lang.tr(entry.Name), 1, 1)) else "?"
 	placeholder.TextColor3 = if unlocked then COLORS.Dim else Color3.fromRGB(70, 72, 90)
 end
 
@@ -85,16 +86,16 @@ local function refreshDetail(found: { [string]: boolean })
 	end
 	local unlocked = found[id :: string] == true
 	setPhoto(detail.Photo, detail.NoPhoto, id :: string, entry, unlocked)
-	detail.Caption.Text = if unlocked then entry.Name else "???"
-	detail.Name.Text = if unlocked then entry.Name else "???"
+	detail.Caption.Text = if unlocked then Lang.tr(entry.Name) else "???"
+	detail.Name.Text = if unlocked then Lang.tr(entry.Name) else "???"
 	detail.Name.TextColor3 = if entry.Boss and unlocked then BOSS else COLORS.Text
 	if unlocked then
 		detail.Tag.Text = if entry.Boss
 			then string.format("☠ JEFE  ·  noche %d", entry.Night)
 			else string.format("Aparece desde la noche %d", entry.Night)
-		detail.Description.Text = entry.Description
+		detail.Description.Text = Lang.tr(entry.Description)
 		detail.CounterTitle.Visible = true
-		detail.Counter.Text = entry.Counter
+		detail.Counter.Text = Lang.tr(entry.Counter)
 	else
 		detail.Tag.Text = "Sin descubrir"
 		detail.Description.Text = "Aún no te has topado con esta entidad. Sobrevive en el mall para descubrir qué es."
@@ -119,7 +120,7 @@ local function refresh()
 		end
 		setPhoto(card.Photo :: ImageLabel, (card.Photo :: ImageLabel).Placeholder :: TextLabel, id, entry, unlocked)
 		local name = card:FindFirstChild("EntryName") :: TextLabel
-		name.Text = if unlocked then entry.Name else "???"
+		name.Text = if unlocked then Lang.tr(entry.Name) else "???"
 		name.TextColor3 = if unlocked then COLORS.Text else COLORS.Dim
 		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 		if id == selected then

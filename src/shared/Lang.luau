@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(script.Parent.Config)
 local Strings = require(script.Parent.Strings)
+local Content = require(script.Parent.Content)
 
 local Lang = {}
 
@@ -60,6 +61,20 @@ function Lang.languageOf(player: Player): string
 	return fromLocale(player.LocaleId)
 end
 
+-- Contenido de Config (nombres, descripciones...): el texto original va en español y
+-- shared/Content lo traduce. Si no esta en el diccionario, se devuelve tal cual.
+function Lang.trIn(language: string, text: any): any
+	if type(text) ~= "string" or language == "es" then
+		return text
+	end
+	local dict = (Content :: any)[language]
+	return dict and dict[text] or text
+end
+
+function Lang.tr(text: any): any
+	return Lang.trIn(Lang.language(), text)
+end
+
 local function format(template: string, args: { [string]: any }?, language: string): string
 	if not args then
 		return template
@@ -71,7 +86,7 @@ local function format(template: string, args: { [string]: any }?, language: stri
 		elseif type(value) == "table" and type(value.Key) == "string" then
 			return Lang.tIn(language, value.Key, value.Args)
 		end
-		return tostring(value)
+		return tostring(Lang.trIn(language, value))
 	end))
 end
 
@@ -108,7 +123,7 @@ function Lang.resolve(value: any): string
 	if Lang.isMessage(value) then
 		return Lang.t(value.Key, value.Args)
 	end
-	return tostring(value)
+	return tostring(Lang.tr(value))
 end
 
 return Lang

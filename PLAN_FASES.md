@@ -650,7 +650,8 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - Los ~100 `Notify` de servicios, eventos, enemigos, jefes y misiones pasan a claves (tanda por carpetas: `server`, `server/Events`, `server/Bosses`, `enemies`, `server/Missions`). Hecho: todos mandan `Lang.msg(clave, datos)` y cada cliente los traduce.
 - Se quedan para otras fases: los textos que los servicios devuelven a un panel por remote (`return false, "..."` de logros, tienda, ruleta, cosméticos, taquilla...) van en **T4**; los nombres que van como dato (tareas, entidades, jefes, eventos, armas, zonas, `MissionFailEffects`, `CarryHint`, descripciones) van en **T3**; los textos de los carteles y prompts del mundo en **T6**.
 
-**Fase T3: contenido del juego (Config)** — [PENDIENTE]
+**Fase T3: contenido del juego (Config)** — [PROGRAMADO, falta probar]
+> Hecho: `shared/Content.luau` (diccionario texto original en español → en/pt, ~400 textos). `Lang.tr(texto)` lo busca; `Lang.resolve` y los datos de `Lang.msg` se traducen solos. Envueltos en `Lang.tr` los sitios de cliente que muestran nombres/descripciones (HUD, Alerts, BossAlert, Hotbar, paneles de clases, logros, títulos, tienda, sodas, mejoras, bestiario, skins, taquilla, encargos...). Los textos fijos dentro de los paneles y lo que devuelven los servicios por remote siguen en T4.
 - Nombres y descripciones de tareas, entidades (bestiario: qué es y cómo sobrevivir), eventos, jefes, clases y rarezas, objetos de la tienda, armas, sodas, mejoras permanentes, taquilla, skins, logros, encargos y títulos.
 
 **Fase T4: paneles del lobby** — [PENDIENTE]

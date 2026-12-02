@@ -25,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local ClassPanel = {}
@@ -388,7 +389,7 @@ local function refreshSlots()
 			local def = classDef(if type(className) == "string" and className ~= "" then className else nil)
 			top.Text = if i == equipped then string.format("SLOT %d · EQUIPADO", i) else string.format("SLOT %d", i)
 			top.TextColor3 = if i == equipped then COLORS.Gold else COLORS.Dim
-			bottom.Text = def.DisplayName
+			bottom.Text = Lang.tr(def.DisplayName)
 			bottom.TextColor3 = Config.Rarities[def.Rarity].Color
 			s.Color = if i == equipped then COLORS.Gold else Color3.new(1, 1, 1)
 			s.Transparency = if i == equipped then 0 else 0.8
@@ -420,16 +421,16 @@ end
 local function refreshDetail()
 	local def = classDef(selectedClass)
 	local rarity = rarityOf(selectedClass)
-	detail.Name.Text = def.DisplayName
+	detail.Name.Text = Lang.tr(def.DisplayName)
 	detail.Name.TextColor3 = rarity.Color
-	detail.Rarity.Text = upper(rarity.DisplayName)
+	detail.Rarity.Text = upper(Lang.tr(rarity.DisplayName))
 	detail.Rarity.TextColor3 = rarity.Color
 	local odds = "Probabilidad: " .. formatPercent(NORMAL_ODDS[selectedClass] or 0)
 	if LUCKY_ODDS[selectedClass] then
 		odds ..= "  ·  afortunado: " .. formatPercent(LUCKY_ODDS[selectedClass])
 	end
 	detail.Odds.Text = odds
-	detail.Description.Text = def.Description
+	detail.Description.Text = Lang.tr(def.Description)
 	-- Maestria
 	local nights, level, nextNights = masteryOf(selectedClass)
 	local maxLevel = #Config.ClassMastery.Nights
@@ -472,7 +473,7 @@ local function refreshCenter()
 	local equipped = shownEquippedClass() -- (la anterior hasta que la ruleta se pare)
 	local slot = player:GetAttribute("EquippedSlot") or 1
 	local equippedDef = classDef(equipped)
-	equippedLabel.Text = string.format("Slot %d: %s", slot, equippedDef.DisplayName)
+	equippedLabel.Text = string.format("Slot %d: %s", slot, Lang.tr(equippedDef.DisplayName))
 	equippedLabel.TextColor3 = rarityOf(equipped).Color
 
 	diamondsLabel.Text = string.format("%s %d", DIAMOND, player:GetAttribute("Diamonds") or 0)
@@ -487,7 +488,7 @@ local function refreshCenter()
 		spinButton.Text = "¿SEGURO?"
 		spinButton.BackgroundColor3 = COLORS.Bad
 		spinCostLabel.Text = "Pulsa otra vez"
-		setStatus(string.format("La clase que salga reemplazará a %s. Pulsa GIRAR otra vez.", equippedDef.DisplayName), "bad")
+		setStatus(string.format("La clase que salga reemplazará a %s. Pulsa GIRAR otra vez.", Lang.tr(equippedDef.DisplayName)), "bad")
 	else
 		spinButton.Text = "GIRAR"
 		spinButton.BackgroundColor3 = if canPay and not autoOn and not animating then COLORS.Spin else COLORS.Off
@@ -495,10 +496,10 @@ local function refreshCenter()
 	end
 
 	if autoOn then
-		autoButton.Text = string.format("■ Detener  (buscando %s)", classDef(selectedClass).DisplayName)
+		autoButton.Text = string.format("■ Detener  (buscando %s)", Lang.tr(classDef(selectedClass).DisplayName))
 		autoButton.BackgroundColor3 = COLORS.Bad
 	else
-		autoButton.Text = string.format("🔁 Girar hasta: %s", classDef(selectedClass).DisplayName)
+		autoButton.Text = string.format("🔁 Girar hasta: %s", Lang.tr(classDef(selectedClass).DisplayName))
 		autoButton.BackgroundColor3 = if canPay and not animating then COLORS.Auto else COLORS.Off
 	end
 
@@ -627,7 +628,7 @@ local function onAutoPressed()
 	end
 	local target = selectedClass
 	if equippedClass() == target then
-		setStatus("Ya tienes " .. classDef(target).DisplayName .. " en el slot equipado.", "info")
+		setStatus("Ya tienes " .. Lang.tr(classDef(target).DisplayName) .. " en el slot equipado.", "info")
 		return
 	end
 	if spendableDiamonds() < spinCost() then
@@ -640,7 +641,7 @@ local function onAutoPressed()
 	local spins = 0
 	while autoOn and window.Visible do
 		if spendableDiamonds() < spinCost() then
-			setStatus(string.format("Sin diamantes tras %d giros. No salió %s.", spins, classDef(target).DisplayName), "bad")
+			setStatus(string.format("Sin diamantes tras %d giros. No salió %s.", spins, Lang.tr(classDef(target).DisplayName)), "bad")
 			break
 		end
 		local ok, className = spinOnce(true)
@@ -649,7 +650,7 @@ local function onAutoPressed()
 		end
 		spins += 1
 		if className == target then
-			setStatus(string.format("¡Conseguiste %s en %d giros!", classDef(target).DisplayName, spins), "good")
+			setStatus(string.format("¡Conseguiste %s en %d giros!", Lang.tr(classDef(target).DisplayName), spins), "good")
 			break
 		end
 		task.wait(0.45) -- el servidor limita los giros seguidos
@@ -801,12 +802,12 @@ local function build(gui: ScreenGui)
 		corner(row, 0.2)
 		stroke(row, rarity.Color, 1, 1.5)
 		label(row, "Name", UDim2.fromScale(0.62, 0.56), UDim2.fromScale(0.04, 0.06), 18, {
-			Text = def.DisplayName,
+			Text = Lang.tr(def.DisplayName),
 			TextColor3 = rarity.Color,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
 		label(row, "Rarity", UDim2.fromScale(0.62, 0.36), UDim2.fromScale(0.04, 0.6), 12, {
-			Text = upper(rarity.DisplayName),
+			Text = upper(Lang.tr(rarity.DisplayName)),
 			TextColor3 = COLORS.Dim,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
@@ -880,7 +881,7 @@ local function build(gui: ScreenGui)
 		-- disco; el "content" mide 0.3 de ancho y el disco entero de alto). El de la clase
 		-- seleccionada, en dorado.
 		local nameLabel = label(content, "Name", UDim2.fromScale(1, 0.075), UDim2.fromScale(0.5, 0.185), 20, {
-			Text = def.DisplayName,
+			Text = Lang.tr(def.DisplayName),
 			Font = Enum.Font.GothamBlack,
 			TextColor3 = Color3.new(1, 1, 1),
 			TextStrokeTransparency = 0.2,
@@ -976,7 +977,7 @@ local function build(gui: ScreenGui)
 	end)
 	local luckyParts = {}
 	for _, entry in Config.getRouletteOdds(true) do
-		table.insert(luckyParts, classDef(entry.Class).DisplayName .. " " .. formatPercent(entry.Percent))
+		table.insert(luckyParts, Lang.tr(classDef(entry.Class).DisplayName) .. " " .. formatPercent(entry.Percent))
 	end
 	luckyOdds = label(center, "LuckyOdds", UDim2.fromScale(1, 0.17), UDim2.fromScale(0, 0.61), 12, {
 		Text = "Épica o superior: " .. table.concat(luckyParts, " · "),

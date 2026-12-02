@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
@@ -87,7 +88,7 @@ end
 local function progressText(achievement, value: number): string
 	if achievement.Stat == "BestRarity" then
 		local best = RARITY_BY_ORDER[value]
-		return "Tu mejor: " .. (if best then best.DisplayName else "—")
+		return "Tu mejor: " .. (if best then Lang.tr(best.DisplayName) else "—")
 	end
 	return formatNumber(math.min(value, achievement.Goal)) .. " / " .. formatNumber(achievement.Goal)
 end
@@ -277,11 +278,11 @@ local function build(gui: ScreenGui)
 		corner(card, 0.14)
 		stroke(card, COLORS.Good, 1, 1.5)
 		label(card, "Name", UDim2.fromScale(0.62, 0.4), UDim2.fromScale(0.03, 0.06), 18, {
-			Text = achievement.DisplayName,
+			Text = Lang.tr(achievement.DisplayName),
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
 		label(card, "Description", UDim2.fromScale(0.62, 0.26), UDim2.fromScale(0.03, 0.46), 13, {
-			Text = achievement.Description,
+			Text = Lang.tr(achievement.Description),
 			Font = Enum.Font.Gotham,
 			TextColor3 = COLORS.Dim,
 			TextXAlignment = Enum.TextXAlignment.Left,

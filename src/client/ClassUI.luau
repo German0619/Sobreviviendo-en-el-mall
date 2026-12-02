@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Util = require(Shared.Util)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local Place = require(Shared.Place)
@@ -123,7 +124,7 @@ local function makeCard(index: number, layoutOrder: number)
 			TextSize = 14,
 			TextWrapped = true,
 			TextColor3 = classColor(className),
-			Text = def.DisplayName,
+			Text = Lang.tr(def.DisplayName),
 			ZIndex = 24,
 			Parent = card,
 		})
@@ -133,7 +134,7 @@ local function makeCard(index: number, layoutOrder: number)
 			TextSize = 11,
 			Font = UIKit.FONT_LIGHT,
 			TextColor3 = classColor(className),
-			Text = Config.Rarities[def.Rarity].DisplayName,
+			Text = Lang.tr(Config.Rarities[def.Rarity].DisplayName),
 			ZIndex = 24,
 			Parent = card,
 		})
@@ -245,7 +246,7 @@ local function playSpin(result: string, onDone: () -> ())
 			TextSize = 15,
 			TextWrapped = true,
 			TextColor3 = classColor(className),
-			Text = def.DisplayName,
+			Text = Lang.tr(def.DisplayName),
 			ZIndex = 25,
 			Parent = cell,
 		})
@@ -487,9 +488,9 @@ local function build()
 			Text = string.format(
 				'<font color="#%s"><b>%s</b></font>  %s%%  <font color="#999999">· %s</font>',
 				classColor(className):ToHex(),
-				def.DisplayName,
+				Lang.tr(def.DisplayName),
 				if percent < 10 then string.format("%.1f", percent) else tostring(math.floor(percent + 0.5)),
-				def.Description
+				Lang.tr(def.Description)
 			),
 			LayoutOrder = i,
 			ZIndex = 23,

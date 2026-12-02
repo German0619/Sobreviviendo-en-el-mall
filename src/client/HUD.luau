@@ -658,7 +658,7 @@ local function addMissionEntry(value: Instance)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextStrokeTransparency = 0.5,
 		TextColor3 = if isEvent then COLORS.Event else COLORS.Text,
-		Text = (if isEvent then Lang.t("hud.eventPrefix") else "") .. (value:GetAttribute("DisplayName") or "?"),
+		Text = (if isEvent then Lang.t("hud.eventPrefix") else "") .. Lang.tr(value:GetAttribute("DisplayName") or "?"),
 		Parent = frame,
 	})
 	local detail = text({
@@ -730,7 +730,7 @@ local function updateMissions(now: number)
 		entry.Detail.Text = string.format(
 			"%s%s  ·  %s  ·  %s",
 			if type(progress) == "string" then progress .. "  ·  " else "",
-			value:GetAttribute("Zone") or "?",
+			Lang.tr(value:GetAttribute("Zone") or "?"),
 			formatTime(remaining),
 			pay
 		)
@@ -822,7 +822,7 @@ end
 local function updateLobby()
 	local classDef = Config.Classes[player:GetAttribute("EquippedClass") or ""]
 	if classDef and not player:GetAttribute("SpinAnimating") then
-		classLabel.Text = classDef.DisplayName
+		classLabel.Text = Lang.tr(classDef.DisplayName)
 		classLabel.TextColor3 = Config.Rarities[classDef.Rarity].Color
 	end
 	diamondsLabel.Text = string.format("◆ %d", player:GetAttribute("Diamonds") or 0)
@@ -862,8 +862,8 @@ local function update()
 
 	-- Jefe (noche de jefe): "☠ EL GERENTE · Radios destruidas 1/3"; si no, el evento activo:
 	-- "APAGÓN GENERAL (planta alta) · 1:23"
-	local bossName = state:GetAttribute("BossName")
-	local eventName = state:GetAttribute("EventName")
+	local bossName = Lang.tr(state:GetAttribute("BossName"))
+	local eventName = Lang.tr(state:GetAttribute("EventName"))
 	local chipPulse = false
 	if type(bossName) == "string" and phase == "Night" then
 		if state:GetAttribute("BossDefeated") == true then
@@ -916,7 +916,7 @@ local function update()
 
 	local classDef = Config.Classes[player:GetAttribute("EquippedClass") or ""]
 	if classDef and not player:GetAttribute("SpinAnimating") then
-		classLabel.Text = classDef.DisplayName
+		classLabel.Text = Lang.tr(classDef.DisplayName)
 		classLabel.TextColor3 = Config.Rarities[classDef.Rarity].Color
 	end
 
@@ -925,7 +925,7 @@ local function update()
 	local weaponId = player:GetAttribute("Weapon")
 	local weaponItem = if type(weaponId) == "string" then Config.ShopItems[weaponId] else nil
 	if weaponItem then
-		local weaponText = weaponItem.DisplayName
+		local weaponText = Lang.tr(weaponItem.DisplayName)
 		if weaponId == "UVFlashlight" then
 			weaponText ..= "  ·  " .. Lang.t(if player:GetAttribute("UVOn") == true then "hud.weapon.uvOn" else "hud.weapon.uvOff")
 		else
@@ -968,7 +968,7 @@ local function update()
 	local parts = {}
 	for _, s in sodas do
 		local hex = if s.Effect.Positive then "#6EDC82" else "#EB6464"
-		table.insert(parts, string.format('<font color="%s">%s %ds</font>', hex, s.Effect.DisplayName, math.ceil(s.Remaining)))
+		table.insert(parts, string.format('<font color="%s">%s %ds</font>', hex, Lang.tr(s.Effect.DisplayName), math.ceil(s.Remaining)))
 	end
 	sodaLabel.Text = if #parts > 0 then Lang.t("hud.sodas") .. table.concat(parts, "  ·  ") else ""
 
@@ -1031,9 +1031,9 @@ local function update()
 		local dark = state:GetAttribute("Dark_" .. key) == true
 		if state:GetAttribute("Ambient_" .. key) == true then
 			-- Zona de servicio: oscura siempre (no es un apagon)
-			zoneText = zoneName .. "  ·  " .. Lang.t("hud.zone.noLightService")
+			zoneText = Lang.tr(zoneName) .. "  ·  " .. Lang.t("hud.zone.noLightService")
 		else
-			zoneText = if dark then zoneName .. "  ·  " .. Lang.t("hud.zone.noLight") else zoneName
+			zoneText = if dark then Lang.tr(zoneName) .. "  ·  " .. Lang.t("hud.zone.noLight") else Lang.tr(zoneName)
 		end
 		zoneBad = dark
 	end

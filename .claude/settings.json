@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Roblox_Studio__execute_luau",
+      "mcp__Roblox_Studio__list_roblox_studios",
+      "mcp__Roblox_Studio__list_roblox_skills",
+      "mcp__Roblox_Studio__get_roblox_skill",
+      "mcp__Roblox_Studio__search_asset",
+      "PowerShell(Get-NetTCPConnection -LocalPort 34872 -State Listen -ErrorAction SilentlyContinue)",
+      "mcp__Roblox_Studio__screen_capture",
+      "mcp__Roblox_Studio__http_get",
+      "PowerShell($j = Get-Content -Raw -Encoding UTF8 \"C:\\\\Users\\\\jhoma\\\\.claude\\\\projects\\\\c--Users-jhoma-OneDrive-Documentos-GitHub-Sobreviviendo-en-el-mall\\\\a5a16455-32f2-4055-9573-76d9e1e9b7cf\\\\tool-results\\\\toolu_01MBhURKYor8aQ5jPd6JDuZG.json\" | ConvertFrom-Json; $t = $j[0].text; $out = \"C:\\\\Users\\\\jhoma\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\50fbbdc64e8bd209\\\\a5a16455-32f2-4055-9573-76d9e1e9b7cf\\\\scratchpad\\\\perf-skill.md\"; [IO.File]::WriteAllText\\($out, $t\\); \\(Get-Content $out | Measure-Object -Line\\).Lines)",
+      "mcp__Roblox_Studio__get_studio_state",
+      "mcp__Roblox_Studio__start_stop_play"
+    ]
+  }
+}

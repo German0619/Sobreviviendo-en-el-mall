@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local UIKit = require(script.Parent.UIKit)
 local ClassUI = require(script.Parent.ClassUI)
@@ -501,7 +502,7 @@ local function updateClassInfo()
 	classInfo.Text = string.format(
 		'Entrarás como <font color="#%s"><b>%s</b></font>  (slot %d)',
 		color:ToHex(),
-		def.DisplayName,
+		Lang.tr(def.DisplayName),
 		player:GetAttribute("EquippedSlot") or 1
 	)
 end

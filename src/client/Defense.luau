@@ -416,7 +416,7 @@ local function startHideCamera()
 		return
 	end
 	peekYaw, peekPitch = 0, 0
-	local spotName = spot:GetAttribute("DisplayName") or spot.Name
+	local spotName = Lang.tr(spot:GetAttribute("DisplayName") or spot.Name)
 	local inCar = CAR_SPOTS[spotName] == true
 	local chosen = if inCar then nil else (views[HIDE_VIEWS[spotName] or "Locker"] or slitsView)
 	for _, v in views do

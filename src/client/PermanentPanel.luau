@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
@@ -229,14 +230,14 @@ local function buildCard(grid: ScrollingFrame, upgradeId: string, order: number)
 	fill.FlexMode = Enum.UIFlexMode.Fill
 	fill.Parent = info
 	label(info, "Name", UDim2.fromScale(0.74, 0.36), UDim2.fromScale(0, 0), 20, {
-		Text = upgrade.DisplayName,
+		Text = Lang.tr(upgrade.DisplayName),
 		Font = Enum.Font.GothamBlack,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	local levelChip = NativeUI.chip(info, "Level", UDim2.fromScale(0.24, 0.3), UDim2.fromScale(1, 0.03), look.Color, 14)
 	levelChip.AnchorPoint = Vector2.new(1, 0)
 	label(info, "Description", UDim2.fromScale(1, 0.24), UDim2.fromScale(0, 0.4), 14, {
-		Text = upgrade.Description,
+		Text = Lang.tr(upgrade.Description),
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,

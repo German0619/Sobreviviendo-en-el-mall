@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local UIKit = require(script.Parent.UIKit)
 
@@ -244,7 +245,7 @@ local function build()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextSize = 16,
 			TextColor3 = GOLD,
-			Text = info.DisplayName,
+			Text = Lang.tr(info.DisplayName),
 			ZIndex = 24,
 			Parent = row,
 		})
@@ -256,7 +257,7 @@ local function build()
 			TextSize = 13,
 			Font = UIKit.FONT_LIGHT,
 			TextColor3 = C.Dim,
-			Text = info.Description,
+			Text = Lang.tr(info.Description),
 			ZIndex = 24,
 			Parent = row,
 		})

@@ -504,7 +504,7 @@ function Alerts.Start()
 
 	-- Empieza un evento: banner con su nombre, planta y descripcion
 	folder:GetAttributeChangedSignal("EventName"):Connect(function()
-		local name = folder:GetAttribute("EventName")
+		local name = Lang.tr(folder:GetAttribute("EventName"))
 		if type(name) ~= "string" then
 			return
 		end
@@ -520,7 +520,7 @@ function Alerts.Start()
 		Alerts.Banner({
 			Tag = style.Tag,
 			Title = title,
-			Body = def and def.Description or "",
+			Body = def and Lang.tr(def.Description) or "",
 			Color = style.Color,
 			Seconds = 5.5,
 			Edge = kind == "Bad",

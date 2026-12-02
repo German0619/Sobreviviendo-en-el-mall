@@ -23,6 +23,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local HeldModels = require(Shared.HeldModels)
 local NativeUI = require(script.Parent.NativeUI)
@@ -160,7 +161,7 @@ end
 
 local function passDisplayName(pass: string): string
 	local info = Config.GamePassInfo[pass]
-	return if info then info.DisplayName else pass
+	return if info then Lang.tr(info.DisplayName) else pass
 end
 
 local function refresh()
@@ -258,18 +259,18 @@ local function reveal(itemId: string, skinId: string, duplicate: boolean)
 	for _ = 1, 16 do
 		local s = Config.SkinOrder[math.random(1, #Config.SkinOrder)]
 		local i = C.Items[math.random(1, #C.Items)]
-		resultTitle.Text = string.format("%s · %s", C.ItemNames[i], Config.Skins[s].DisplayName)
+		resultTitle.Text = string.format("%s · %s", Lang.tr(C.ItemNames[i]), Lang.tr(Config.Skins[s].DisplayName))
 		resultTitle.TextColor3 = rarityOf(s).Color
 		task.wait(delay)
 		delay *= 1.15
 	end
 	-- ...y se para en el resultado, con su vista previa y un destello de su rareza
 	local rarity = rarityOf(skinId)
-	resultTitle.Text = string.format("%s · %s", C.ItemNames[itemId], Config.Skins[skinId].DisplayName)
+	resultTitle.Text = string.format("%s · %s", Lang.tr(C.ItemNames[itemId]), Lang.tr(Config.Skins[skinId].DisplayName))
 	resultTitle.TextColor3 = rarity.Color
 	resultSub.Text = if duplicate
-		then string.format("%s · ya la tenías: +%d %s", rarity.DisplayName, C.DuplicateRefund, DIAMOND)
-		else string.format("%s · ¡nueva! Equípala en el puesto SKINS", rarity.DisplayName)
+		then string.format("%s · ya la tenías: +%d %s", Lang.tr(rarity.DisplayName), C.DuplicateRefund, DIAMOND)
+		else string.format("%s · ¡nueva! Equípala en el puesto SKINS", Lang.tr(rarity.DisplayName))
 	resultSub.TextColor3 = if duplicate then COLORS.Dim else COLORS.Good
 	setPreview(resultViewport, itemId, skinId)
 	resultStroke.Color = rarity.Color
@@ -369,13 +370,13 @@ local function buildBox(body: Frame)
 			local names, each = {}, 0
 			for _, skinId in Config.SkinOrder do
 				if Config.Skins[skinId].Rarity == rarityId then
-					table.insert(names, Config.Skins[skinId].DisplayName)
+					table.insert(names, Lang.tr(Config.Skins[skinId].DisplayName))
 					each = bySkin[skinId]
 				end
 			end
 			local rarity = Config.Rarities[rarityId]
 			label(box, "Odds_" .. rarityId, UDim2.fromScale(0.9, 0.065), UDim2.fromScale(0.05, y), 14, {
-				Text = string.format("%s  %g%%  (%.1f%% c/u)\n%s", rarity.DisplayName, byRarity[rarityId], each, table.concat(names, "  ·  ")),
+				Text = string.format("%s  %g%%  (%.1f%% c/u)\n%s", Lang.tr(rarity.DisplayName), byRarity[rarityId], each, table.concat(names, "  ·  ")),
 				TextColor3 = rarity.Color,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				Font = Enum.Font.Gotham,
@@ -453,7 +454,7 @@ local function buildCard(parent: Frame, skinId: string, position: UDim2, size: U
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	label(card, "Name", UDim2.fromScale(0.92, 0.15), UDim2.fromScale(0.04, 0.57), 16, {
-		Text = UIupper(skin.DisplayName),
+		Text = UIupper(Lang.tr(skin.DisplayName)),
 		Font = Enum.Font.GothamBlack,
 		TextColor3 = rarity.Color,
 		ZIndex = 2,
@@ -556,7 +557,7 @@ local function buildCollection(body: Frame)
 		thumbAspect.DominantAxis = Enum.DominantAxis.Height
 		thumbAspect.Parent = thumb
 		label(tab, "Name", UDim2.new(0.59, -12, 0.5, 0), UDim2.fromScale(0.41, 0.25), 16, { -- (deja sitio al punto verde)
-			Text = C.ItemNames[itemId],
+			Text = Lang.tr(C.ItemNames[itemId]),
 			Font = Enum.Font.GothamBlack,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
@@ -640,7 +641,7 @@ local function buildCollection(body: Frame)
 				TextColor3 = rarity.Color:Lerp(Color3.new(1, 1, 1), 0.3),
 			})
 			label(plaque, "Name", UDim2.fromScale(0.86, 0.2), UDim2.fromScale(0.07, 0.33), 16, {
-				Text = UIupper(rarity.DisplayName),
+				Text = UIupper(Lang.tr(rarity.DisplayName)),
 				Font = Enum.Font.GothamBlack,
 				TextColor3 = rarity.Color:Lerp(Color3.new(1, 1, 1), 0.15),
 			})

@@ -16,6 +16,7 @@ local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local HeldModels = require(Shared.HeldModels)
 local NativeUI = require(script.Parent.NativeUI)
@@ -265,7 +266,7 @@ function RewardPopup.Show(reward: Reward)
 	rarityChip.BackgroundColor3 = color:Lerp(COLORS.Window, 0.7)
 	;(rarityChip:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = color
 	rarityText.TextColor3 = color:Lerp(WHITE, 0.25)
-	rarityText.Text = string.rep("★", order) .. "  " .. (if rarity then upper(rarity.DisplayName) else "")
+	rarityText.Text = string.rep("★", order) .. "  " .. (if rarity then upper(Lang.tr(rarity.DisplayName)) else "")
 	nameLabel.TextColor3 = color:Lerp(WHITE, 0.15)
 
 	viewport:ClearAllChildren()
@@ -273,9 +274,9 @@ function RewardPopup.Show(reward: Reward)
 	viewport.Visible = false
 	if reward.Kind == "Skin" and reward.ItemId and reward.SkinId then
 		local skin = Config.Skins[reward.SkinId]
-		local itemName = Config.Cosmetics.ItemNames[reward.ItemId] or reward.ItemId
+		local itemName = Lang.tr(Config.Cosmetics.ItemNames[reward.ItemId] or reward.ItemId)
 		kicker.Text = "Ruleta de skins"
-		nameLabel.Text = upper(itemName .. " · " .. (if skin then skin.DisplayName else reward.SkinId))
+		nameLabel.Text = upper(itemName .. " · " .. (if skin then Lang.tr(skin.DisplayName) else reward.SkinId))
 		if reward.Duplicate then
 			detailLabel.Text = string.format(
 				'Ya la tenías: te devolvemos <font color="#%s">+%d %s</font>',
@@ -301,8 +302,8 @@ function RewardPopup.Show(reward: Reward)
 	else
 		local class = if reward.ClassName then Config.Classes[reward.ClassName] else nil
 		kicker.Text = "Ruleta de clases"
-		nameLabel.Text = upper("Ahora eres " .. (if class then class.DisplayName else (reward.ClassName or "")))
-		detailLabel.Text = if class then class.Description else ""
+		nameLabel.Text = upper("Ahora eres " .. (if class then Lang.tr(class.DisplayName) else (reward.ClassName or "")))
+		detailLabel.Text = if class then Lang.tr(class.Description) else ""
 		avatar.Image = string.format("rbxthumb://type=AvatarBust&id=%d&w=420&h=420", player.UserId)
 		avatar.Visible = true
 		equipButton.Visible = false

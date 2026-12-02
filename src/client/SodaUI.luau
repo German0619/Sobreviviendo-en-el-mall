@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local UIKit = require(script.Parent.UIKit)
 
@@ -61,7 +62,7 @@ local function build()
 	local content
 	window, content = UIKit.window(
 		gui,
-		string.upper(Config.ChoiceSoda.DisplayName),
+		string.upper(Lang.tr(Config.ChoiceSoda.DisplayName)),
 		Vector2.new(460, 150 + #effects * ROW),
 		SodaUI.Close
 	)
@@ -92,7 +93,7 @@ local function build()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextSize = 16,
 			TextColor3 = C.Good,
-			Text = effect.DisplayName,
+			Text = Lang.tr(effect.DisplayName),
 			ZIndex = 23,
 			Parent = row,
 		})
@@ -105,7 +106,7 @@ local function build()
 			TextColor3 = C.Dim,
 			Text = string.format(
 				"%s  ·  %d s",
-				effect.Description or "",
+				Lang.tr(effect.Description) or "",
 				math.floor(effect.Duration * Config.ChoiceSoda.DurationMultiplier)
 			),
 			ZIndex = 23,

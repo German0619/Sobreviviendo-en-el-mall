@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
@@ -57,9 +58,9 @@ local function refresh()
 		-- Titulos secretos: ni nombre ni pista hasta conseguirlos
 		local entry = T.Entries[id]
 		if entry.Secret then
-			name.Text = if has then "« " .. entry.Text .. " »" else "« ??? »"
+			name.Text = if has then "« " .. Lang.tr(entry.Text) .. " »" else "« ??? »"
 			local how = card:FindFirstChild("How") :: TextLabel
-			how.Text = if has then entry.How else "Título secreto."
+			how.Text = if has then Lang.tr(entry.How) else "Título secreto."
 		end
 		local b = card:FindFirstChild("Equip") :: TextButton
 		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
@@ -90,7 +91,7 @@ local function equip(id: string)
 	local unlocked = unlockedSet()
 	if not unlocked[id] then
 		local entry = T.Entries[id]
-		setStatus(if entry.Secret then "Es un título secreto: sigue explorando el mall." else "Aún no tienes ese título: " .. entry.How, false)
+		setStatus(if entry.Secret then "Es un título secreto: sigue explorando el mall." else "Aún no tienes ese título: " .. Lang.tr(entry.How), false)
 		return
 	end
 	-- Tocar el equipado lo quita
@@ -131,11 +132,11 @@ local function build(gui: ScreenGui)
 		corner(card, 0.12)
 		stroke(card, T.Color, 1, 2)
 		label(card, "TitleName", UDim2.fromScale(0.94, 0.32), UDim2.fromScale(0.03, 0.06), 22, {
-			Text = "« " .. entry.Text .. " »",
+			Text = "« " .. Lang.tr(entry.Text) .. " »",
 			Font = Enum.Font.GothamBlack,
 		})
 		label(card, "How", UDim2.fromScale(0.94, 0.26), UDim2.fromScale(0.03, 0.38), 14, {
-			Text = entry.How,
+			Text = Lang.tr(entry.How),
 			Font = Enum.Font.Gotham,
 			TextColor3 = COLORS.Dim,
 		})

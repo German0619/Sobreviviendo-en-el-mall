@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
@@ -101,7 +102,7 @@ local function refreshCard(key: string, kind: string, slot)
 	end
 	local progress = math.min(slot.Progress or 0, def.Goal)
 	local done = progress >= def.Goal
-	;(card:FindFirstChild("Name") :: TextLabel).Text = def.Text
+	;(card:FindFirstChild("Name") :: TextLabel).Text = Lang.tr(def.Text)
 	;(card:FindFirstChild("Progress") :: TextLabel).Text = string.format("%d / %d", progress, def.Goal)
 	local fill = card.Bar.Fill :: Frame
 	fill.Size = UDim2.fromScale(progress / def.Goal, 1)

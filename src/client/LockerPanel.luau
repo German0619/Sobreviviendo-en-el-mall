@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local HeldModels = require(Shared.HeldModels)
 local NativeUI = require(script.Parent.NativeUI)
@@ -143,12 +144,12 @@ local function buildCard(grid: ScrollingFrame, itemId: string, order: number)
 	fill.FlexMode = Enum.UIFlexMode.Fill
 	fill.Parent = info
 	label(info, "Name", UDim2.fromScale(1, 0.26), UDim2.fromScale(0, 0), 24, {
-		Text = item.DisplayName,
+		Text = Lang.tr(item.DisplayName),
 		Font = Enum.Font.GothamBlack,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	label(info, "Description", UDim2.fromScale(1, 0.26), UDim2.fromScale(0, 0.29), 15, {
-		Text = item.Description,
+		Text = Lang.tr(item.Description),
 		Font = Enum.Font.Gotham,
 		TextColor3 = Color3.fromRGB(200, 204, 222),
 		TextWrapped = true,

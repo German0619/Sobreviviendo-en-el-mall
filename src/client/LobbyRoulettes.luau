@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 
@@ -495,10 +496,10 @@ local function onSpinPrompt(prompt: ProximityPrompt, kind: string)
 		if class and rarity and rarity.Order >= 3 and os.clock() > w.confirmUntil then
 			w.confirmUntil = os.clock() + 4
 			prompt.ActionText = "Confirmar giro"
-			prompt.ObjectText = "Reemplaza a " .. class.DisplayName
+			prompt.ObjectText = "Reemplaza a " .. Lang.tr(class.DisplayName)
 			LobbyPanels.notify(
 				title,
-				string.format("Tienes %s (%s) en el slot equipado. Pulsa otra vez para girar y reemplazarla.", class.DisplayName, rarity.DisplayName),
+				string.format("Tienes %s (%s) en el slot equipado. Pulsa otra vez para girar y reemplazarla.", Lang.tr(class.DisplayName), Lang.tr(rarity.DisplayName)),
 				4
 			)
 			local wheel = w

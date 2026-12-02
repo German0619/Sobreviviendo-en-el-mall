@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Util = require(Shared.Util)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local UIKit = require(script.Parent.UIKit)
 
@@ -229,7 +230,7 @@ local function build()
 			ZIndex = 23,
 			Parent = row,
 		}, icon[1], icon[2])
-		local name = item.DisplayName
+		local name = Lang.tr(item.DisplayName)
 		UIKit.text({
 			Position = UDim2.fromOffset(76, 8),
 			Size = UDim2.new(1, -220, 0, 22),
@@ -251,7 +252,7 @@ local function build()
 			TextSize = 13,
 			Font = UIKit.FONT_LIGHT,
 			TextColor3 = Color3.fromRGB(185, 185, 195),
-			Text = item.Description,
+			Text = Lang.tr(item.Description),
 			ZIndex = 23,
 			Parent = row,
 		})

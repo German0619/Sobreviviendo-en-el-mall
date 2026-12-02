@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 
 local VipChat = {}
@@ -26,7 +27,7 @@ function VipChat.Start()
 		local sender = source and Players:GetPlayerByUserId(source.UserId)
 		if sender then
 			local prefix = message.PrefixText
-			local title = sender:GetAttribute("Title")
+			local title = Lang.tr(sender:GetAttribute("Title"))
 			if type(title) == "string" and title ~= "" then
 				prefix = titleTag(title) .. prefix
 			end

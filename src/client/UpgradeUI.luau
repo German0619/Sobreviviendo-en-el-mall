@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Util = require(Shared.Util)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local UIKit = require(script.Parent.UIKit)
@@ -121,7 +122,7 @@ local function requestUpgrade(statName: string)
 		warn("[UpgradeUI] RequestUpgrade fallo:", result)
 		setStatus("Error: " .. tostring(result))
 	elseif result then
-		setStatus("✓ " .. Config.Stats[statName].DisplayName .. " mejorada", true)
+		setStatus("✓ " .. Lang.tr(Config.Stats[statName].DisplayName) .. " mejorada", true)
 		refresh()
 		celebrate(statName)
 	else
@@ -224,7 +225,7 @@ local function build()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextSize = 18,
 			Font = UIKit.FONT_BLACK,
-			Text = UIKit.upper(stat.DisplayName),
+			Text = UIKit.upper(Lang.tr(stat.DisplayName)),
 			ZIndex = 23,
 			Parent = row,
 		})

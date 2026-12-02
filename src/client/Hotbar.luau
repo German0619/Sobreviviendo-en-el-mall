@@ -20,6 +20,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local HeldModels = require(Shared.HeldModels)
 
@@ -134,7 +135,7 @@ local function displayName(tool: Tool): string
 	local id = modelIdOf(tool)
 	local item = Config.ShopItems[id]
 	if item then
-		return item.DisplayName
+		return Lang.tr(item.DisplayName)
 	end
 	if id == "Fumigator" then
 		return "Fumigador"
@@ -366,7 +367,7 @@ local function showName(tool: Tool?)
 	nameLabel.Text = string.upper(displayName(tool))
 	local rarity = RARITY[ITEM_RARITY[id] or "Common"] or RARITY.Common
 	nameLabel.TextColor3 = rarity[1]:Lerp(Color3.new(1, 1, 1), 0.35)
-	descLabel.Text = if item and item.Description then item.Description else tool.ToolTip
+	descLabel.Text = if item and Lang.tr(item.Description) then Lang.tr(item.Description) else tool.ToolTip
 	fadeName(0, 0.1)
 	task.delay(2.5, function()
 		if token == nameToken then

@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local NativeUI = require(script.Parent.NativeUI)
 
@@ -186,7 +187,7 @@ local function build(gui: ScreenGui)
 		local info = Config.GamePassInfo[passName]
 		local column = (i - 1) % 2
 		local y = 0.595 + math.floor((i - 1) / 2) * rowStep
-		local price, b = row(body, "Pass_" .. passName, y, rowStep - 0.01, info.DisplayName, info.Description, COLORS.Gold, column * 0.505, 0.495)
+		local price, b = row(body, "Pass_" .. passName, y, rowStep - 0.01, Lang.tr(info.DisplayName), Lang.tr(info.Description), COLORS.Gold, column * 0.505, 0.495)
 		showPrice(price, Config.GamePasses[passName] or 0, true)
 		b.Activated:Connect(function()
 			if player:GetAttribute("Pass_" .. passName) ~= true then
