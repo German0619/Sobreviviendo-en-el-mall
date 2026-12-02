@@ -646,23 +646,23 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - Pantalla de carga y sus consejos, HUD del lobby, cuadros de sala (crear sala, pública / solo amigos, pesadilla), primera noche guiada, HUD del mall (reloj, fases, lista de tareas, horas extra), avisos del ciclo de la noche, pantalla de muerte, victoria y fin de partida, botones táctiles.
 - Es lo que más decide si un jugador extranjero se queda: va primero.
 
-**Fase T2: avisos del servidor** — [PROGRAMADO, falta probar]
+**Fase T2: avisos del servidor** — [HECHO] (probado en en y pt)
 - Los ~100 `Notify` de servicios, eventos, enemigos, jefes y misiones pasan a claves (tanda por carpetas: `server`, `server/Events`, `server/Bosses`, `enemies`, `server/Missions`). Hecho: todos mandan `Lang.msg(clave, datos)` y cada cliente los traduce.
 - Se quedan para otras fases: los textos que los servicios devuelven a un panel por remote (`return false, "..."` de logros, tienda, ruleta, cosméticos, taquilla...) van en **T4**; los nombres que van como dato (tareas, entidades, jefes, eventos, armas, zonas, `MissionFailEffects`, `CarryHint`, descripciones) van en **T3**; los textos de los carteles y prompts del mundo en **T6**.
 
-**Fase T3: contenido del juego (Config)** — [PROGRAMADO, falta probar]
+**Fase T3: contenido del juego (Config)** — [HECHO] (probado en en y pt)
 > Hecho: `shared/Content.luau` (diccionario texto original en español → en/pt, ~400 textos). `Lang.tr(texto)` lo busca; `Lang.resolve` y los datos de `Lang.msg` se traducen solos. Envueltos en `Lang.tr` los sitios de cliente que muestran nombres/descripciones (HUD, Alerts, BossAlert, Hotbar, paneles de clases, logros, títulos, tienda, sodas, mejoras, bestiario, skins, taquilla, encargos...). Los textos fijos dentro de los paneles y lo que devuelven los servicios por remote siguen en T4.
 - Nombres y descripciones de tareas, entidades (bestiario: qué es y cómo sobrevivir), eventos, jefes, clases y rarezas, objetos de la tienda, armas, sodas, mejoras permanentes, taquilla, skins, logros, encargos y títulos.
 
-**Fase T4: paneles del lobby** — [PROGRAMADO, falta probar]
+**Fase T4: paneles del lobby** — [HECHO] (probado en en y pt)
 > Hecho: los textos fijos de todos los paneles (clases/ruleta, tienda, logros/VIP, encargos, títulos, bestiario, skins/caja, mejoras, taquilla, salas, invitar, notas, recompensas) pasan por `Lang.tr` con sus filas en `Content.luau`. Los servicios devuelven a los paneles mensajes con clave (`Lang.msg`: ruleta, taquilla, skins, tienda, títulos, logros, encargos, mejoras, roles de la noche) o frases fijas que el cliente traduce; los paneles los pasan por `Lang.resolve`. El efecto de las mejoras permanentes se compone al traducir (`perm.effect`). Quedan para T6 los textos de los prompts/carteles que crean los servidores (MallBuilder, Luni, Collector...).
 - Clases y ruleta, tienda (Robux), logros y bono VIP, encargos, títulos, bestiario, cosméticos y caja, mejoras, taquilla, invitar, rankings.
 
-**Fase T5: historia y ambiente** — [PROGRAMADO, falta probar]
+**Fase T5: historia y ambiente** — [HECHO] (probado en en y pt)
 > Hecho: las 12 notas del vigilante + la secreta (título, fecha, texto y anotación al margen) en `Content.luau`, mostradas con `Lang.tr` en NoteReader y NotesBook. Las pistas por radio ya iban en T3 y el tutorial en T1.
 - Las 12 notas del vigilante (con sus anotaciones al margen), pistas por radio de "Seguridad", tutorial. Traducción cuidada, manteniendo el tono.
 
-**Fase T6: textos del mundo 3D** — [PROGRAMADO, falta probar]
+**Fase T6: textos del mundo 3D** — [HECHO] (probado en en y pt)
 > Hecho: en vez de tocar cada cartel, `client/WorldText.luau` traduce en la pantalla de cada jugador los TextLabel de SurfaceGui/BillboardGui y los ProximityPrompt del Workspace (también los que el servidor crea o cambia luego) con `Lang.trLoose` (exacto → prefijo → «texto (detalle)» → plantillas con %d/%s) y `shared/Content`. Los carteles del lobby siguen en español dentro del place (no hace falta guardarlo/publicarlo por esto); los cuadros de sala se componen con `world.pad.*`. Nombres propios de tiendas, sin traducir.
 - Carteles del mall que crea `MallBuilder` (SALIDA, zonas, letreros) y los del lobby que están en el place (puestos, pantallas de ranking). Los nombres propios de tiendas (TecnoMax, Café Aroma…) se quedan como están.
 - Los carteles del lobby son del place: hay que guardarlo/publicarlo.
@@ -671,7 +671,7 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 > Hecho: mensaje de invitación a amigos traducido en el juego (`Lang.tr`); textos listos para pegar (experiencia, pases, productos, miniaturas) en `TRADUCCION_DASHBOARD.md`. Falta la parte web, que la hace el usuario.
 - Nombre, descripción e icono/miniaturas por idioma en el Creator Dashboard; nombres y descripciones de pases y productos; mensaje de la invitación a amigos. El idioma original de la experiencia, en español.
 
-**Fase T8: revisión final** — [PARTE AUTOMÁTICA HECHA, falta la revisión a ojo del usuario]
+**Fase T8: revisión final** — [HECHO]
 > Hecho automáticamente: los ~390 textos de `Strings` y las filas de `Content` tienen los mismos datos ({n}, %d, %s) en es/en/pt; todas las claves `Lang.msg/Lang.t` del código existen; los 218 scripts compilan; los textos con claves dinámicas (fases, plantas, tutorial) están completos; un aviso del Cajero que seguía en español pasó a clave; se acortaron "Kit médico" (pt) y el cartel «South Wing (Works)».
 > Lo que queda lo tiene que mirar una persona en pantalla (con `Config.Debug.StudioLocale` = "en" y "pt", y con el simulador de móvil): textos que no caben o se cortan (sobre todo en portugués), frases que sigan en español, y teclas/números colocados bien. Lista de pantallas: carga, lobby (botones, cuadros de sala, puestos, paneles), tutorial, HUD de noche, alertas de eventos y jefes, pantalla de victoria/derrota, notas, tienda del mall, hotbar y prompts de tareas.
 - Recorrer cada pantalla en inglés y portugués (Studio y simulador de móvil): textos que no caben (el portugués suele ser más largo), frases sin traducir, teclas y números bien colocados.
