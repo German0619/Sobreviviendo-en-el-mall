@@ -662,7 +662,8 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 > Hecho: las 12 notas del vigilante + la secreta (título, fecha, texto y anotación al margen) en `Content.luau`, mostradas con `Lang.tr` en NoteReader y NotesBook. Las pistas por radio ya iban en T3 y el tutorial en T1.
 - Las 12 notas del vigilante (con sus anotaciones al margen), pistas por radio de "Seguridad", tutorial. Traducción cuidada, manteniendo el tono.
 
-**Fase T6: textos del mundo 3D** — [PENDIENTE]
+**Fase T6: textos del mundo 3D** — [PROGRAMADO, falta probar]
+> Hecho: en vez de tocar cada cartel, `client/WorldText.luau` traduce en la pantalla de cada jugador los TextLabel de SurfaceGui/BillboardGui y los ProximityPrompt del Workspace (también los que el servidor crea o cambia luego) con `Lang.trLoose` (exacto → prefijo → «texto (detalle)» → plantillas con %d/%s) y `shared/Content`. Los carteles del lobby siguen en español dentro del place (no hace falta guardarlo/publicarlo por esto); los cuadros de sala se componen con `world.pad.*`. Nombres propios de tiendas, sin traducir.
 - Carteles del mall que crea `MallBuilder` (SALIDA, zonas, letreros) y los del lobby que están en el place (puestos, pantallas de ranking). Los nombres propios de tiendas (TecnoMax, Café Aroma…) se quedan como están.
 - Los carteles del lobby son del place: hay que guardarlo/publicarlo.
 

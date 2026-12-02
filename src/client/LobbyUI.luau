@@ -96,7 +96,7 @@ local function renderList(rooms)
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			TextSize = 16,
-			Text = room.Name,
+			Text = Lang.trLoose(room.Name),
 			ZIndex = 24,
 			Parent = row,
 		})
@@ -331,7 +331,7 @@ local function updateParty()
 		return
 	end
 
-	partyTitle.Text = party.Name
+	partyTitle.Text = Lang.trLoose(party.Name)
 	partyCode.Text = string.format(
 		'%s  ·  código <font color="#FFC850"><b>%s</b></font>',
 		if party.Public then Lang.tr("Pública") else Lang.tr("Privada"),

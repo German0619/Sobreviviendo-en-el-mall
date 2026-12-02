@@ -75,6 +75,91 @@ function Lang.tr(text: any): any
 	return Lang.trIn(Lang.language(), text)
 end
 
+-- Traduccion "flexible" para textos del mundo que el servidor compone con piezas
+-- ("Reiniciar el generador (Sala de máquinas)", "Objeto de Moda Luna", "Noche 12"):
+-- exacto -> con prefijo conocido -> "texto (detalle)" -> plantillas con %d / %s.
+local looseCache: { [string]: { Prefixes: { string }, Patterns: { { Pattern: string, Template: string, Kinds: { string } } } } } = {}
+
+local function looseData(language: string)
+	local cached = looseCache[language]
+	if cached then
+		return cached
+	end
+	local dict = (Content :: any)[language] or {}
+	local data = { Prefixes = {}, Patterns = {} }
+	for key, translated in dict do
+		local last = string.sub(key, -1)
+		if #key >= 3 and (last == " " or last == "(") then
+			table.insert(data.Prefixes, key)
+		end
+		if string.find(key, "%%[ds]") and not string.find(key, "%%%%") and not string.find(key, "%%[^ds]") then
+			local kinds = {}
+			local pattern = string.gsub(string.gsub(key, "[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"), "%%([ds])", function(kind)
+				table.insert(kinds, kind)
+				return if kind == "d" then "(%d+)" else "(.+)"
+			end)
+			table.insert(data.Patterns, { Pattern = "^" .. pattern .. "$", Template = translated, Kinds = kinds })
+		end
+	end
+	table.sort(data.Prefixes, function(a, b)
+		return #a > #b
+	end)
+	looseCache[language] = data
+	return data
+end
+
+function Lang.trLooseIn(language: string, text: any, depth: number?): any
+	if type(text) ~= "string" or language == "es" or text == "" then
+		return text
+	end
+	local dict = (Content :: any)[language]
+	local exact = dict and dict[text]
+	if exact then
+		return exact
+	end
+	local level = depth or 0
+	if level > 3 then
+		return text
+	end
+	local data = looseData(language)
+	for _, prefix in data.Prefixes do
+		if #text > #prefix and string.sub(text, 1, #prefix) == prefix then
+			local rest = string.sub(text, #prefix + 1)
+			local closing = ""
+			if string.sub(prefix, -1) == "(" and string.sub(rest, -1) == ")" then
+				rest, closing = string.sub(rest, 1, -2), ")"
+			end
+			return dict[prefix] .. Lang.trLooseIn(language, rest, level + 1) .. closing
+		end
+	end
+	local base, inner = string.match(text, "^(.-) %((.*)%)$")
+	if base and base ~= "" then
+		local translatedBase = Lang.trLooseIn(language, base, level + 1)
+		if translatedBase ~= base then
+			return translatedBase .. " (" .. Lang.trLooseIn(language, inner, level + 1) .. ")"
+		end
+	end
+	for _, entry in data.Patterns do
+		local captures = { string.match(text, entry.Pattern) }
+		if #captures == #entry.Kinds and #captures > 0 then
+			for i, kind in entry.Kinds do
+				if kind == "d" then
+					captures[i] = tonumber(captures[i])
+				end
+			end
+			local ok, result = pcall(string.format, entry.Template, table.unpack(captures))
+			if ok then
+				return result
+			end
+		end
+	end
+	return text
+end
+
+function Lang.trLoose(text: any): any
+	return Lang.trLooseIn(Lang.language(), text)
+end
+
 local function format(template: string, args: { [string]: any }?, language: string): string
 	if not args then
 		return template

@@ -1330,4 +1330,16 @@ return {
 	["perm.effect.none"] = { es = "Sin mejora", en = "No upgrade", pt = "Sem melhoria" },
 	["perm.effect.stat"] = { es = "+{pct}% de {stat}", en = "+{pct}% {stat}", pt = "+{pct}% de {stat}" },
 	["perm.effect.cash"] = { es = "+{n} billetes al empezar", en = "+{n} bills at the start", pt = "+{n} notas no início" },
+	-- T6: textos del mundo compuestos por el servidor (cuadros de sala)
+	["world.pad.creating"] = {
+		es = "{name} está creando una sala...",
+		en = "{name} is creating a room...",
+		pt = "{name} está criando uma sala...",
+	},
+	["world.pad.open"] = {
+		es = "Sala de {name} · empieza en {s} s",
+		en = "{name}'s room · starts in {s} s",
+		pt = "Sala de {name} · começa em {s} s",
+	},
+	["world.pad.nightmare"] = { es = "☠ PESADILLA · ", en = "☠ NIGHTMARE · ", pt = "☠ PESADELO · " },
 }
