@@ -3175,7 +3175,7 @@ Config.GamePassInfo = {
 	},
 	Shotgun = {
 		DisplayName = "Escopeta",
-		Description = "Empiezas cada noche con una escopeta de 6 cartuchos. Corto alcance: da a todos los de su mirilla circular con el triple de daño que la pistola.",
+		Description = "Empiezas cada noche con una escopeta de 6 cartuchos. Corto alcance: da a todos en su mirilla circular, con el triple de daño.",
 	},
 }
 Config.GamePassOrder = { "DoubleMoney", "PremiumFlashlight", "VIP", "InfiniteTaser", "Fumigator", "Pistol", "Shotgun" }

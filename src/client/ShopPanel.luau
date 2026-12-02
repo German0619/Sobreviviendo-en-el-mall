@@ -122,7 +122,7 @@ local function row(parent: Instance, name: string, y: number, height: number, ti
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextWrapped = true,
 	})
-	local price = label(r, "Price", UDim2.fromScale(0.15, 0.5), UDim2.fromScale(0.64, 0.25), 18, {
+	local price = label(r, "Price", UDim2.fromScale(0.18, 0.5), UDim2.fromScale(0.62, 0.25), 18, { -- (ancho: "R$ 249" se partia en el movil)
 		TextColor3 = COLORS.Gold,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
@@ -138,7 +138,32 @@ local function build(gui: ScreenGui)
 	end)
 	plus.Visible = false -- ya estas en la tienda
 
-	local body = frame(window, "Body", UDim2.fromScale(1, 0.89), UDim2.fromScale(0, 0.11))
+	-- Cuerpo con desplazamiento: en pantallas bajas (telefono en horizontal) el contenido se hace
+	-- mas alto que la ventana y se baja con el dedo; si no, las filas de pases median ~20 px y sus
+	-- descripciones se cortaban. Todo va en Scale, asi que crece en proporcion con el lienzo.
+	local body = Instance.new("ScrollingFrame")
+	body.Name = "Body"
+	body.Size = UDim2.fromScale(1, 0.89)
+	body.Position = UDim2.fromScale(0, 0.11)
+	body.BackgroundTransparency = 1
+	body.BorderSizePixel = 0
+	body.ScrollingDirection = Enum.ScrollingDirection.Y
+	body.ScrollBarThickness = 6
+	body.ScrollBarImageColor3 = COLORS.Dim
+	body.Parent = window
+	-- (en pixeles a partir del alto real del cuerpo: con CanvasSize en Scale, las filas se
+	-- colocaban respecto a otra medida y la ultima quedaba fuera de lo que se puede bajar)
+	local function fitCanvas()
+		local camera = workspace.CurrentCamera
+		local short = camera ~= nil and camera.ViewportSize.Y < 520
+		local factor = if short then 3.3 else 1 -- (3.3: caben las descripciones mas largas)
+		body.CanvasSize = UDim2.fromOffset(0, math.floor(body.AbsoluteSize.Y * factor))
+	end
+	fitCanvas()
+	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCanvas)
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCanvas)
+	end
 
 	-- Diamantes
 	sectionTitle(body, 0, Lang.tr("DIAMANTES  ·  para la ruleta de clases"))

@@ -21,6 +21,15 @@ local function translate(text: string): string
 	if string.sub(text, 1, #NIGHTMARE_PREFIX) == NIGHTMARE_PREFIX then
 		return Lang.t("world.pad.nightmare") .. translate(string.sub(text, #NIGHTMARE_PREFIX + 1))
 	end
+	-- Placa sobre la cabeza: titulo entre comillas («Novato») y record con trofeo (🏆 Noche 6)
+	local quoted = string.match(text, "^« (.+) »$")
+	if quoted then
+		return "« " .. translate(quoted) .. " »"
+	end
+	local record = string.match(text, "^🏆 (.+)$")
+	if record then
+		return "🏆 " .. translate(record)
+	end
 	local host = string.match(text, "^(.+) está creando una sala%.%.%.$")
 	if host then
 		return Lang.t("world.pad.creating", { name = host })

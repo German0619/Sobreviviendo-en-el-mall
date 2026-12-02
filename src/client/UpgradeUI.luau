@@ -32,14 +32,14 @@ local function setStatus(message: any, good: boolean?)
 	statusLabel.TextColor3 = if good then C.Good else C.Bad
 end
 
--- Icono, color y unidad de cada estadistica
+-- Icono, color y unidad de cada estadistica (Unit: clave de Strings con la unidad traducida)
 local STAT_STYLE = {
-	Health = { Glyph = "♥", Color = Color3.fromRGB(225, 75, 75), Unit = " de vida" },
-	Stamina = { Glyph = "»", Color = Color3.fromRGB(235, 195, 65), Unit = " de estamina" },
-	Battery = { Glyph = "☀", Color = Color3.fromRGB(120, 190, 255), Unit = " s de luz" },
-	WalkSpeed = { Glyph = "👟", Color = Color3.fromRGB(100, 220, 140), Unit = " de velocidad" },
+	Health = { Glyph = "♥", Color = Color3.fromRGB(225, 75, 75), Unit = "upgrade.unit.Health" },
+	Stamina = { Glyph = "»", Color = Color3.fromRGB(235, 195, 65), Unit = "upgrade.unit.Stamina" },
+	Battery = { Glyph = "☀", Color = Color3.fromRGB(120, 190, 255), Unit = "upgrade.unit.Battery" },
+	WalkSpeed = { Glyph = "👟", Color = Color3.fromRGB(100, 220, 140), Unit = "upgrade.unit.WalkSpeed" },
 }
-local DEFAULT_STYLE = { Glyph = "+", Color = C.Accent, Unit = "" }
+local DEFAULT_STYLE = { Glyph = "+", Color = C.Accent, Unit = nil :: string? }
 
 local function num(v: number): string
 	return if v % 1 == 0 then tostring(v) else string.format("%.1f", v)
@@ -57,17 +57,17 @@ local function refresh()
 		local level = player:GetAttribute("Level_" .. statName) or 0
 		local cost = Config.getUpgradeCost(statName, level)
 		local now = stat.PerLevel * level
+		local unit = if style.Unit then Lang.t(style.Unit) else ""
 		if cost then
-			row.Level.Text = string.format(
-				'Nivel <b>%d</b>/%d   ·   +%s <font color="#FFC850">→ +%s</font>%s',
-				level,
-				stat.MaxLevel,
-				num(now),
-				num(now + stat.PerLevel),
-				style.Unit
-			)
+			row.Level.Text = Lang.t("upgrade.level", {
+				level = level,
+				max = stat.MaxLevel,
+				now = num(now),
+				next = num(now + stat.PerLevel),
+				unit = unit,
+			})
 		else
-			row.Level.Text = string.format('Nivel <b>%d</b>/%d   ·   +%s%s   <font color="#6EDC82">COMPLETA</font>', level, stat.MaxLevel, num(now), style.Unit)
+			row.Level.Text = Lang.t("upgrade.levelMax", { level = level, max = stat.MaxLevel, now = num(now), unit = unit })
 		end
 		for i, pip in row.Pips do
 			pip.BackgroundColor3 = if i <= level then style.Color else C.Track

@@ -55,11 +55,32 @@ return {
 	----------------------------------------------------------------------
 	-- T1: botones del lobby
 	----------------------------------------------------------------------
+	-- Botones laterales del lobby: textos cortos (en el movil los botones miden ~55 px); en ruso,
+	-- palabras cortas a proposito (ДОСТИЖЕНИЯ, БЕСТИАРИЙ y ПРИГЛАСИТЬ no cabian)
 	["lobby.btn.shop"] = { es = "TIENDA", en = "SHOP", pt = "LOJA", it = "NEGOZIO", ru = "МАГАЗИН" },
-	["lobby.btn.achievements"] = { es = "LOGROS", en = "ACHIEVEMENTS", pt = "CONQUISTAS", it = "OBIETTIVI", ru = "ДОСТИЖЕНИЯ" },
+	["lobby.btn.achievements"] = { es = "LOGROS", en = "ACHIEVEMENTS", pt = "CONQUISTAS", it = "OBIETTIVI", ru = "НАГРАДЫ" },
 	["lobby.btn.quests"] = { es = "ENCARGOS", en = "QUESTS", pt = "MISSÕES", it = "MISSIONI", ru = "ЗАДАНИЯ" },
-	["lobby.btn.bestiary"] = { es = "BESTIARIO", en = "BESTIARY", pt = "BESTIÁRIO", it = "BESTIARIO", ru = "БЕСТИАРИЙ" },
-	["lobby.btn.invite"] = { es = "INVITAR", en = "INVITE", pt = "CONVIDAR", it = "INVITA", ru = "ПРИГЛАСИТЬ" },
+	["lobby.btn.bestiary"] = { es = "BESTIARIO", en = "BESTIARY", pt = "BESTIÁRIO", it = "BESTIARIO", ru = "МОНСТРЫ" },
+	["lobby.btn.invite"] = { es = "INVITAR", en = "INVITE", pt = "CONVIDAR", it = "INVITA", ru = "ДРУЗЬЯ" },
+	-- Panel de mejoras de la partida [U] (client/UpgradeUI): nivel y efecto de cada estadistica
+	["upgrade.level"] = {
+		es = 'Nivel <b>{level}</b>/{max}   ·   +{now} <font color="#FFC850">→ +{next}</font>{unit}',
+		en = 'Level <b>{level}</b>/{max}   ·   +{now} <font color="#FFC850">→ +{next}</font>{unit}',
+		pt = 'Nível <b>{level}</b>/{max}   ·   +{now} <font color="#FFC850">→ +{next}</font>{unit}',
+		it = 'Livello <b>{level}</b>/{max}   ·   +{now} <font color="#FFC850">→ +{next}</font>{unit}',
+		ru = 'Уровень <b>{level}</b>/{max}   ·   +{now} <font color="#FFC850">→ +{next}</font>{unit}',
+	},
+	["upgrade.levelMax"] = {
+		es = 'Nivel <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">COMPLETA</font>',
+		en = 'Level <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">MAXED</font>',
+		pt = 'Nível <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">COMPLETA</font>',
+		it = 'Livello <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">COMPLETO</font>',
+		ru = 'Уровень <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">МАКС.</font>',
+	},
+	["upgrade.unit.Health"] = { es = " de vida", en = " health", pt = " de vida", it = " di salute", ru = " здоровья" },
+	["upgrade.unit.Stamina"] = { es = " de estamina", en = " stamina", pt = " de energia", it = " di resistenza", ru = " выносливости" },
+	["upgrade.unit.Battery"] = { es = " s de luz", en = " s of light", pt = " s de luz", it = " s di luce", ru = " с света" },
+	["upgrade.unit.WalkSpeed"] = { es = " de velocidad", en = " speed", pt = " de velocidade", it = " di velocità", ru = " скорости" },
 
 	----------------------------------------------------------------------
 	-- T1: cuadros de sala (PadUI / PadService)
