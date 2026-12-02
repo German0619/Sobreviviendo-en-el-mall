@@ -658,7 +658,8 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 > Hecho: los textos fijos de todos los paneles (clases/ruleta, tienda, logros/VIP, encargos, títulos, bestiario, skins/caja, mejoras, taquilla, salas, invitar, notas, recompensas) pasan por `Lang.tr` con sus filas en `Content.luau`. Los servicios devuelven a los paneles mensajes con clave (`Lang.msg`: ruleta, taquilla, skins, tienda, títulos, logros, encargos, mejoras, roles de la noche) o frases fijas que el cliente traduce; los paneles los pasan por `Lang.resolve`. El efecto de las mejoras permanentes se compone al traducir (`perm.effect`). Quedan para T6 los textos de los prompts/carteles que crean los servidores (MallBuilder, Luni, Collector...).
 - Clases y ruleta, tienda (Robux), logros y bono VIP, encargos, títulos, bestiario, cosméticos y caja, mejoras, taquilla, invitar, rankings.
 
-**Fase T5: historia y ambiente** — [PENDIENTE]
+**Fase T5: historia y ambiente** — [PROGRAMADO, falta probar]
+> Hecho: las 12 notas del vigilante + la secreta (título, fecha, texto y anotación al margen) en `Content.luau`, mostradas con `Lang.tr` en NoteReader y NotesBook. Las pistas por radio ya iban en T3 y el tutorial en T1.
 - Las 12 notas del vigilante (con sus anotaciones al margen), pistas por radio de "Seguridad", tutorial. Traducción cuidada, manteniendo el tono.
 
 **Fase T6: textos del mundo 3D** — [PENDIENTE]

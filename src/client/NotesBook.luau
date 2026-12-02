@@ -66,10 +66,10 @@ local function refresh()
 		card.AutoButtonColor = has
 		local title = card:FindFirstChild("NoteTitle") :: TextLabel
 		local date = card:FindFirstChild("NoteDate") :: TextLabel
-		title.Text = if has then entry.Title else "???"
+		title.Text = if has then Lang.tr(entry.Title) else "???"
 		title.TextColor3 = if has then INK else COLORS.Dim
 		title.Font = if has then Enum.Font.IndieFlower else Enum.Font.GothamBold
-		date.Text = if has then entry.Date else string.format(Lang.tr("Página %d"), i)
+		date.Text = if has then Lang.tr(entry.Date) else string.format(Lang.tr("Página %d"), i)
 		date.TextColor3 = if has then INK else Color3.fromRGB(80, 82, 100)
 	end
 	local n, total = NotesBook.Count()
@@ -85,11 +85,11 @@ local function refresh()
 		secretCard.BackgroundColor3 = Color3.fromRGB(214, 200, 168) -- (otro papel: no es del diario)
 		secretCard.AutoButtonColor = true
 		local title = secretCard:FindFirstChild("NoteTitle") :: TextLabel
-		title.Text = entry.Title
+		title.Text = Lang.tr(entry.Title)
 		title.TextColor3 = INK
 		title.Font = Enum.Font.IndieFlower
 		local date = secretCard:FindFirstChild("NoteDate") :: TextLabel
-		date.Text = entry.Date
+		date.Text = Lang.tr(entry.Date)
 		date.TextColor3 = INK
 	end
 	local count = #Config.Notes.Order + (if hasSecret then 1 else 0)

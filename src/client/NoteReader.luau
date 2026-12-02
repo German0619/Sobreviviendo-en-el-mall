@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 
 local player = Players.LocalPlayer
@@ -229,7 +230,7 @@ function NoteReader.Show(id: string)
 		Name = "Date",
 		Position = UDim2.fromScale(0.5, 0.06),
 		Size = UDim2.fromScale(0.45, 0.05),
-		Text = entry.Date,
+		Text = Lang.tr(entry.Date),
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextTransparency = 0.25,
 		ZIndex = 5,
@@ -238,7 +239,7 @@ function NoteReader.Show(id: string)
 		Name = "Title",
 		Position = UDim2.fromScale(0.15, 0.115),
 		Size = UDim2.fromScale(0.75, 0.07),
-		Text = entry.Title,
+		Text = Lang.tr(entry.Title),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Font = Enum.Font.PermanentMarker,
 		TextTransparency = 0.12,
@@ -248,7 +249,7 @@ function NoteReader.Show(id: string)
 		Name = "Body",
 		Position = UDim2.fromScale(0.15, 0.2),
 		Size = UDim2.fromScale(0.78, 0.6),
-		Text = entry.Text,
+		Text = Lang.tr(entry.Text),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextTransparency = 0.08,
@@ -262,7 +263,7 @@ function NoteReader.Show(id: string)
 			Position = UDim2.fromScale(0.62, 0.86),
 			Size = UDim2.fromScale(0.62, 0.08),
 			Rotation = rng:NextNumber(-9, -4),
-			Text = entry.Margin,
+			Text = Lang.tr(entry.Margin),
 			TextColor3 = MARGIN_INK,
 			Font = Enum.Font.PatrickHand,
 			TextTransparency = 0.05,
