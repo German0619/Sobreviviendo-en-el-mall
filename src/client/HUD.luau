@@ -47,7 +47,7 @@ local EVENT_KIND_COLORS = {
 	Mixed = Color3.fromRGB(240, 190, 70),
 }
 local EVENT_SOUND = "rbxasset://sounds/electronicpingshort.wav"
-local FLOOR_NAMES = { "planta baja", "planta alta" }
+local FLOOR_KEYS = { "hud.floor.1", "hud.floor.2" }
 
 local PHASE_NAMES = {
 	Waiting = "Esperando jugadores",
@@ -469,9 +469,9 @@ local function build()
 		make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }),
 	})
 	UIKit.stroke(vitals, COLORS.Stroke, 1, 0.5)
-	bars.Health = makeBar(vitals, "♥", "VIDA", COLORS.Health, 1, true)
-	bars.Stamina = makeBar(vitals, "»", "ESTAMINA", COLORS.Stamina, 2)
-	bars.Battery = makeBar(vitals, "☀", "BATERÍA", COLORS.Battery, 3)
+	bars.Health = makeBar(vitals, "♥", Lang.t("hud.bar.health"), COLORS.Health, 1, true)
+	bars.Stamina = makeBar(vitals, "»", Lang.t("hud.bar.stamina"), COLORS.Stamina, 2)
+	bars.Battery = makeBar(vitals, "☀", Lang.t("hud.bar.battery"), COLORS.Battery, 3)
 
 	-- Derecha: tareas
 	missionsFrame = make("Frame", {
@@ -488,7 +488,7 @@ local function build()
 		TextSize = 16,
 		Font = Enum.Font.GothamBlack,
 		TextStrokeTransparency = 0.4,
-		Text = "TAREAS",
+		Text = Lang.t("hud.tasks"),
 		RichText = true,
 		Parent = missionsFrame,
 	})
@@ -532,7 +532,7 @@ local function build()
 		Size = UDim2.fromOffset(600, 50),
 		TextSize = 40,
 		TextColor3 = COLORS.Bad,
-		Text = "HAS CAÍDO",
+		Text = Lang.t("hud.dead.title"),
 		ZIndex = 6,
 		Parent = deadOverlay,
 	})
@@ -555,7 +555,7 @@ local function build()
 		Font = FONT,
 		TextSize = 18,
 		TextColor3 = COLORS.Text,
-		Text = "Revivir (Robux)",
+		Text = Lang.t("hud.revive.robux"),
 		Modal = true,
 		ZIndex = 7,
 		Parent = deadOverlay,
@@ -573,7 +573,7 @@ local function build()
 		Font = FONT,
 		TextSize = 18,
 		TextColor3 = COLORS.Text,
-		Text = "No revivir · ver a un compañero",
+		Text = Lang.t("hud.revive.spectate"),
 		Modal = true,
 		ZIndex = 7,
 		Parent = deadOverlay,
@@ -658,7 +658,7 @@ local function addMissionEntry(value: Instance)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextStrokeTransparency = 0.5,
 		TextColor3 = if isEvent then COLORS.Event else COLORS.Text,
-		Text = (if isEvent then "★ EVENTO · " else "") .. (value:GetAttribute("DisplayName") or "?"),
+		Text = (if isEvent then Lang.t("hud.eventPrefix") else "") .. (value:GetAttribute("DisplayName") or "?"),
 		Parent = frame,
 	})
 	local detail = text({
@@ -720,7 +720,7 @@ local function updateMissions(now: number)
 		local progress = value:GetAttribute("Progress")
 		local pay
 		if value:GetAttribute("Event") == true then
-			pay = "sin pago"
+			pay = Lang.t("hud.noPay")
 		else
 			local reward = value:GetAttribute("Reward") or 0
 			pay = if type(multiplier) == "number"
@@ -787,10 +787,10 @@ local function showResults(data)
 	end
 	local title
 	if data.GameOver then
-		title = "FIN DEL TURNO"
+		title = Lang.t("hud.results.gameOver")
 		resultsTitle.TextColor3 = COLORS.Bad
 	else
-		title = string.format("CAÍSTE EN LA NOCHE %d", data.Night)
+		title = Lang.t("hud.results.fell", { night = data.Night })
 		resultsTitle.TextColor3 = COLORS.Bad
 	end
 	resultsTitle.Text = title
@@ -800,17 +800,17 @@ local function showResults(data)
 		local goal = GameState.Folder:GetAttribute("MissionGoal") or 0
 		local done = math.min(GameState.Folder:GetAttribute("MissionsDone") or 0, goal)
 		resultsBody.Text = table.concat({
-			string.format("Todo el equipo cayó en la noche %d.", data.Night),
-			string.format("Tareas completadas: <b>%d/%d</b>", done, goal),
+			Lang.t("hud.results.teamFell", { night = data.Night }),
+			Lang.t("hud.results.tasks", { done = done, goal = goal }),
 			"",
-			"Sin pago esta noche.",
-			"Volviendo al lobby en breve...",
+			Lang.t("hud.results.noPay"),
+			Lang.t("hud.results.backToLobby"),
 		}, "\n")
 		resultsPanel.Visible = true
 		return
 	end
 
-	resultsBody.Text = "Volverás en la próxima noche."
+	resultsBody.Text = Lang.t("hud.results.nextNight")
 	resultsPanel.Visible = true
 end
 
@@ -867,7 +867,7 @@ local function update()
 	local chipPulse = false
 	if type(bossName) == "string" and phase == "Night" then
 		if state:GetAttribute("BossDefeated") == true then
-			eventLabel.Text = "✓ " .. UIKit.upper(bossName) .. " VENCIDO"
+			eventLabel.Text = Lang.t("hud.bossDefeated", { name = UIKit.upper(bossName) })
 			eventLabel.TextColor3 = COLORS.Good
 		else
 			chipPulse = true
@@ -885,8 +885,8 @@ local function update()
 		local floor = state:GetAttribute("EventFloor")
 		local eventEnds = state:GetAttribute("EventEndsAt") or 0
 		local textValue = UIKit.upper(eventName)
-		if type(floor) == "number" and FLOOR_NAMES[floor] then
-			textValue ..= " (" .. FLOOR_NAMES[floor] .. ")"
+		if type(floor) == "number" and FLOOR_KEYS[floor] then
+			textValue ..= " (" .. Lang.t(FLOOR_KEYS[floor]) .. ")"
 		end
 		local kind = state:GetAttribute("EventKind") or ""
 		if eventEnds > 0 then
@@ -927,15 +927,15 @@ local function update()
 	if weaponItem then
 		local weaponText = weaponItem.DisplayName
 		if weaponId == "UVFlashlight" then
-			weaponText ..= if player:GetAttribute("UVOn") == true then "  ·  UV encendida" else "  ·  UV apagada"
+			weaponText ..= "  ·  " .. Lang.t(if player:GetAttribute("UVOn") == true then "hud.weapon.uvOn" else "hud.weapon.uvOff")
 		else
 			local uses = player:GetAttribute("WeaponUses") or -1
 			if uses >= 0 then
-				weaponText ..= string.format("  ·  %d usos", uses)
+				weaponText ..= "  ·  " .. Lang.t("hud.weapon.uses", { n = uses })
 			end
 		end
 		local readyIn = (player:GetAttribute("WeaponReadyAt") or 0) - now
-		weaponText ..= if readyIn > 0.05 then string.format("  ·  %d s", math.ceil(readyIn)) else "  ·  lista"
+		weaponText ..= if readyIn > 0.05 then string.format("  ·  %d s", math.ceil(readyIn)) else "  ·  " .. Lang.t("hud.weapon.ready")
 		-- Las demas armas que lleva (cada una en su casilla de la mochila)
 		local list = player:GetAttribute("Weapons")
 		local count = if type(list) == "string" then #string.split(list, ",") else 1
@@ -970,7 +970,7 @@ local function update()
 		local hex = if s.Effect.Positive then "#6EDC82" else "#EB6464"
 		table.insert(parts, string.format('<font color="%s">%s %ds</font>', hex, s.Effect.DisplayName, math.ceil(s.Remaining)))
 	end
-	sodaLabel.Text = if #parts > 0 then "Sodas: " .. table.concat(parts, "  ·  ") else ""
+	sodaLabel.Text = if #parts > 0 then Lang.t("hud.sodas") .. table.concat(parts, "  ·  ") else ""
 
 	moneyLabel.Text = Util.formatMoney(player:GetAttribute("Money") or 0)
 	diamondsLabel.Text = string.format("◆ %d", player:GetAttribute("Diamonds") or 0)
@@ -989,7 +989,7 @@ local function update()
 	bars.Stamina.Set(
 		stamina / maxStamina,
 		string.format("%d%%", math.floor(stamina / maxStamina * 100)),
-		if exhausted then "AGOTADO" else "ESTAMINA"
+		if exhausted then Lang.t("hud.bar.exhausted") else Lang.t("hud.bar.stamina")
 	)
 	bars.Stamina.Fill.BackgroundColor3 = if exhausted then COLORS.Bad else COLORS.Stamina
 	bars.Stamina.Low = exhausted
@@ -1031,28 +1031,28 @@ local function update()
 		local dark = state:GetAttribute("Dark_" .. key) == true
 		if state:GetAttribute("Ambient_" .. key) == true then
 			-- Zona de servicio: oscura siempre (no es un apagon)
-			zoneText = zoneName .. "  ·  SIN LUZ: enciende la linterna"
+			zoneText = zoneName .. "  ·  " .. Lang.t("hud.zone.noLightService")
 		else
-			zoneText = if dark then zoneName .. "  ·  SIN LUZ" else zoneName
+			zoneText = if dark then zoneName .. "  ·  " .. Lang.t("hud.zone.noLight") else zoneName
 		end
 		zoneBad = dark
 	end
 	-- Fumigando (pase Fumigador): no te muevas
 	local fumigateEnds = player:GetAttribute("FumigateEndsAt")
 	if type(fumigateEnds) == "number" and fumigateEnds > now then
-		local text = string.format('<font color="#8CFF8C">FUMIGANDO %.1fs · no te muevas</font>', fumigateEnds - now)
+		local text = Lang.t("hud.fumigating", { s = string.format("%.1f", fumigateEnds - now) })
 		zoneText = if zoneText ~= "" then zoneText .. "  ·  " .. text else text
 	end
 	-- Escudo al revivir pagando: los enemigos te ignoran (ReviveService)
 	local protectedUntil = player:GetAttribute("ProtectedUntil")
 	if type(protectedUntil) == "number" and protectedUntil > now then
-		local shieldText = string.format('<font color="#8CD2FF">PROTEGIDO %ds</font>', math.ceil(protectedUntil - now))
+		local shieldText = Lang.t("hud.protected", { s = math.ceil(protectedUntil - now) })
 		zoneText = if zoneText ~= "" then zoneText .. "  ·  " .. shieldText else shieldText
 	end
 	-- Olor de derrame: el Rastro te sigue (Tracker)
 	local scentUntil = player:GetAttribute("ScentUntil")
 	if type(scentUntil) == "number" and scentUntil > now then
-		local scentText = string.format("OLOR A DERRAME %ds", math.ceil(scentUntil - now))
+		local scentText = Lang.t("hud.scent", { s = math.ceil(scentUntil - now) })
 		zoneText = if zoneText ~= "" then zoneText .. "  ·  " .. scentText else scentText
 		zoneBad = true
 	end
@@ -1064,7 +1064,7 @@ local function update()
 	local goal = state:GetAttribute("MissionGoal") or 0
 	if phase == "Night" and goal > 0 then
 		local done = math.min(state:GetAttribute("MissionsDone") or 0, goal)
-		missionsTitle.Text = string.format('TAREAS DEL EQUIPO  <font color="#FFC850">%d/%d</font>', done, goal)
+		missionsTitle.Text = Lang.t("hud.teamTasks", { done = done, goal = goal })
 		goalFill.Parent.Visible = true
 		if goalFill:GetAttribute("Ratio") ~= done / goal then
 			goalFill:SetAttribute("Ratio", done / goal)
@@ -1072,7 +1072,7 @@ local function update()
 			goalFill.BackgroundColor3 = if done >= goal then COLORS.Good else COLORS.Accent
 		end
 	else
-		missionsTitle.Text = "TAREAS"
+		missionsTitle.Text = Lang.t("hud.tasks")
 		goalFill.Parent.Visible = false
 	end
 
@@ -1086,15 +1086,15 @@ local function update()
 		local wipeAt = state:GetAttribute("WipeAt")
 		local nightmareRun = state:GetAttribute("Nightmare") == true -- (sin revivir pagando)
 		reviveButton.Visible = downed and not nightmareRun
-		reviveButton.Text = if tokens > 0 then string.format("Revivir (ficha, tienes %d)", tokens) else "Revivir (Robux)"
+		reviveButton.Text = if tokens > 0 then Lang.t("hud.revive.token", { n = tokens }) else Lang.t("hud.revive.robux")
 		if type(wipeAt) == "number" then
-			deadSubtitle.Text = string.format("Todo el equipo cayó. %d s para revivir.", math.max(0, math.ceil(wipeAt - now)))
+			deadSubtitle.Text = Lang.t("hud.dead.wipe", { s = math.max(0, math.ceil(wipeAt - now)) })
 			deadSubtitle.TextColor3 = COLORS.Bad
 		elseif nightmareRun then
-			deadSubtitle.Text = "☠ Pesadilla: solo un Médico puede revivirte. Si no, volverás en la próxima noche."
+			deadSubtitle.Text = Lang.t("hud.dead.nightmare")
 			deadSubtitle.TextColor3 = COLORS.Text
 		else
-			deadSubtitle.Text = "Un Médico puede revivirte gratis, o con Robux. Si no, volverás en la próxima noche."
+			deadSubtitle.Text = Lang.t("hud.dead.medic")
 			deadSubtitle.TextColor3 = COLORS.Text
 		end
 	end

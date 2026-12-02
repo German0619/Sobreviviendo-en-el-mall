@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local GameState = require(Shared.GameState)
 local UIKit = require(script.Parent.UIKit)
 
@@ -168,7 +169,7 @@ function BossAlert.Start()
 	folder:GetAttributeChangedSignal("BossDefeated"):Connect(function()
 		if folder:GetAttribute("BossDefeated") == true then
 			stopMusic()
-			show("JEFE VENCIDO", "Completen las tareas para terminar el turno.", Color3.fromRGB(100, 220, 130), 4)
+			show(Lang.t("boss.defeated"), Lang.t("boss.defeatedHint"), Color3.fromRGB(100, 220, 130), 4)
 		end
 	end)
 end

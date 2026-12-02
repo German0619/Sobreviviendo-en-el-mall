@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 
@@ -130,11 +131,11 @@ function PadUI.Start()
 	-- Elegir tipo de sala
 	------------------------------------------------------------------
 	local choose = panel(gui, "Choose")
-	textLabel(choose, "Title", UDim2.fromScale(0.9, 0.2), UDim2.fromScale(0.05, 0.07), 24).Text = "Crear sala"
+	textLabel(choose, "Title", UDim2.fromScale(0.9, 0.2), UDim2.fromScale(0.05, 0.07), 24).Text = Lang.t("pad.create")
 	local choosing = false
 	local chooseEndsAt = 0
-	local publicButton = button(choose, "Public", "🌐 Pública", COLORS.Public, UDim2.fromScale(0.43, 0.36), UDim2.fromScale(0.05, 0.32))
-	local friendsButton = button(choose, "Friends", "🔒 Solo amigos", COLORS.Friends, UDim2.fromScale(0.43, 0.36), UDim2.fromScale(0.52, 0.32))
+	local publicButton = button(choose, "Public", Lang.t("pad.public"), COLORS.Public, UDim2.fromScale(0.43, 0.36), UDim2.fromScale(0.05, 0.32))
+	local friendsButton = button(choose, "Friends", Lang.t("pad.friends"), COLORS.Friends, UDim2.fromScale(0.43, 0.36), UDim2.fromScale(0.52, 0.32))
 	local chooseHint = textLabel(choose, "Hint", UDim2.fromScale(0.9, 0.16), UDim2.fromScale(0.05, 0.76), 15, COLORS.Dim)
 
 	local function pick(isPublic: boolean)
@@ -166,11 +167,11 @@ function PadUI.Start()
 	local room = panel(gui, "Room")
 	local roomTitle = textLabel(room, "Title", UDim2.fromScale(0.9, 0.2), UDim2.fromScale(0.05, 0.06), 22)
 	local roomInfo = textLabel(room, "Info", UDim2.fromScale(0.9, 0.16), UDim2.fromScale(0.05, 0.28), 17, COLORS.Dim)
-	local startButton = button(room, "Start", "INICIAR PARTIDA", COLORS.Start, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(0.2, 0.47))
+	local startButton = button(room, "Start", Lang.t("pad.start"), COLORS.Start, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(0.2, 0.47))
 	local roomHint = textLabel(room, "Hint", UDim2.fromScale(0.9, 0.14), UDim2.fromScale(0.05, 0.81), 14, COLORS.Dim)
-	roomHint.Text = "Salta para salir de la sala"
+	roomHint.Text = Lang.t("pad.jumpToLeave")
 	-- Modo pesadilla (solo el anfitrion; Config.Nightmare)
-	local nightmareButton = button(room, "Nightmare", "☠ Pesadilla: no", COLORS.Locked, UDim2.fromScale(0.34, 0.2), UDim2.fromScale(0.63, 0.05))
+	local nightmareButton = button(room, "Nightmare", Lang.t("pad.nightmare.off"), COLORS.Locked, UDim2.fromScale(0.34, 0.2), UDim2.fromScale(0.63, 0.05))
 	local toggling = false
 	nightmareButton.Activated:Connect(function()
 		if toggling then
@@ -180,10 +181,10 @@ function PadUI.Start()
 		task.spawn(function()
 			local ok, message = Remotes.func("RequestToggleNightmare"):InvokeServer()
 			toggling = false
-			if not ok and type(message) == "string" and message ~= "" then
-				roomHint.Text = message
+			if not ok and message ~= nil and message ~= "" then
+				roomHint.Text = Lang.resolve(message)
 				task.delay(4, function()
-					roomHint.Text = "Salta para salir de la sala"
+					roomHint.Text = Lang.t("pad.jumpToLeave")
 				end)
 			end
 		end)
@@ -224,7 +225,7 @@ function PadUI.Start()
 			-- Panel de eleccion: cuenta atras hasta que se crea publica sola
 			if choosing then
 				local left = math.max(0, math.ceil(chooseEndsAt - os.clock()))
-				chooseHint.Text = string.format("Salta para salir · pública en %d s", left)
+				chooseHint.Text = Lang.t("pad.chooseHint", { s = left })
 			end
 
 			local padId = player:GetAttribute("PadId")
@@ -235,18 +236,17 @@ function PadUI.Start()
 				local count = model:GetAttribute("Count") or 0
 				local max = model:GetAttribute("Max") or Config.MaxPlayersPerRoom
 				local nightmare = model:GetAttribute("Nightmare") == true
-				roomTitle.Text = string.format(
-					"Sala de %s  %s%s",
-					tostring(model:GetAttribute("HostName") or "?"),
-					if isPublic then "🌐" else "🔒",
-					if nightmare then "  ☠" else ""
-				)
+				roomTitle.Text = Lang.t("pad.roomOf", {
+					host = tostring(model:GetAttribute("HostName") or "?"),
+					icon = if isPublic then "🌐" else "🔒",
+					skull = if nightmare then "  ☠" else "",
+				})
 				if state == "Starting" then
-					roomInfo.Text = string.format("%d/%d jugadores · ¡viajando al mall!", count, max)
+					roomInfo.Text = Lang.t("pad.info.traveling", { count = count, max = max })
 				else
 					local startsAt = model:GetAttribute("StartsAt") or 0
 					local left = math.max(0, math.ceil(startsAt - Workspace:GetServerTimeNow()))
-					roomInfo.Text = string.format("%d/%d jugadores · empieza en %d s", count, max, left)
+					roomInfo.Text = Lang.t("pad.info.starts", { count = count, max = max, s = left })
 				end
 				local isHost = model:GetAttribute("HostUserId") == player.UserId
 				startButton.Visible = isHost and state == "Open"
@@ -254,13 +254,13 @@ function PadUI.Start()
 				nightmareButton.Visible = isHost and state == "Open"
 				roomTitle.Size = if nightmareButton.Visible then UDim2.fromScale(0.56, 0.2) else UDim2.fromScale(0.9, 0.2)
 				if nightmare then
-					nightmareButton.Text = "☠ PESADILLA: SÍ"
+					nightmareButton.Text = Lang.t("pad.nightmare.on")
 					nightmareButton.BackgroundColor3 = COLORS.Nightmare
 				elseif model:GetAttribute("NightmareUnlocked") == true then
-					nightmareButton.Text = "☠ Pesadilla: no"
+					nightmareButton.Text = Lang.t("pad.nightmare.off")
 					nightmareButton.BackgroundColor3 = COLORS.Locked
 				else
-					nightmareButton.Text = string.format("🔒 Pesadilla (noche %d)", Config.Nightmare.UnlockNight)
+					nightmareButton.Text = Lang.t("pad.nightmare.locked", { night = Config.Nightmare.UnlockNight })
 					nightmareButton.BackgroundColor3 = COLORS.Locked
 				end
 				roomHint.Position = if startButton.Visible then UDim2.fromScale(0.05, 0.81) else UDim2.fromScale(0.05, 0.6)

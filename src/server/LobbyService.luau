@@ -26,6 +26,7 @@ local TextService = game:GetService("TextService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local DataService = require(script.Parent.DataService)
@@ -209,10 +210,10 @@ end
 -- API
 ----------------------------------------------------------------------
 
-function LobbyService.LeaveRoom(player: Player): (boolean, string)
+function LobbyService.LeaveRoom(player: Player): (boolean, any)
 	local id = partyOf[player]
 	if not id then
-		return false, "No estás en ninguna sala."
+		return false, Lang.msg("room.notIn")
 	end
 	setParty(player, nil)
 
@@ -242,15 +243,15 @@ function LobbyService.LeaveRoom(player: Player): (boolean, string)
 		end
 	end
 	cachedAt = -math.huge
-	return true, "Saliste de la sala."
+	return true, Lang.msg("room.left")
 end
 
-function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (boolean, string)
+function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (boolean, any)
 	if not DataService.GetData(player) then
-		return false, "Tus datos aún se están cargando."
+		return false, Lang.msg("room.dataLoading")
 	end
 	if Config.Places.MallPlaceId == 0 and not RunService:IsStudio() then
-		return false, "Falta el ID del place del mall (Config.Places.MallPlaceId)."
+		return false, Lang.msg("room.noMallId")
 	end
 	if partyOf[player] then
 		LobbyService.LeaveRoom(player)
@@ -266,7 +267,7 @@ function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (
 		end)
 		if not ok or type(a) ~= "string" or type(b) ~= "string" then
 			warn("[LobbyService] ReserveServer:", a)
-			return false, "No se pudo crear la sala. Inténtalo de nuevo."
+			return false, Lang.msg("room.createFailed")
 		end
 		accessCode, privateServerId = a, b
 	end
@@ -280,7 +281,7 @@ function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (
 		end
 	end
 	if not code then
-		return false, "No se pudo generar un código. Inténtalo de nuevo."
+		return false, Lang.msg("room.codeFailed")
 	end
 
 	local now = os.time()
@@ -301,36 +302,36 @@ function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (
 		UpdatedAt = now,
 	}
 	if not Rooms.Set(room, RoomsConfig.InitialExpiration) or not Rooms.SetCode(code, room.Id, RoomsConfig.InitialExpiration) then
-		return false, "El servicio de salas no responde. Inténtalo en un momento."
+		return false, Lang.msg("room.serviceDown")
 	end
 	setParty(player, room.Id)
 	push(player, room)
 	cachedAt = -math.huge
-	return true, "Sala creada. Código: " .. code
+	return true, Lang.msg("room.created", { code = code })
 end
 
 -- Empieza la partida: la sala pasa a "Starting" y todos viajan.
 -- byPlayer = nil cuando se inicia sola por estar llena.
-local function startRoom(id: string, byPlayer: Player?): (boolean, string)
+local function startRoom(id: string, byPlayer: Player?): (boolean, any)
 	if RunService:IsStudio() then
-		return false, "Los teleports no funcionan en Studio. Publica el juego y pruébalo desde Roblox."
+		return false, Lang.msg("room.noTeleportStudio")
 	end
 	if Config.Places.MallPlaceId == 0 then
-		return false, "Falta el ID del place del mall (Config.Places.MallPlaceId)."
+		return false, Lang.msg("room.noMallId")
 	end
-	local reason: string? = nil
+	local reason: any = nil
 	local room = Rooms.Update(id, function(old)
 		reason = nil
 		if not old then
-			reason = "La sala ya no existe."
+			reason = Lang.msg("room.gone")
 			return nil
 		end
 		if old.State ~= "Open" then
-			reason = "La partida ya está empezando."
+			reason = Lang.msg("room.alreadyStarting")
 			return nil
 		end
 		if byPlayer and old.HostUserId ~= byPlayer.UserId then
-			reason = "Solo el anfitrión puede iniciar la partida."
+			reason = Lang.msg("room.hostOnlyStart")
 			return nil
 		end
 		old.State = "Starting"
@@ -338,49 +339,49 @@ local function startRoom(id: string, byPlayer: Player?): (boolean, string)
 		return old
 	end, RoomsConfig.InitialExpiration)
 	if not room then
-		return false, reason or "No se pudo iniciar. Inténtalo de nuevo."
+		return false, reason or Lang.msg("room.startFailed")
 	end
 	cachedAt = -math.huge
 	dispatch(room) -- los de este servidor salen ya; los demas lobbies lo ven en su revision
-	return true, "¡Empieza la partida! Viajando al mall..."
+	return true, Lang.msg("room.starting")
 end
 
-function LobbyService.StartRoom(player: Player): (boolean, string)
+function LobbyService.StartRoom(player: Player): (boolean, any)
 	local id = partyOf[player]
 	if not id then
-		return false, "No estás en ninguna sala."
+		return false, Lang.msg("room.notIn")
 	end
 	return startRoom(id, player)
 end
 
-local function joinRoom(player: Player, id: string, requirePublic: boolean): (boolean, string)
+local function joinRoom(player: Player, id: string, requirePublic: boolean): (boolean, any)
 	if not DataService.GetData(player) then
-		return false, "Tus datos aún se están cargando."
+		return false, Lang.msg("room.dataLoading")
 	end
 	if partyOf[player] == id then
-		return false, "Ya estás en esta sala."
+		return false, Lang.msg("room.alreadyIn")
 	end
 	if partyOf[player] then
 		LobbyService.LeaveRoom(player)
 	end
 
-	local reason: string? = nil
+	local reason: any = nil
 	local vip = PassService.Owns(player, "VIP")
 	local room = Rooms.Update(id, function(old)
 		reason = nil
 		if not old or (requirePublic and not old.Public) then
-			reason = "La sala ya no existe."
+			reason = Lang.msg("room.gone")
 			return nil
 		end
 		if old.State ~= "Open" then
-			reason = "La partida de esa sala ya empezó."
+			reason = Lang.msg("room.alreadyStarted")
 			return nil
 		end
 		if Rooms.FindMember(old, player.UserId) then
 			return old -- ya estaba (p. ej. desde otro servidor)
 		end
 		if #old.Members >= old.Max then
-			reason = "La sala está llena."
+			reason = Lang.msg("room.full")
 			return nil
 		end
 		table.insert(old.Members, { UserId = player.UserId, Name = player.DisplayName, VIP = vip })
@@ -388,7 +389,7 @@ local function joinRoom(player: Player, id: string, requirePublic: boolean): (bo
 		return old
 	end, RoomsConfig.InitialExpiration)
 	if not room then
-		return false, reason or "No se pudo entrar a la sala."
+		return false, reason or Lang.msg("room.joinFailed")
 	end
 
 	setParty(player, id)
@@ -399,12 +400,12 @@ local function joinRoom(player: Player, id: string, requirePublic: boolean): (bo
 	if #room.Members >= room.Max and not RunService:IsStudio() then
 		startRoom(id, nil)
 	end
-	return true, "Entraste a " .. room.Name .. "."
+	return true, Lang.msg("room.joined", { name = room.Name })
 end
 
-function LobbyService.JoinRoom(player: Player, roomId: any): (boolean, string)
+function LobbyService.JoinRoom(player: Player, roomId: any): (boolean, any)
 	if type(roomId) ~= "string" or #roomId > 128 then
-		return false, "Sala inválida."
+		return false, Lang.msg("room.invalid")
 	end
 	-- Por id solo se entra a salas publicas (las privadas, con su codigo)
 	return joinRoom(player, roomId, true)
@@ -412,7 +413,7 @@ end
 
 -- Para PadService (servidor, de confianza): entra por id aunque la sala sea
 -- "solo amigos" (PadService ya comprobo la amistad con el anfitrion).
-function LobbyService.JoinRoomById(player: Player, roomId: string): (boolean, string)
+function LobbyService.JoinRoomById(player: Player, roomId: string): (boolean, any)
 	return joinRoom(player, roomId, false)
 end
 
@@ -435,18 +436,18 @@ function LobbyService.SetNightmare(roomId: string, on: boolean): boolean
 	return room ~= nil
 end
 
-function LobbyService.StartById(roomId: string): (boolean, string)
+function LobbyService.StartById(roomId: string): (boolean, any)
 	return startRoom(roomId, nil)
 end
 
-function LobbyService.JoinByCode(player: Player, rawCode: any): (boolean, string)
+function LobbyService.JoinByCode(player: Player, rawCode: any): (boolean, any)
 	local code = Rooms.NormalizeCode(rawCode)
 	if not code then
-		return false, string.format("El código tiene %d letras o números.", RoomsConfig.CodeLength)
+		return false, Lang.msg("room.codeLength", { n = RoomsConfig.CodeLength })
 	end
 	local roomId = Rooms.GetIdByCode(code)
 	if not roomId then
-		return false, "No hay ninguna sala con ese código."
+		return false, Lang.msg("room.noCode")
 	end
 	return joinRoom(player, roomId, false)
 end

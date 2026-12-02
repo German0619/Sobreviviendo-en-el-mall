@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 
 local NativeUI = require(script.Parent.NativeUI)
@@ -45,7 +46,7 @@ end
 local function fillKeys(text: string): string
 	return (string.gsub(text, "{(%w+)}", function(action)
 		local tag = InputHints.Tag(action)
-		return if tag == "" then "(con su botón)" else tag
+		return if tag == "" then Lang.t("tutorial.touchKey") else tag
 	end))
 end
 
@@ -95,7 +96,7 @@ local function build()
 	})
 
 	skipButton = NativeUI.button(card, "Skip", UDim2.new(0.36, 0, 0.17, 0), UDim2.new(0.62, -8, 0.8, -6), COLORS.Off, 13)
-	skipButton.Text = "Saltar tutorial"
+	skipButton.Text = Lang.t("tutorial.skip")
 	skipButton.Activated:Connect(function()
 		Remotes.event("TutorialSkip"):FireServer()
 		gui.Enabled = false
@@ -112,9 +113,9 @@ local function refresh()
 	end
 	local wasHidden = not gui.Enabled
 	gui.Enabled = true
-	counterLabel.Text = string.format("PRIMERA NOCHE  ·  %d/%d", index, #Config.Tutorial.Steps)
-	titleLabel.Text = step.Title
-	bodyLabel.Text = fillKeys(step.Text)
+	counterLabel.Text = Lang.t("tutorial.counter", { n = index, total = #Config.Tutorial.Steps })
+	titleLabel.Text = Lang.t("tutorial." .. step.Id .. ".title")
+	bodyLabel.Text = fillKeys(Lang.t("tutorial." .. step.Id .. ".text"))
 	checkLabel.Visible = player:GetAttribute("TutorialStepDone") == stepId
 	skipButton.Visible = index < #Config.Tutorial.Steps -- (el ultimo se va solo)
 	if wasHidden then

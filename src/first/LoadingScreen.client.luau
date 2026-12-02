@@ -23,32 +23,109 @@ local DIM = Color3.fromRGB(150, 150, 165)
 local MIN_SECONDS = 2.5 -- se ve al menos esto (no parpadea si todo carga al instante)
 local MAX_SECONDS = 45 -- por si algo no llega nunca
 
-local TIPS = {
-	"El Maniquí solo se mueve cuando no lo miras.",
-	"Si un compañero se te acerca raro, alúmbralo: el Eco copia caras.",
-	"Limpia los derrames: el Rastro los huele y te sigue.",
-	"Cada tarea que caduca hace más rápidos a todos los enemigos.",
-	"Si dejáis caducar 3 tareas, La Garra atrapa a quien menos haya hecho.",
-	"La Estatua solo se detiene con la luz de una bengala.",
-	"Probadores, casilleros y armarios: escóndete y aguanta la respiración.",
-	"El Ala Sur está en obras y a oscuras. Lleva batería de sobra.",
-	"No mires fijamente el Globo: su estallido atrae a los enemigos.",
-	"Las Polillas se comen la batería de tu linterna. Apágala.",
-	"Si una tarea no está en tu lista, es la Megafonía mintiendo.",
-	"Cumplan la cuota antes de las 6 AM o empezarán las horas extra.",
-	"Cada 5 noches llega un jefe. Desde la 25, de dos en dos.",
-	"El Cazador va a por el que está más solo. No te separes.",
-	"Si oyes ruido en las rejillas del techo, camina: no corras.",
-	"El Cajero roba billetes. Atúrdelo antes de que escape.",
+-- Textos en los tres idiomas (autonomo: no puede usar shared/Lang, aun no ha llegado).
+-- Idioma: el de la cuenta (LocaleId); en Studio, Config.Debug.StudioLocale (ver applyStudioLocale).
+local TEXTS = {
+	es = {
+		subtitle = "SOBREVIVIENDO EN EL CENTRO COMERCIAL",
+		tipTitle = "CONSEJO",
+		tips = {
+			"El Maniquí solo se mueve cuando no lo miras.",
+			"Si un compañero se te acerca raro, alúmbralo: el Eco copia caras.",
+			"Limpia los derrames: el Rastro los huele y te sigue.",
+			"Cada tarea que caduca hace más rápidos a todos los enemigos.",
+			"Si dejáis caducar 3 tareas, La Garra atrapa a quien menos haya hecho.",
+			"La Estatua solo se detiene con la luz de una bengala.",
+			"Probadores, casilleros y armarios: escóndete y aguanta la respiración.",
+			"El Ala Sur está en obras y a oscuras. Lleva batería de sobra.",
+			"No mires fijamente el Globo: su estallido atrae a los enemigos.",
+			"Las Polillas se comen la batería de tu linterna. Apágala.",
+			"Si una tarea no está en tu lista, es la Megafonía mintiendo.",
+			"Cumplan la cuota antes de las 6 AM o empezarán las horas extra.",
+			"Cada 5 noches llega un jefe. Desde la 25, de dos en dos.",
+			"El Cazador va a por el que está más solo. No te separes.",
+			"Si oyes ruido en las rejillas del techo, camina: no corras.",
+			"El Cajero roba billetes. Atúrdelo antes de que escape.",
+		},
+		steps = {
+			"Abriendo las puertas de Plaza Luna...",
+			"Encendiendo las luces de emergencia...",
+			"Despertando a los maniquíes...",
+			"Buscando tu tarjeta de empleado...",
+			"Casi listo. No te separes del grupo.",
+		},
+	},
+	en = {
+		subtitle = "SURVIVING THE SHOPPING MALL",
+		tipTitle = "TIP",
+		tips = {
+			"The Mannequin only moves when you're not looking at it.",
+			"If a teammate acts strange around you, shine a light on them: the Echo copies faces.",
+			"Clean up spills: the Tracker smells them and follows you.",
+			"Every task that expires makes all enemies faster.",
+			"If you let 3 tasks expire, the Claw grabs whoever has done the least.",
+			"The Statue only stops in the light of a flare.",
+			"Fitting rooms, lockers and wardrobes: hide and hold your breath.",
+			"The South Wing is under renovation and dark. Bring extra battery.",
+			"Don't stare at the Balloon: its burst attracts enemies.",
+			"Moths eat your flashlight's battery. Turn it off.",
+			"If a task isn't on your list, it's the PA system lying.",
+			"Meet the quota before 6 AM or overtime begins.",
+			"A boss arrives every 5 nights. From night 25, they come in pairs.",
+			"The Hunter goes after whoever is most alone. Stay together.",
+			"If you hear noise in the ceiling vents, walk: don't run.",
+			"The Cashier steals bills. Stun him before he escapes.",
+		},
+		steps = {
+			"Opening the doors of Plaza Luna...",
+			"Turning on the emergency lights...",
+			"Waking up the mannequins...",
+			"Looking for your employee badge...",
+			"Almost ready. Stay with the group.",
+		},
+	},
+	pt = {
+		subtitle = "SOBREVIVENDO NO SHOPPING",
+		tipTitle = "DICA",
+		tips = {
+			"O Manequim só se mexe quando você não está olhando.",
+			"Se um colega agir de forma estranha perto de você, ilumine-o: o Eco copia rostos.",
+			"Limpe os derramamentos: o Rastro sente o cheiro e te segue.",
+			"Cada tarefa que expira deixa todos os inimigos mais rápidos.",
+			"Se deixarem 3 tarefas expirarem, a Garra pega quem fez menos.",
+			"A Estátua só para com a luz de um sinalizador.",
+			"Provadores, armários e guarda-roupas: esconda-se e prenda a respiração.",
+			"A Ala Sul está em obras e no escuro. Leve bateria de sobra.",
+			"Não encare o Balão: o estouro dele atrai inimigos.",
+			"As Mariposas comem a bateria da sua lanterna. Desligue-a.",
+			"Se uma tarefa não está na sua lista, é o Alto-falante mentindo.",
+			"Cumpram a meta antes das 6 AM ou começará a hora extra.",
+			"A cada 5 noites chega um chefe. A partir da 25, de dois em dois.",
+			"O Caçador vai atrás de quem está mais sozinho. Não se separe.",
+			"Se ouvir barulho nas grades do teto, ande: não corra.",
+			"O Caixa rouba notas. Atordoe-o antes que ele fuja.",
+		},
+		steps = {
+			"Abrindo as portas da Plaza Luna...",
+			"Acendendo as luzes de emergência...",
+			"Acordando os manequins...",
+			"Procurando seu crachá de funcionário...",
+			"Quase pronto. Fique com o grupo.",
+		},
+	},
 }
 
-local STEPS = {
-	"Abriendo las puertas de Plaza Luna...",
-	"Encendiendo las luces de emergencia...",
-	"Despertando a los maniquíes...",
-	"Buscando tu tarjeta de empleado...",
-	"Casi listo. No te separes del grupo.",
-}
+local function languageOf(locale: string): string
+	local code = string.lower(string.sub(locale, 1, 2))
+	if code == "es" or code == "pt" then
+		return code
+	end
+	return "en"
+end
+
+local current = TEXTS[languageOf(player.LocaleId)]
+local TIPS = current.tips
+local STEPS = current.steps
 
 ----------------------------------------------------------------------
 -- Interfaz (la misma para la carga y para el viaje entre places)
@@ -139,7 +216,7 @@ local function buildGui(): ScreenGui
 		Size = UDim2.fromScale(0.9, 0.14),
 		Font = Enum.Font.GothamBold,
 		TextColor3 = Color3.fromRGB(200, 200, 212),
-		Text = "SOBREVIVIENDO EN EL CENTRO COMERCIAL",
+		Text = current.subtitle,
 	}, logo)
 
 	-- Consejo
@@ -150,7 +227,7 @@ local function buildGui(): ScreenGui
 		Size = UDim2.fromScale(0.7, 0.11),
 		BackgroundTransparency = 1,
 	}, root)
-	text({ Name = "TipTitle", Size = UDim2.fromScale(1, 0.32), Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = "CONSEJO" }, tipBox)
+	text({ Name = "TipTitle", Size = UDim2.fromScale(1, 0.32), Font = Enum.Font.GothamBlack, TextColor3 = GOLD, Text = current.tipTitle }, tipBox)
 	text({ Name = "Tip", Position = UDim2.fromScale(0, 0.38), Size = UDim2.fromScale(1, 0.55), TextColor3 = Color3.fromRGB(215, 215, 225), Text = TIPS[1] }, tipBox)
 
 	-- Barra de progreso y paso actual

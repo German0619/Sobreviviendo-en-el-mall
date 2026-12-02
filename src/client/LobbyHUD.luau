@@ -128,11 +128,11 @@ local function buildDiamondCounter(gui: ScreenGui)
 end
 
 local SIDE_BUTTONS = {
-	{ Id = "Shop", Icon = "🛒", Text = "TIENDA" },
-	{ Id = "Achievements", Icon = "🏆", Text = "LOGROS" },
-	{ Id = "Quests", Icon = "📋", Text = "ENCARGOS" }, -- diarios y semanales (QuestsPanel)
-	{ Id = "Bestiary", Icon = "📖", Text = "BESTIARIO" }, -- entidades encontradas en el mall
-	{ Id = "Invite", Icon = "👥", Text = "INVITAR" }, -- invitacion de Roblox con premio (InvitePrompt)
+	{ Id = "Shop", Icon = "🛒", Text = "lobby.btn.shop" },
+	{ Id = "Achievements", Icon = "🏆", Text = "lobby.btn.achievements" },
+	{ Id = "Quests", Icon = "📋", Text = "lobby.btn.quests" }, -- diarios y semanales (QuestsPanel)
+	{ Id = "Bestiary", Icon = "📖", Text = "lobby.btn.bestiary" }, -- entidades encontradas en el mall
+	{ Id = "Invite", Icon = "👥", Text = "lobby.btn.invite" }, -- invitacion de Roblox con premio (InvitePrompt)
 	-- Sin boton de salas: se entra subiendose a un cuadro de la plaza (PadUI).
 }
 
@@ -175,7 +175,7 @@ local function buildSideButtons(gui: ScreenGui)
 		limits.Parent = button
 
 		label(button, def.Icon, UDim2.fromScale(0.8, 0.5), UDim2.fromScale(0.1, 0.08), 40)
-		label(button, def.Text, UDim2.fromScale(0.9, 0.24), UDim2.fromScale(0.05, 0.66), 16)
+		label(button, Lang.t(def.Text), UDim2.fromScale(0.9, 0.24), UDim2.fromScale(0.05, 0.66), 16)
 
 		-- Aviso "!" (lo enciende la Fase 5 con el atributo HasClaimable del boton)
 		local badge = Instance.new("TextLabel")

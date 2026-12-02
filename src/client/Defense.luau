@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Tags = require(Shared.Tags)
 local Remotes = require(Shared.Remotes)
 local UIKit = require(script.Parent.UIKit)
@@ -306,7 +307,7 @@ local function cooldownText(action: string, name: string, readyAt: number, now: 
 	elseif blockedReason then
 		return string.format('<font color="#E65050">%s  (%s)</font>', label, blockedReason)
 	end
-	return string.format('<font color="#5AD278">%s  listo</font>', label)
+	return string.format('<font color="#5AD278">%s  %s</font>', label, Lang.t("defense.ready"))
 end
 
 local function update()
@@ -322,10 +323,10 @@ local function update()
 		local cost = Config.Defense.Flash.BatteryCost * (player:GetAttribute("Perk_FlashCostMultiplier") or 1)
 		local battery = player:GetAttribute("Battery") or 0
 		local parts = {
-			cooldownText("Flash", "Destello", player:GetAttribute("FlashReadyAt") or 0, now, if battery < cost then "sin batería" else nil),
+			cooldownText("Flash", Lang.t("defense.flash"), player:GetAttribute("FlashReadyAt") or 0, now, if battery < cost then Lang.t("defense.noBattery") else nil),
 		}
 		if player:GetAttribute("Perk_Shove") then
-			table.insert(parts, cooldownText("Ability", "Porrazo", player:GetAttribute("AbilityReadyAt") or 0, now, nil))
+			table.insert(parts, cooldownText("Ability", Lang.t("defense.shove"), player:GetAttribute("AbilityReadyAt") or 0, now, nil))
 		end
 		abilitiesLabel.Text = table.concat(parts, "     ")
 	end
@@ -333,8 +334,8 @@ local function update()
 	overlay.Visible = hidden and alive
 	if overlay.Visible then
 		local remaining = math.max(0, math.ceil((player:GetAttribute("HiddenUntil") or now) - now))
-		local exitHint = if InputHints.IsTouch() then "toca Salir" else InputHints.Label("Unhide", "para salir")
-		overlayLabel.Text = string.format("Escondido  ·  %s  ·  aire: %ds", exitHint, remaining)
+		local exitHint = if InputHints.IsTouch() then Lang.t("defense.tapExit") else InputHints.Label("Unhide", Lang.t("defense.toExit"))
+		overlayLabel.Text = Lang.t("defense.hidden", { exit = exitHint, s = remaining })
 		overlayLabel.TextColor3 = if remaining <= 5 then C.Bad else C.Text
 	end
 end
@@ -367,7 +368,7 @@ local function refreshHidePrompts()
 		local prompt = spot:FindFirstChild("HidePrompt")
 		if prompt and prompt:IsA("ProximityPrompt") then
 			local inside = spot == mine
-			prompt.ActionText = if inside then "Salir" else "Esconderse"
+			prompt.ActionText = if inside then Lang.t("defense.exit") else Lang.t("defense.hide")
 			-- Escondido solo se puede usar el prompt del propio escondite
 			prompt.Enabled = not hidden or inside
 		end

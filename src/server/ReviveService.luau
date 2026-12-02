@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 
@@ -40,7 +41,7 @@ ReviveService.Revived = Signal.new() -- (player, by) alguien volvio a la noche (
 local downed = {} -- [Player] = { Prompt, Marker, Root }
 local pending = {} -- [comprador] = jugador a revivir
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -99,7 +100,7 @@ local function protect(player: Player, seconds: number)
 		shield:Destroy()
 		outline:Destroy()
 	end)
-	notify(player, string.format("Los enemigos te ignoran durante %d s.", seconds), "good")
+	notify(player, Lang.msg("revive.protected", { s = seconds }), "good")
 end
 
 -- Revive de verdad (ya pagado / gratis). paid: con Robux o ficha (da el escudo).
@@ -130,8 +131,8 @@ local function revive(player: Player, by: Player, paid: boolean?)
 	end
 
 	local message = if by == player
-		then player.DisplayName .. " volvió a la vida"
-		else string.format("%s revivió a %s", by.DisplayName, player.DisplayName)
+		then Lang.msg("revive.self", { name = player.DisplayName })
+		else Lang.msg("revive.other", { by = by.DisplayName, name = player.DisplayName })
 	Remotes.event("Notify"):FireAllClients(message, "good")
 	return true
 end
@@ -143,7 +144,7 @@ local function requestPaidRevive(buyer: Player, target: Player)
 	end
 	-- Modo pesadilla (Config.Nightmare): no se revive pagando (el Medico si puede)
 	if GameState.Folder:GetAttribute("Nightmare") == true then
-		notify(buyer, "☠ En modo pesadilla no se puede revivir pagando. Solo un Médico puede revivir.", "bad")
+		notify(buyer, Lang.msg("revive.nightmare"), "bad")
 		return
 	end
 	local data = DataService.GetData(buyer)
@@ -155,7 +156,7 @@ local function requestPaidRevive(buyer: Player, target: Player)
 		return
 	end
 	if Config.DevProducts.Revive == 0 then
-		notify(buyer, "Revivir con Robux aún no está configurado (falta el ID del producto).", "bad")
+		notify(buyer, Lang.msg("revive.notConfigured"), "bad")
 		return
 	end
 	pending[buyer] = target
@@ -176,7 +177,7 @@ function ReviveService.OnRevivePurchased(buyer: Player): boolean
 	DataService.Update(buyer, function(d)
 		d.ReviveTokens += 1
 	end)
-	notify(buyer, "No había nadie que revivir: te guardamos una ficha de revivir.", "info")
+	notify(buyer, Lang.msg("revive.tokenSaved"), "info")
 	return true
 end
 

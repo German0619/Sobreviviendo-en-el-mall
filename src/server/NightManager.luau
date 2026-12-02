@@ -153,7 +153,7 @@ local function onCharacterAdded(player: Player, character: Model)
 			end)
 			-- El cuerpo siempre queda revivible (el propio caido puede pagar por revivir)
 			ReviveService.OnDowned(player, character)
-			notifyAll(player.DisplayName .. " ha caído.", "bad")
+			notifyAll(Lang.msg("night.fell", { name = player.DisplayName }), "bad")
 			-- Analiticas: quien dio el ultimo golpe (Common.damage / La Garra), si fue reciente
 			local hitBy = player:GetAttribute("LastHitBy")
 			local hitAt = player:GetAttribute("LastHitAt")
@@ -287,7 +287,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 		end
 		FlashlightService.Recharge(player)
 	end
-	notifyAll(string.format("La noche %d empieza en %d segundos. Preparate.", night, prepSeconds))
+	notifyAll(Lang.msg("night.prep", { night = night, s = prepSeconds }))
 	waitSeconds(prepSeconds)
 
 	-- Noche
@@ -322,8 +322,8 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 	local _, goal = MissionService.GetProgress()
 	if isBossNight then
 		local name, objective = BossService.Describe(bossIds, night)
-		local title = if #bossIds > 1 then "¡DOS JEFES!" else "¡JEFE!"
-		notifyAll(string.format("¡Noche %d: %s %s. %s Y completen %d tareas.", night, title, name, string.gsub(objective, "\n", " "), goal), "bad")
+		local title = Lang.msg(if #bossIds > 1 then "night.twoBosses" else "night.oneBoss")
+		notifyAll(Lang.msg("night.bossStart", { night = night, title = title, name = name, objective = (string.gsub(objective, "\n", " ")), goal = goal }), "bad")
 	else
 		notifyAll(Lang.msg("night.start", { night = night, goal = goal }), "bad")
 	end
@@ -378,7 +378,7 @@ local function runNight(night: number): boolean -- devuelve true si todos murier
 				wipeDeadline = os.clock() + graceSeconds
 				GameState.Folder:SetAttribute("WipeAt", Workspace:GetServerTimeNow() + graceSeconds)
 				if graceSeconds > 0 then
-					notifyAll(string.format("Todo el equipo cayó. %d segundos para revivir...", graceSeconds), "bad")
+					notifyAll(Lang.msg("night.wipeGrace", { s = graceSeconds }), "bad")
 				end
 			end
 			if os.clock() >= wipeDeadline then
@@ -439,7 +439,7 @@ local function waitForStart()
 	end
 
 	if #Players:GetPlayers() > 0 and not Config.Debug.AutoStart then
-		notifyAll("Modo prueba: el anfitrión inicia la partida.")
+		notifyAll(Lang.msg("night.testMode"))
 	end
 	while #Players:GetPlayers() == 0 or not (startRequested or Config.Debug.AutoStart) do
 		task.wait(0.25)
@@ -466,7 +466,7 @@ local function runGame()
 			task.wait(1)
 		elseif wiped then
 			setPhase("GameOver", 12)
-			notifyAll(string.format("Todo el equipo ha caido en la noche %d.", night), "bad")
+			notifyAll(Lang.msg("night.teamFell", { night = night }), "bad")
 			waitSeconds(12)
 			participants = {}
 			-- Partida de una sala del lobby: todos vuelven al lobby a armar otra
@@ -481,7 +481,7 @@ local function runGame()
 			-- Los del equipo ya ven la pantalla de victoria; el aviso es para quien entro a mitad
 			for _, player in Players:GetPlayers() do
 				if not participants[player] then
-					Remotes.event("Notify"):FireClient(player, string.format("Son las 6 AM. ¡El equipo completó la noche %d!", night), "good")
+					Remotes.event("Notify"):FireClient(player, Lang.msg("night.complete", { night = night }), "good")
 				end
 			end
 			night += 1 -- (sin pausa: runNight empieza ya la preparacion de la siguiente)
@@ -546,7 +546,7 @@ function NightManager.Start()
 	-- Al cargar los datos: aparecer si no estamos en plena noche
 	DataService.ProfileLoaded:Connect(function(player: Player)
 		if phase == "Night" or phase == "GameOver" then
-			Remotes.event("Notify"):FireClient(player, "Partida en curso. Entraras en la proxima noche.", "info")
+			Remotes.event("Notify"):FireClient(player, Lang.msg("night.inProgress"), "info")
 		else
 			spawnPlayer(player)
 		end
@@ -566,13 +566,13 @@ function NightManager.Start()
 		if host and host ~= player then
 			Remotes.event("Notify"):FireClient(
 				player,
-				string.format("Solo el anfitrión (%s) puede iniciar la partida.", host.DisplayName),
+				Lang.msg("night.hostOnly", { host = host.DisplayName }),
 				"bad"
 			)
 			return
 		end
 		startRequested = true
-		notifyAll(player.DisplayName .. " inició la partida.", "good")
+		notifyAll(Lang.msg("night.started", { name = player.DisplayName }), "good")
 	end)
 
 	task.spawn(function()

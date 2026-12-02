@@ -642,7 +642,7 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - `shared/Strings` + `shared/Lang` (`t`, `tIn`, `msg`, `resolve`, `language`, `languageOf`); `Notify` acepta texto o mensaje con clave (`client/Alerts`, `HUD`, `LobbyHUD` lo traducen); `Config.Debug.StudioLocale`.
 - Traducido de prueba: fase, noche, pesadilla, horas extra y "Mejoras" del HUD del mall, banner del inicio de la noche y avisos `night.start` / `night.overtime`.
 
-**Fase T1: lo que ve un jugador nuevo en sus primeros minutos** — [PENDIENTE]
+**Fase T1: lo que ve un jugador nuevo en sus primeros minutos** — [HECHO]
 - Pantalla de carga y sus consejos, HUD del lobby, cuadros de sala (crear sala, pública / solo amigos, pesadilla), primera noche guiada, HUD del mall (reloj, fases, lista de tareas, horas extra), avisos del ciclo de la noche, pantalla de muerte, victoria y fin de partida, botones táctiles.
 - Es lo que más decide si un jugador extranjero se queda: va primero.
 

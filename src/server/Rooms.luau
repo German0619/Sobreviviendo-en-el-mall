@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
+local Lang = require(ReplicatedStorage:WaitForChild("Shared").Lang)
 
 export type Member = { UserId: number, Name: string, VIP: boolean? }
 
@@ -223,17 +224,17 @@ function Rooms.Teleport(players: { Player }, placeId: number, accessCode: string
 end
 
 -- Mensaje claro para un fallo de teleport.
-function Rooms.DescribeTeleportFailure(result: Enum.TeleportResult, message: string?): string
+function Rooms.DescribeTeleportFailure(result: Enum.TeleportResult, message: string?): any
 	if result == Enum.TeleportResult.GameFull then
-		return "La sala está llena."
+		return Lang.msg("room.full")
 	elseif result == Enum.TeleportResult.GameEnded or result == Enum.TeleportResult.GameNotFound then
-		return "La sala ya no existe."
+		return Lang.msg("room.gone")
 	elseif result == Enum.TeleportResult.Flooded then
-		return "Demasiados intentos. Espera unos segundos."
+		return Lang.msg("room.flooded")
 	elseif result == Enum.TeleportResult.Unauthorized then
-		return "No tienes permiso para entrar a esa sala."
+		return Lang.msg("room.unauthorized")
 	end
-	return "No se pudo viajar" .. (if message and message ~= "" then ": " .. message else ".")
+	return Lang.msg("room.travelFailed", { detail = if message and message ~= "" then ": " .. message else "." })
 end
 
 return Rooms

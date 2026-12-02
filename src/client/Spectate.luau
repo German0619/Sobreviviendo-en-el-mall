@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameState = require(Shared.GameState)
 local UIKit = require(script.Parent.UIKit)
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 
 local player = Players.LocalPlayer
 
@@ -69,7 +70,7 @@ local function watch(p: Player)
 	camera.CameraType = Enum.CameraType.Custom
 	camera.CameraSubject = humanoid
 	if nameLabel then
-		nameLabel.Text = "Viendo a " .. p.DisplayName
+		nameLabel.Text = Lang.t("spectate.watching", { name = p.DisplayName })
 	end
 end
 
@@ -138,7 +139,7 @@ local function buildGui()
 	button("▶", 316, 48, Color3.fromRGB(45, 45, 55), function()
 		cycle(1)
 	end)
-	button("Volver", 370, 144, Color3.fromRGB(150, 50, 50), function()
+	button(Lang.t("spectate.back"), 370, 144, Color3.fromRGB(150, 50, 50), function()
 		Spectate.Stop()
 	end)
 	gui = screen

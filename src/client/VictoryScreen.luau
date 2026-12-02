@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(ReplicatedStorage:WaitForChild("Shared").Lang)
 local Util = require(Shared.Util)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
@@ -202,7 +203,7 @@ local function build()
 		Font = UIKit.FONT_BLACK,
 		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),
-		Text = "¡SOBREVIVISTE!",
+		Text = Lang.t("victory.title"),
 		Parent = content,
 	})
 	make("UITextSizeConstraint", { MaxTextSize = 96, MinTextSize = 30, Parent = titleLabel })
@@ -313,28 +314,27 @@ end
 
 local function buildLines(data): string
 	local lines = {
-		string.format("Pago base  <b>%s</b>", Util.formatMoney(data.Base or 0)),
-		string.format(
-			'Tareas  <b>%s</b>  <font color="#9696A0">(tu parte de %s entre %d)</font>',
-			Util.formatMoney(data.Missions or 0),
-			Util.formatMoney(data.MissionsPool or data.Missions or 0),
-			data.TeamSize or 1
-		),
-		string.format("Noche completada  <b>%s</b>", Util.formatMoney(data.Survival or 0)),
+		Lang.t("victory.base", { v = Util.formatMoney(data.Base or 0) }),
+		Lang.t("victory.missions", {
+			v = Util.formatMoney(data.Missions or 0),
+			pool = Util.formatMoney(data.MissionsPool or data.Missions or 0),
+			n = data.TeamSize or 1,
+		}),
+		Lang.t("victory.survival", { v = Util.formatMoney(data.Survival or 0) }),
 	}
 	if (data.Bonus or 0) > 0 then
-		table.insert(lines, string.format("Bonus de clase  <b>%s</b>", Util.formatMoney(data.Bonus)))
+		table.insert(lines, Lang.t("victory.classBonus", { v = Util.formatMoney(data.Bonus) }))
 	end
 	if (data.PassBonus or 0) > 0 then
-		table.insert(lines, string.format('<font color="#FFC850">Pase x2 Billetes  <b>%s</b></font>', Util.formatMoney(data.PassBonus)))
+		table.insert(lines, Lang.t("victory.passBonus", { v = Util.formatMoney(data.PassBonus) }))
 	end
 	if (data.RoleBonus or 0) > 0 then
-		table.insert(lines, string.format('<font color="#FFC850">Tus roles  <b>%s</b></font>', Util.formatMoney(data.RoleBonus)))
+		table.insert(lines, Lang.t("victory.roleBonus", { v = Util.formatMoney(data.RoleBonus) }))
 	end
 	-- Roles de la noche (server/NightRoles): los tuyos en dorado
 	local roles = if type(data.Roles) == "table" then data.Roles else {}
 	if #roles > 0 then
-		table.insert(lines, '<font color="#9696A0">— Roles de la noche —</font>')
+		table.insert(lines, Lang.t("victory.rolesHeader"))
 		for _, role in roles do
 			local mine = table.find(role.UserIds or {}, player.UserId) ~= nil
 			local text = string.format(
@@ -386,7 +386,7 @@ local function show(data)
 	local myToken = token
 	local seconds = Config.Night.VictorySeconds
 
-	nightLabel.Text = string.format("NOCHE %d SUPERADA", data.Night or 1)
+	nightLabel.Text = Lang.t("victory.night", { night = data.Night or 1 })
 	linesLabel.Text = buildLines(data)
 	local lineCount = #string.split(linesLabel.Text, "\n")
 	card.Size = UDim2.fromOffset(460, 24 + lineCount * 20 + 52)

@@ -25,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Tags = require(Shared.Tags)
 
@@ -80,7 +81,7 @@ local function now(): number
 	return Workspace:GetServerTimeNow()
 end
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -163,7 +164,7 @@ local function pushOut(pad: Pad, player: Player, facing: boolean?)
 	root.CFrame = CFrame.new(target) * root.CFrame.Rotation
 end
 
-local function eject(pad: Pad, player: Player, message: string)
+local function eject(pad: Pad, player: Player, message: any)
 	pushOut(pad, player, false)
 	local last = lastWarn[player]
 	if not last or os.clock() - last > 3 then
@@ -237,24 +238,24 @@ local function nightmareUnlocked(pad: Pad): boolean
 	return RunService:IsStudio() and Config.Debug.StudioNightmare == true
 end
 
-local function setNightmare(pad: Pad, on: boolean): (boolean, string)
+local function setNightmare(pad: Pad, on: boolean): (boolean, any)
 	local roomId = pad.RoomId
 	if not roomId or pad.State ~= "Open" then
-		return false, "La sala no se puede cambiar ahora."
+		return false, Lang.msg("pad.err.cantChange")
 	end
 	if on and not nightmareUnlocked(pad) then
-		return false, string.format("Alguien de la sala tiene que haber sobrevivido la noche %d.", Config.Nightmare.UnlockNight)
+		return false, Lang.msg("pad.err.nightmareLocked", { night = Config.Nightmare.UnlockNight })
 	end
 	if not LobbyService.SetNightmare(roomId, on) then
-		return false, "El servicio de salas no responde. Inténtalo en un momento."
+		return false, Lang.msg("room.serviceDown")
 	end
 	pad.Nightmare = on
 	for _, member in pad.Members do
 		notify(
 			member,
 			if on
-				then "☠ Modo PESADILLA: enemigos más duros, más oscuro y sin revivir pagando. Diamantes x2."
-				else "Modo pesadilla desactivado.",
+				then Lang.msg("pad.nightmare.enabled")
+				else Lang.msg("pad.nightmare.disabled"),
 			if on then "bad" else "info"
 		)
 	end
@@ -265,10 +266,10 @@ end
 -- Crear, unirse, iniciar
 ----------------------------------------------------------------------
 
-local function createRoom(pad: Pad, isPublic: boolean): (boolean, string)
+local function createRoom(pad: Pad, isPublic: boolean): (boolean, any)
 	local host = pad.Chooser
 	if pad.State ~= "Choosing" or not host then
-		return false, "Ya no puedes crear la sala en este cuadro."
+		return false, Lang.msg("pad.err.cantCreate")
 	end
 	pad.State = "Creating"
 	pad.Public = isPublic
@@ -282,7 +283,7 @@ local function createRoom(pad: Pad, isPublic: boolean): (boolean, string)
 			LobbyService.LeaveRoom(host)
 		end
 		if host.Parent then
-			notify(host, if ok then "Saliste del cuadro antes de crear la sala." else message, "bad")
+			notify(host, if ok then Lang.msg("pad.err.leftBeforeCreate") else message, "bad")
 		end
 		pad.Chooser = nil
 		release(host)
@@ -298,22 +299,22 @@ local function createRoom(pad: Pad, isPublic: boolean): (boolean, string)
 	pad.StartsAt = now() + Config.Rooms.PadStartSeconds
 	notify(
 		host,
-		(if isPublic then "Sala pública creada." else "Sala solo para amigos creada.") .. " Salta para salir.",
+		Lang.msg(if isPublic then "pad.created.public" else "pad.created.friends"),
 		"good"
 	)
-	return true, "Sala creada."
+	return true, Lang.msg("pad.created.ok")
 end
 
-local function startPad(pad: Pad): (boolean, string)
+local function startPad(pad: Pad): (boolean, any)
 	local roomId = pad.RoomId
 	if pad.State ~= "Open" or not roomId or pad.Starting then
-		return false, "La sala no se puede iniciar ahora."
+		return false, Lang.msg("pad.err.cantStart")
 	end
 	pad.Starting = true
 	local ok, message = LobbyService.StartById(roomId)
 	pad.Starting = false
 	if pad.RoomId ~= roomId then
-		return false, "La sala ya no existe."
+		return false, Lang.msg("room.gone")
 	end
 	if ok then
 		pad.State = "Starting"
@@ -337,7 +338,7 @@ local function tryJoin(pad: Pad, player: Player)
 	task.spawn(function()
 		if not pad.Public and not isFriend(player, host.UserId) then
 			busy[player] = nil
-			eject(pad, player, "Esta sala es solo para amigos de " .. host.DisplayName .. ".")
+			eject(pad, player, Lang.msg("pad.err.friendsOnly", { host = host.DisplayName }))
 			return
 		end
 		-- Puede haber cambiado algo mientras se esperaba
@@ -347,7 +348,7 @@ local function tryJoin(pad: Pad, player: Player)
 		end
 		if #pad.Members >= MAX then
 			busy[player] = nil
-			eject(pad, player, "La sala está llena.")
+			eject(pad, player, Lang.msg("room.full"))
 			return
 		end
 		local ok, message = LobbyService.JoinRoomById(player, roomId)
@@ -362,7 +363,7 @@ local function tryJoin(pad: Pad, player: Player)
 		end
 		table.insert(pad.Members, player)
 		claim(pad, player)
-		notify(player, "Entraste a la sala de " .. (if pad.Host then pad.Host.DisplayName else "?") .. ". Salta para salir.", "good")
+		notify(player, Lang.msg("pad.joined", { host = if pad.Host then pad.Host.DisplayName else "?" }), "good")
 		-- Llena: LobbyService la inicia sola (fuera de Studio)
 		if #pad.Members >= MAX and not RunService:IsStudio() then
 			pad.State = "Starting"
@@ -379,12 +380,12 @@ local function onNewcomer(pad: Pad, player: Player)
 		Remotes.event("PadPrompt"):FireClient(player, pad.Id)
 	elseif pad.State == "Open" then
 		if #pad.Members >= MAX then
-			eject(pad, player, "La sala está llena.")
+			eject(pad, player, Lang.msg("room.full"))
 		else
 			tryJoin(pad, player)
 		end
 	elseif pad.State == "Starting" then
-		eject(pad, player, "Esta sala ya va hacia el mall.")
+		eject(pad, player, Lang.msg("pad.err.alreadyTraveling"))
 	end
 	-- "Choosing" / "Creating": espera dentro; entra en cuanto la sala exista
 end
@@ -469,7 +470,7 @@ local function tickPad(pad: Pad)
 		elseif not isOnPad(pad, member) then
 			removeMember(pad, member)
 			task.spawn(LobbyService.LeaveRoom, member)
-			notify(member, "Saliste de la sala.", "info")
+			notify(member, Lang.msg("room.left"), "info")
 		end
 	end
 
@@ -575,7 +576,7 @@ function PadService.Start()
 	Remotes.func("RequestPadCreate").OnServerInvoke = function(player: Player, isPublic: any)
 		local pad = padOf[player]
 		if not pad or pad.Chooser ~= player then
-			return false, "Súbete a un cuadro libre para crear una sala."
+			return false, Lang.msg("pad.err.stepOnFree")
 		end
 		return createRoom(pad, isPublic == true)
 	end
@@ -585,12 +586,12 @@ function PadService.Start()
 	Remotes.func("RequestToggleNightmare").OnServerInvoke = function(player: Player)
 		local t = os.clock()
 		if lastToggle[player] and t - lastToggle[player] < 1 then
-			return false, "Espera un momento."
+			return false, Lang.msg("pad.err.wait")
 		end
 		lastToggle[player] = t
 		local pad = padOf[player]
 		if not pad or pad.Host ~= player then
-			return false, "Solo el anfitrión de la sala puede elegir el modo pesadilla."
+			return false, Lang.msg("pad.err.hostNightmare")
 		end
 		return setNightmare(pad, not pad.Nightmare)
 	end
@@ -609,7 +610,7 @@ function PadService.Start()
 		else
 			removeMember(pad, player)
 			task.spawn(LobbyService.LeaveRoom, player)
-			notify(player, "Saliste de la sala.", "info")
+			notify(player, Lang.msg("room.left"), "info")
 		end
 		pushOut(pad, player, true)
 	end)
@@ -617,7 +618,7 @@ function PadService.Start()
 	Remotes.func("RequestStartRoom").OnServerInvoke = function(player: Player)
 		local pad = padOf[player]
 		if not pad or pad.Host ~= player then
-			return false, "Solo el anfitrión puede iniciar la partida."
+			return false, Lang.msg("room.hostOnlyStart")
 		end
 		return startPad(pad)
 	end
