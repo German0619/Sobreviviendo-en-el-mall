@@ -692,7 +692,7 @@ Tras una revisión del código y partidas de prueba en Studio. Cada fase se prob
 > `Config.Nightmare.Pads = { 3, 6 }`: rojos, siempre en modo pesadilla y solo deja subir a quien sobrevivió la noche `UnlockNight` (cada jugador). Los demás cuadros son siempre normales; se quitó el interruptor del anfitrión.
 
 **Fase D: en pesadilla no se recupera la vida entre noches** — [HECHO]
-> Los vivos siguen con su vida; los caídos vuelven con `Config.Revive.HealthFraction`. `Config.Nightmare.HealBetweenNights` lo controla.
+> Los vivos siguen con su vida; los caídos vuelven en la siguiente noche con el 20 % (`Config.Nightmare.RespawnHealthFraction`). `Config.Nightmare.HealBetweenNights` lo controla.
 
 **Fase E: italiano y ruso** — [HECHO]
 > `it` y `ru` en las 386 claves de `Strings`, las 1102 filas de `Content`, la pantalla de carga y `TRADUCCION_DASHBOARD.md` (sección 6). Comprobado por script (marcadores iguales en los 5 idiomas) y en pantalla con `StudioLocale` = "ru" e "it": el cirílico se ve bien con las fuentes actuales. De paso: `WorldText` no arrancaba en el lobby (carteles, cuadros y prompts del lobby salían siempre en español) y cuatro títulos/botones no pasaban por `Lang.tr`.

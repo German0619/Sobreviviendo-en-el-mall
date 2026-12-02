@@ -3091,8 +3091,9 @@ Config.Nightmare = {
 	-- Los demas son siempre de modo normal.
 	Pads = { 3, 6 },
 	-- false: entre noches no se recupera la vida (los caidos vuelven con
-	-- Config.Revive.HealthFraction). true = como en el modo normal.
+	-- RespawnHealthFraction). true = como en el modo normal.
 	HealBetweenNights = false,
+	RespawnHealthFraction = 0.2, -- vida con la que reaparece en la siguiente noche quien cayo
 	SpeedMultiplier = 1.3,
 	DamageMultiplier = 1.6, -- (era 1.3; el usuario pidio mas daño)
 	DetectionMultiplier = 1.5, -- te detectan un 50 % mas rapido...
