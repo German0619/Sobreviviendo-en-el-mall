@@ -3209,7 +3209,7 @@ Config.DevProducts = {
 ----------------------------------------------------------------------
 Config.Data = {
 	StoreName = "PlayerData_v1",
-	AutosaveSeconds = 120,
+	-- (Sin autoguardado: se guarda al salir, al cerrar el servidor y tras compras, giros y reclamos)
 }
 
 -- Solo lo PERMANENTE. Billetes, mejoras y objetos son por partida (RunState / ShopService).

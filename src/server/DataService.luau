@@ -3,7 +3,12 @@
 --
 -- * Bloqueo de sesion: al teletransportarse lobby <-> mall, el servidor nuevo
 --   espera a que el anterior termine de guardar antes de cargar, para no
---   perder progreso.
+--   perder progreso. (Sin autoguardado el bloqueo no se refresca: se espera
+--   SIEMPRE a otro servidor, sin mirar su antiguedad; en el ultimo intento se
+--   le quita, por si ese servidor se cayo.)
+-- * No hay autoguardado periodico: se guarda al salir, al cerrar el servidor y
+--   cuando un servicio lo pide (compras, giros, reclamos...). Los guardados de un
+--   mismo jugador van en cola: nunca hay dos a la vez.
 -- * Si DataStore no esta disponible (Studio sin "Enable Studio Access to API
 --   Services"), el jugador juega con datos por defecto que NO se guardan.
 -- * Si DataStore esta disponible pero la carga falla, se expulsa al jugador
@@ -23,7 +28,6 @@ local Place = require(Shared.Place)
 
 type PlayerData = Types.PlayerData
 
-local LOCK_TIMEOUT = 600 -- un bloqueo mas viejo que esto se considera abandonado
 local LOAD_ATTEMPTS = 10
 local LOAD_RETRY_SECONDS = 3
 local SAVE_ATTEMPTS = 5
@@ -36,6 +40,18 @@ DataService.ProfileLoaded = Signal.new()
 local profiles: { [Player]: PlayerData } = {}
 local canSave: { [Player]: boolean } = {}
 local saving: { [Player]: boolean } = {}
+-- UserId -> hay un guardado en curso. Los demas guardados de ese jugador esperan, y
+-- tambien su carga si vuelve a entrar en este servidor mientras se guarda su salida.
+local saveBusy: { [number]: boolean } = {}
+
+local SAVE_QUEUE_TIMEOUT = 60
+
+local function waitSaveQueue(userId: number)
+	local deadline = os.clock() + SAVE_QUEUE_TIMEOUT
+	while saveBusy[userId] and os.clock() < deadline do
+		task.wait(0.1)
+	end
+end
 
 local store: DataStore? = nil
 
@@ -256,6 +272,7 @@ end
 local function loadFromStore(userId: number): (boolean, PlayerData?)
 	local activeStore = store :: DataStore
 	local key = keyFor(userId)
+	waitSaveQueue(userId) -- (volvio a entrar aqui mismo mientras se guardaba su salida)
 
 	for attempt = 1, LOAD_ATTEMPTS do
 		local lockedByOther = false
@@ -266,9 +283,9 @@ local function loadFromStore(userId: number): (boolean, PlayerData?)
 				lockedByOther = false
 				local data: PlayerData = old or Util.deepCopy(Config.DefaultData)
 				local lock = data.SessionLock
-				local lockIsFresh = lock ~= nil and os.time() - lock.Time < LOCK_TIMEOUT
-				if lock and lock.JobId ~= game.JobId and lockIsFresh and not isLastAttempt then
-					-- Otro servidor aun tiene la sesion; esperar a que guarde.
+				if lock and lock.JobId ~= game.JobId and not isLastAttempt then
+					-- Otro servidor aun tiene la sesion; esperar a que guarde (sin mirar
+					-- la antiguedad del bloqueo: ya no se refresca con autoguardados).
 					lockedByOther = true
 					return nil
 				end
@@ -297,8 +314,19 @@ local function saveToStore(player: Player, release: boolean): boolean
 		return false
 	end
 
+	-- En cola: un guardado a la vez por jugador (el de salida no adelanta a uno en curso
+	-- ni uno en curso escribe despues del de salida)
+	local userId = player.UserId
+	waitSaveQueue(userId)
+	if profiles[player] ~= data or not canSave[player] then
+		return false -- mientras esperaba, se descargo el perfil o se perdio la sesion
+	end
+	saveBusy[userId] = true
+
+	-- La copia se hace ya con el turno: lleva lo ultimo
 	local snapshot = Util.deepCopy(data)
-	local key = keyFor(player.UserId)
+	local key = keyFor(userId)
+	local saved = false
 
 	for attempt = 1, SAVE_ATTEMPTS do
 		local lostLock = false
@@ -320,16 +348,20 @@ local function saveToStore(player: Player, release: boolean): boolean
 			if lostLock then
 				warn("[DataService] Sesion de", player.Name, "tomada por otro servidor; no se guardo.")
 				canSave[player] = false
-				return false
+			else
+				saved = true
 			end
-			return true
+			break
 		end
 
 		warn(string.format("[DataService] Error guardando %s (intento %d): %s", player.Name, attempt, tostring(err)))
-		task.wait(2 ^ attempt)
+		if attempt < SAVE_ATTEMPTS then
+			task.wait(2 ^ attempt)
+		end
 	end
 
-	return false
+	saveBusy[userId] = nil
+	return saved
 end
 
 local function onPlayerAdded(player: Player)
@@ -523,17 +555,7 @@ function DataService.Start()
 		task.spawn(onPlayerAdded, player)
 	end
 
-	-- Autoguardado
-	task.spawn(function()
-		while true do
-			task.wait(Config.Data.AutosaveSeconds)
-			for player in profiles do
-				if not saving[player] then
-					task.spawn(saveToStore, player, false)
-				end
-			end
-		end
-	end)
+	-- (Sin autoguardado periodico: se guarda al salir, al cerrar y cuando lo pide un servicio.)
 
 	-- Guardar a todos al cerrar el servidor
 	-- (onPlayerRemoving borra el perfil al terminar, asi que esperamos a que
