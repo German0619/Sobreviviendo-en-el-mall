@@ -74,23 +74,23 @@ function AchievementsPanel.HasClaimable(): boolean
 	return false
 end
 
-local function formatNumber(n: number): string
-	local s = tostring(math.floor(n))
-	local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	return (formatted:gsub("^,", ""))
-end
-
 local RARITY_BY_ORDER = {}
 for _, rarity in Config.Rarities do
 	RARITY_BY_ORDER[rarity.Order] = rarity
 end
 
-local function progressText(achievement, value: number): string
+-- done: ya conseguido (reclamable o reclamado). La rareza "mejor" mira tus slots de ahora,
+-- que pueden haber cambiado despues de conseguirlo: entonces solo se marca como hecho.
+local function progressText(achievement, value: number, done: boolean): string
 	if achievement.Stat == "BestRarity" then
+		if done then
+			return "✓"
+		end
 		local best = RARITY_BY_ORDER[value]
-		return "Tu mejor: " .. (if best then Lang.tr(best.DisplayName) else "—")
+		return Lang.t("ach.best", { rarity = if best then best.DisplayName else "—" })
 	end
-	return formatNumber(math.min(value, achievement.Goal)) .. " / " .. formatNumber(achievement.Goal)
+	local shown = if done then achievement.Goal else math.min(value, achievement.Goal)
+	return Lang.number(shown) .. " / " .. Lang.number(achievement.Goal)
 end
 
 local function setStatus(text: any, good: boolean?)
@@ -137,7 +137,8 @@ local function refreshCards()
 		local achievement = Config.Achievements[id]
 		local state = stateOf(id)
 		local value = player:GetAttribute("AchProg_" .. id) or 0
-		local ratio = math.clamp(value / achievement.Goal, 0, 1)
+		-- Conseguido = barra llena (aunque el avance de ahora sea menor, p. ej. la rareza)
+		local ratio = if state == "locked" then math.clamp(value / achievement.Goal, 0, 1) else 1
 		local rank = if state == "claimable" then 0 elseif state == "locked" then 1 else 2
 		table.insert(list, { Id = id, State = state, Value = value, Ratio = ratio, Rank = rank, Index = i })
 	end
@@ -159,7 +160,7 @@ local function refreshCards()
 		fill.Size = UDim2.fromScale(entry.Ratio, 1)
 		fill.BackgroundColor3 = if entry.State == "locked" then Color3.fromRGB(90, 120, 200) else COLORS.Good
 		local progress = card:FindFirstChild("Progress") :: TextLabel
-		progress.Text = progressText(achievement, entry.Value)
+		progress.Text = progressText(achievement, entry.Value, entry.State ~= "locked")
 		local b = card:FindFirstChild("Claim") :: TextButton
 		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 		if entry.State == "claimable" then

@@ -8,8 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Place = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Place"))
 
--- LobbyUI (ventana de salas del lobby de prueba) ya no se usa: las salas se
--- arman subiendose a los cuadros de la plaza (PadUI / PadService).
+-- Las salas se arman subiendose a los cuadros de la plaza (PadUI / PadService).
 local LOBBY_MODULES = {
 	LobbyHUD = true, -- diamantes, botones laterales y paneles de los puestos
 	PadUI = true, -- cuadros de sala
@@ -31,12 +30,11 @@ local LOBBY_MODULES = {
 	Audio = true, -- musica del lobby (en el mall: musica por fase, ambiente y sonidos)
 	WaterFX = true, -- agua de la fuente de la plaza (laminas que giran y focos que titilan)
 	SkinFX = true, -- brillos animados de las skins (vistas previas del lobby y en la mano en el mall)
+	WorldText = true, -- traduce carteles, cuadros de sala y prompts del mundo (tambien en el mall)
 }
 
--- StoreUI, LobbyUI y ClassUI (ruleta vieja) son del lobby de prueba y ya no arrancan:
--- las clases solo se cambian en el lobby (ClassPanel).
+-- Las clases solo se cambian en el lobby (ClassPanel).
 local LOBBY_ONLY = {
-	ClassUI = true,
 	LobbyHUD = true,
 	LobbyPanels = true,
 	PadUI = true,
@@ -52,8 +50,6 @@ local LOBBY_ONLY = {
 	CosmeticsPanel = true,
 	PermanentPanel = true,
 	LockerPanel = true,
-	LobbyUI = true,
-	StoreUI = true,
 }
 
 -- Solo horizontal (gira entre los dos horizontales): toda la UI esta pensada para

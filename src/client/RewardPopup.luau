@@ -293,7 +293,7 @@ function RewardPopup.Show(reward: Reward)
 			NativeUI.showModel(viewport, model, holder, 0.95)
 		end
 		equipButton.Visible = not reward.Duplicate
-		equipButton.Text = "EQUIPAR"
+		equipButton.Text = Lang.tr("EQUIPAR")
 		equipButton.BackgroundColor3 = COLORS.Buy
 		closeButton.Text = if reward.Duplicate then Lang.tr("¡GENIAL!") else Lang.tr("CERRAR")
 		closeButton.Size = if reward.Duplicate then UDim2.new(1, -40, 0, 56) else UDim2.new(0.5, -28, 0, 56)

@@ -113,18 +113,29 @@ return {
 			HoldSeconds = def.HoldSeconds,
 			TimeLimit = def.MissionSeconds,
 			OnComplete = function(player: Player)
+				-- (lista de mensajes por objeto: cada cliente la traduce; orden fijo por nombre)
+				local ids = {}
+				for itemId in def.Items do
+					table.insert(ids, itemId)
+				end
+				local function nameOf(itemId: string): string
+					local item = Config.ShopItems[itemId]
+					return if item then item.DisplayName else itemId
+				end
+				table.sort(ids, function(a, b)
+					return nameOf(a) < nameOf(b)
+				end)
 				local got = {}
-				for itemId, amount in def.Items do
-					local given = ShopService.GiveItem(player, itemId, amount)
+				for _, itemId in ids do
+					local given = ShopService.GiveItem(player, itemId, def.Items[itemId])
 					if given > 0 then
 						SfxService.PlayFor(player, "Pickup")
-						table.insert(got, string.format("%s x%d", Config.ShopItems[itemId].DisplayName, given))
+						table.insert(got, Lang.msg("supplies.item", { item = nameOf(itemId), n = given }))
 					end
 				end
-				table.sort(got)
 				Remotes.event("Notify"):FireClient(
 					player,
-					if #got > 0 then Lang.msg("ev.supplies.got", { items = table.concat(got, ", ") }) else Lang.msg("ev.supplies.full"),
+					if #got > 0 then Lang.msg("ev.supplies.got", { items = got }) else Lang.msg("ev.supplies.full"),
 					"good"
 				)
 				ctx.Finish()

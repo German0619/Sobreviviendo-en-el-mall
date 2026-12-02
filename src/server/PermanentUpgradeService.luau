@@ -109,13 +109,14 @@ function PermanentUpgradeService.GrantRunStart(player: Player)
 	end
 	local RunState = require(script.Parent.RunState) :: any
 	local ShopService = require(script.Parent.ShopService) :: any -- (solo existe en el mall)
-	local parts = {}
+	-- Lista de textos (nombres de objetos) y mensajes: cada cliente la traduce (Lang)
+	local parts: { any } = {}
 
 	local cashLevel = levelOf(data, "StartCash")
 	if cashLevel > 0 then
 		local cash = Config.PermanentUpgrades.StartCash.StartCash * cashLevel
 		RunState.AddCash(player, cash)
-		table.insert(parts, string.format("+%d billetes", cash))
+		table.insert(parts, Lang.msg("upgrades.cash", { n = cash }))
 	end
 
 	local kitLevel = levelOf(data, "StarterKit")
@@ -127,9 +128,9 @@ function PermanentUpgradeService.GrantRunStart(player: Player)
 	end
 
 	if #parts > 0 then
-		notify(player, Lang.msg("upgrades.active", { items = table.concat(parts, ", ") }), "good")
+		notify(player, Lang.msg("upgrades.active", { items = parts }), "good")
 		if RunService:IsStudio() then
-			print("[Mejoras] Inicio de partida para " .. player.Name .. ": " .. table.concat(parts, ", "))
+			print("[Mejoras] Inicio de partida para " .. player.Name .. ": " .. Lang.tIn("es", "upgrades.active", { items = parts }))
 		end
 	end
 end

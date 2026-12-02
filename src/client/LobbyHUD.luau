@@ -70,11 +70,7 @@ local function label(parent: Instance, text: string, size: UDim2, position: UDim
 	return l
 end
 
-local function formatNumber(n: number): string
-	local s = tostring(math.floor(n))
-	local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-	return (formatted:gsub("^,", ""))
-end
+local formatNumber = Lang.number -- (separador de miles del idioma)
 
 local function buildDiamondCounter(gui: ScreenGui)
 	-- Lateral derecho, por encima del centro (lejos del boton de salto tactil)
@@ -136,21 +132,47 @@ local SIDE_BUTTONS = {
 	-- Sin boton de salas: se entra subiendose a un cuadro de la plaza (PadUI).
 }
 
+-- Botones cuadrados de 44 px (minimo tactil) a 80 px segun el alto de la pantalla. En pantallas
+-- bajas (telefono en horizontal) van en DOS columnas y algo por encima del centro: en una sola
+-- columna de 5 no cabian y bajaban hasta el joystick tactil de la esquina inferior izquierda.
+local RAIL_GAP = 6
+local SHORT_SCREEN = 520 -- alto (px) por debajo del cual se usan dos columnas
+
+local function layoutRail(rail: Frame, grid: UIGridLayout)
+	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+	local short = viewport.Y < SHORT_SCREEN
+	-- (en dos columnas hay sitio para botones algo mas grandes: caben "BESTIARIO", "ENCARGOS"...)
+	local cell = math.clamp(math.floor(viewport.Y * (if short then 0.165 else 0.14)), 44, 80)
+	local columns = if short then 2 else 1
+	local rows = math.ceil(#SIDE_BUTTONS / columns)
+	grid.CellSize = UDim2.fromOffset(cell, cell)
+	rail.Size = UDim2.fromOffset(columns * cell + (columns - 1) * RAIL_GAP, rows * cell + (rows - 1) * RAIL_GAP)
+	-- (pantalla baja: pegado arriba, para dejar libre el joystick tactil de abajo)
+	rail.AnchorPoint = Vector2.new(0, if short then 0 else 0.5)
+	rail.Position = if short then UDim2.fromOffset(10, 4) else UDim2.new(0, 10, 0.5, 0)
+end
+
 local function buildSideButtons(gui: ScreenGui)
 	local rail = Instance.new("Frame")
 	rail.Name = "SideButtons"
 	rail.AnchorPoint = Vector2.new(0, 0.5)
-	rail.Position = UDim2.new(0, 10, 0.5, 0)
-	rail.Size = UDim2.fromScale(0.2, 0.6)
 	rail.BackgroundTransparency = 1
 	rail.Parent = gui
 
-	local list = Instance.new("UIListLayout")
-	list.FillDirection = Enum.FillDirection.Vertical
-	list.VerticalAlignment = Enum.VerticalAlignment.Center
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0.03, 0)
-	list.Parent = rail
+	local grid = Instance.new("UIGridLayout")
+	grid.FillDirection = Enum.FillDirection.Horizontal
+	grid.FillDirectionMaxCells = 0 -- (las columnas salen del ancho del rail)
+	grid.CellPadding = UDim2.fromOffset(RAIL_GAP, RAIL_GAP)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = rail
+
+	layoutRail(rail, grid)
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			layoutRail(rail, grid)
+		end)
+	end
 
 	for i, def in SIDE_BUTTONS do
 		local button = Instance.new("TextButton")
@@ -158,24 +180,18 @@ local function buildSideButtons(gui: ScreenGui)
 		button.LayoutOrder = i
 		button.Text = ""
 		button.AutoButtonColor = true
-		button.Size = UDim2.fromScale(1, 0.18) -- (5 botones; eran 0.28 con 3)
 		button.BackgroundColor3 = COLORS.Panel
 		button.BackgroundTransparency = 0.25
 		button.Parent = rail
 		corner(button, 0.2)
 		stroke(button, 0.7)
 
-		-- Cuadrado, entre 48 px (minimo tactil) y 80 px
-		local aspect = Instance.new("UIAspectRatioConstraint")
-		aspect.AspectRatio = 1
-		aspect.Parent = button
-		local limits = Instance.new("UISizeConstraint")
-		limits.MinSize = Vector2.new(48, 48)
-		limits.MaxSize = Vector2.new(80, 80)
-		limits.Parent = button
-
 		label(button, def.Icon, UDim2.fromScale(0.8, 0.5), UDim2.fromScale(0.1, 0.08), 40)
-		label(button, Lang.t(def.Text), UDim2.fromScale(0.9, 0.24), UDim2.fromScale(0.05, 0.66), 16)
+		local caption = label(button, Lang.t(def.Text), UDim2.fromScale(0.96, 0.24), UDim2.fromScale(0.02, 0.66), 16)
+		local captionLimit = caption:FindFirstChildOfClass("UITextSizeConstraint")
+		if captionLimit then
+			captionLimit.MinTextSize = 7 -- (palabras largas como ACHIEVEMENTS en el movil)
+		end
 
 		-- Aviso "!" (lo enciende la Fase 5 con el atributo HasClaimable del boton)
 		local badge = Instance.new("TextLabel")

@@ -2,7 +2,7 @@
 -- conserjes) si el place del lobby no tiene uno propio.
 -- Se salta si existe Workspace.Lobby. Desactivar: Config.Debug.BuildTestMap = false
 --
--- Todo el lobby se maneja desde la interfaz (LobbyUI); el mapa es decoracion.
+-- Las salas se arman en los cuadros (PadService / PadUI); el resto del mapa es decoracion.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

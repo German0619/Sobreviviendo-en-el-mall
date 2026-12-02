@@ -48,13 +48,7 @@ local FUNCTIONS = {
 	"RequestSpin", -- cliente -> servidor: () -> (ok, mensaje, className). Reemplaza la clase equipada.
 	"RequestEquipSlot", -- cliente -> servidor: (slot) -> (ok, mensaje)
 	"RequestLockSlot", -- cliente -> servidor: (slot, bloquear) -> (ok, mensaje). Sin giros sobre un slot bloqueado
-	-- Lobby. Las salas se crean y se unen SOLO subiendose a un cuadro (PadService);
-	-- List/Create/Join/JoinByCode/Leave ya no se atienden (quedan del lobby de prueba).
-	"RequestRoomList", -- () -> { salas publicas }
-	"RequestCreateRoom", -- (esPublica, nombre) -> (ok, mensaje). Crea la sala y te mete en ella
-	"RequestJoinRoom", -- (idSala) -> (ok, mensaje)
-	"RequestJoinByCode", -- (codigo) -> (ok, mensaje)
-	"RequestLeaveRoom", -- () -> (ok, mensaje)
+	-- Lobby. Las salas se crean y se unen SOLO subiendose a un cuadro (PadService).
 	"RequestStartRoom", -- () -> (ok, mensaje). Solo el anfitrion: todos viajan al mall
 	"RequestPadCreate", -- (esPublica) -> (ok, mensaje). Quien eligio en su cuadro libre
 	"RequestClaimAchievement", -- (idLogro) -> (ok, mensaje). Da los diamantes de un logro desbloqueado
@@ -65,7 +59,6 @@ local FUNCTIONS = {
 	"RequestBuyPermanent", -- (mejora) -> (ok, mensaje). Siguiente nivel de una mejora permanente (lobby)
 	"RequestBuyLocker", -- (objeto) -> (ok, mensaje). Guarda un consumible en la taquilla del conserje (lobby)
 	"RequestEquipTitle", -- (idTitulo | "") -> (ok, mensaje). Equipar un titulo desbloqueado (Config.Titles)
-	"RequestToggleNightmare", -- () -> (ok, mensaje). Anfitrion: modo pesadilla de su sala (lobby)
 	"RequestClaimQuest", -- ("D1".."D3" | "W1".."W2") -> (ok, mensaje). Diamantes de un encargo completado (lobby)
 }
 

@@ -290,7 +290,7 @@ function NoteReader.Show(id: string)
 		BackgroundColor3 = Color3.fromRGB(28, 30, 46),
 		BackgroundTransparency = 0.1,
 		Font = Enum.Font.GothamBold,
-		Text = "Cerrar",
+		Text = Lang.tr("Cerrar"),
 		TextColor3 = Color3.new(1, 1, 1),
 		TextScaled = true,
 		ZIndex = 7,

@@ -108,18 +108,21 @@ end
 local function row(parent: Instance, name: string, y: number, height: number, title: string, description: string, titleColor: Color3?, x: number?, width: number?)
 	local r = frame(parent, name, UDim2.fromScale(width or 1, height), UDim2.fromScale(x or 0, y), COLORS.Panel)
 	corner(r, 0.18)
-	label(r, "Title", UDim2.fromScale(0.6, 0.48), UDim2.fromScale(0.02, 0.06), 20, {
+	label(r, "Title", UDim2.fromScale(0.6, 0.42), UDim2.fromScale(0.02, 0.05), 20, {
 		Text = title,
 		TextColor3 = titleColor or COLORS.Text,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	label(r, "Description", UDim2.fromScale(0.6, 0.36), UDim2.fromScale(0.02, 0.56), 14, {
+	-- Descripcion en varias lineas (en pantallas bajas, como el movil, en una sola se cortaba)
+	label(r, "Description", UDim2.fromScale(0.6, 0.48), UDim2.fromScale(0.02, 0.48), 14, {
 		Text = description,
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		TextWrapped = true,
 	})
-	local price = label(r, "Price", UDim2.fromScale(0.15, 0.5), UDim2.fromScale(0.64, 0.25), 18, {
+	local price = label(r, "Price", UDim2.fromScale(0.18, 0.5), UDim2.fromScale(0.62, 0.25), 18, { -- (ancho: "R$ 249" se partia en el movil)
 		TextColor3 = COLORS.Gold,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
@@ -129,13 +132,38 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "TIENDA", ACCENT)
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("TIENDA"), ACCENT)
 	close.Activated:Connect(function()
 		ShopPanel.Close()
 	end)
 	plus.Visible = false -- ya estas en la tienda
 
-	local body = frame(window, "Body", UDim2.fromScale(1, 0.89), UDim2.fromScale(0, 0.11))
+	-- Cuerpo con desplazamiento: en pantallas bajas (telefono en horizontal) el contenido se hace
+	-- mas alto que la ventana y se baja con el dedo; si no, las filas de pases median ~20 px y sus
+	-- descripciones se cortaban. Todo va en Scale, asi que crece en proporcion con el lienzo.
+	local body = Instance.new("ScrollingFrame")
+	body.Name = "Body"
+	body.Size = UDim2.fromScale(1, 0.89)
+	body.Position = UDim2.fromScale(0, 0.11)
+	body.BackgroundTransparency = 1
+	body.BorderSizePixel = 0
+	body.ScrollingDirection = Enum.ScrollingDirection.Y
+	body.ScrollBarThickness = 6
+	body.ScrollBarImageColor3 = COLORS.Dim
+	body.Parent = window
+	-- (en pixeles a partir del alto real del cuerpo: con CanvasSize en Scale, las filas se
+	-- colocaban respecto a otra medida y la ultima quedaba fuera de lo que se puede bajar)
+	local function fitCanvas()
+		local camera = workspace.CurrentCamera
+		local short = camera ~= nil and camera.ViewportSize.Y < 520
+		local factor = if short then 3.3 else 1 -- (3.3: caben las descripciones mas largas)
+		body.CanvasSize = UDim2.fromOffset(0, math.floor(body.AbsoluteSize.Y * factor))
+	end
+	fitCanvas()
+	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCanvas)
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitCanvas)
+	end
 
 	-- Diamantes
 	sectionTitle(body, 0, Lang.tr("DIAMANTES  ·  para la ruleta de clases"))

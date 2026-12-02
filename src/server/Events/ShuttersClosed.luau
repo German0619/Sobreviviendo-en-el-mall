@@ -77,7 +77,7 @@ return {
 				end
 			end
 		end
-		Remotes.event("Notify"):FireAllClients(Lang.msg("ev.shutters.sealed", { names = table.concat(names, ", ") }), "bad")
+		Remotes.event("Notify"):FireAllClients(Lang.msg("ev.shutters.sealed", { names = names }), "bad") -- (lista: se traduce cada zona)
 
 		ctx.SetEndsAt(def.MaxSeconds)
 		task.delay(def.MaxSeconds, ctx.Finish)

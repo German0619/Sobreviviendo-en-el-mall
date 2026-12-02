@@ -246,7 +246,8 @@ function LobbyService.LeaveRoom(player: Player): (boolean, any)
 	return true, Lang.msg("room.left")
 end
 
-function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (boolean, any)
+-- nightmare: la sala nace en modo pesadilla (cuadros de pesadilla, Config.Nightmare.Pads)
+function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any, nightmare: boolean?): (boolean, any)
 	if not DataService.GetData(player) then
 		return false, Lang.msg("room.dataLoading")
 	end
@@ -298,6 +299,7 @@ function LobbyService.CreateRoom(player: Player, isPublic: any, rawName: any): (
 		Max = Config.MaxPlayersPerRoom,
 		Phase = "Waiting",
 		Night = 1,
+		Nightmare = nightmare == true, -- (el mall lo lee en RoomService)
 		CreatedAt = now,
 		UpdatedAt = now,
 	}
@@ -423,19 +425,6 @@ function LobbyService.GetPartyId(player: Player): string?
 end
 
 -- Inicio automatico (cuenta atras del cuadro): no exige anfitrion.
--- Modo pesadilla de una sala abierta (lo decide PadService). Devuelve si se guardo.
-function LobbyService.SetNightmare(roomId: string, on: boolean): boolean
-	local room = Rooms.Update(roomId, function(old)
-		if not old or old.State ~= "Open" then
-			return nil
-		end
-		old.Nightmare = on
-		old.UpdatedAt = os.time()
-		return old
-	end)
-	return room ~= nil
-end
-
 function LobbyService.StartById(roomId: string): (boolean, any)
 	return startRoom(roomId, nil)
 end

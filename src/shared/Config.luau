@@ -66,7 +66,7 @@ Config.Debug = {
 	StudioInvitedBy = nil :: number?,
 	-- Titulos de prueba en Studio: "All" = todos desbloqueados (para equiparlos)
 	StudioTitles = nil :: string?,
-	-- "en" / "pt": en Studio ves el juego en ese idioma (shared/Lang); nil = el de tu cuenta
+	-- "en" / "pt" / "it" / "ru": en Studio ves el juego en ese idioma (shared/Lang); nil = el de tu cuenta
 	StudioLocale = nil :: string?,
 	-- true: en Studio la pagina de la noche es siempre la secreta (Config.Notes.Secret)
 	StudioSecretNote = nil :: boolean?,
@@ -199,7 +199,7 @@ Config.Stats = {
 		CostGrowth = 1.3,
 	},
 	Battery = {
-		DisplayName = "Bateria de linterna",
+		DisplayName = "Batería de linterna",
 		Base = 120, -- segundos de luz
 		PerLevel = 15,
 		MaxLevel = 10,
@@ -550,7 +550,7 @@ Config.Achievements = {
 	Survive25 = { DisplayName = "Insomne", Description = "Sobrevive 25 noches en total.", Stat = "NightsSurvived", Goal = 25, Diamonds = 150 },
 	Missions10 = { DisplayName = "Manos a la obra", Description = "Completa 10 tareas.", Stat = "MissionsCompleted", Goal = 10, Diamonds = 50 },
 	Missions100 = { DisplayName = "Empleado del mes", Description = "Completa 100 tareas.", Stat = "MissionsCompleted", Goal = 100, Diamonds = 200 },
-	Money10k = { DisplayName = "Buen sueldo", Description = "Gana 10,000 billetes en total.", Stat = "MoneyEarned", Goal = 10000, Diamonds = 100 },
+	Money10k = { DisplayName = "Buen sueldo", Description = "Gana 10.000 billetes en total.", Stat = "MoneyEarned", Goal = 10000, Diamonds = 100 },
 	EpicClass = { DisplayName = "Suerte épica", Description = "Consigue una clase Épica o mejor.", Stat = "BestRarity", Goal = 3, Diamonds = 75 },
 	LegendaryClass = {
 		DisplayName = "Leyenda en la ruleta",
@@ -617,7 +617,7 @@ Config.Titles = {
 		EternalNight = { Text = "Noche eterna", How = "Sobrevive la noche 30.", Stat = "BestNight", Goal = 30 },
 		Survivor = { Text = "Superviviente", How = "Sobrevive 100 noches en total.", Stat = "NightsSurvived", Goal = 100 },
 		Tireless = { Text = "Incansable", How = "Completa 500 tareas.", Stat = "MissionsCompleted", Goal = 500 },
-		Millionaire = { Text = "Millonario", How = "Gana 100,000 billetes en total.", Stat = "MoneyEarned", Goal = 100000 },
+		Millionaire = { Text = "Millonario", How = "Gana 100.000 billetes en total.", Stat = "MoneyEarned", Goal = 100000 },
 		Exterminator = { Text = "Exterminador", How = "Mata a 250 enemigos.", Stat = "EnemiesKilled", Goal = 250 },
 		GuardianAngel = { Text = "Ángel de la guarda", How = "Revive a 25 compañeros.", Stat = "Revives", Goal = 25 },
 		Shadow = { Text = "Sombra", How = "Escóndete 150 veces.", Stat = "Hides", Goal = 150 },
@@ -3085,7 +3085,15 @@ end
 --   * mas oscuro: lamparas a LampBrightness y la pantalla GradeBrightness mas oscura
 --   * diamantes ganados en la partida x DiamondMultiplier y record aparte (BestNightmare)
 Config.Nightmare = {
+	-- Para entrar en un cuadro de pesadilla hay que haber sobrevivido esta noche (record)
 	UnlockNight = 10,
+	-- Cuadros de sala del lobby (atributo PadId) que son SIEMPRE de pesadilla (rojos).
+	-- Los demas son siempre de modo normal.
+	Pads = { 3, 6 },
+	-- false: entre noches no se recupera la vida (los caidos vuelven con
+	-- RespawnHealthFraction). true = como en el modo normal.
+	HealBetweenNights = false,
+	RespawnHealthFraction = 0.2, -- vida con la que reaparece en la siguiente noche quien cayo
 	SpeedMultiplier = 1.3,
 	DamageMultiplier = 1.6, -- (era 1.3; el usuario pidio mas daño)
 	DetectionMultiplier = 1.5, -- te detectan un 50 % mas rapido...
@@ -3167,7 +3175,7 @@ Config.GamePassInfo = {
 	},
 	Shotgun = {
 		DisplayName = "Escopeta",
-		Description = "Empiezas cada noche con una escopeta de 6 cartuchos. Corto alcance: da a todos los de su mirilla circular con el triple de daño que la pistola.",
+		Description = "Empiezas cada noche con una escopeta de 6 cartuchos. Corto alcance: da a todos en su mirilla circular, con el triple de daño.",
 	},
 }
 Config.GamePassOrder = { "DoubleMoney", "PremiumFlashlight", "VIP", "InfiniteTaser", "Fumigator", "Pistol", "Shotgun" }
@@ -3209,7 +3217,7 @@ Config.DevProducts = {
 ----------------------------------------------------------------------
 Config.Data = {
 	StoreName = "PlayerData_v1",
-	AutosaveSeconds = 120,
+	-- (Sin autoguardado: se guarda al salir, al cerrar el servidor y tras compras, giros y reclamos)
 }
 
 -- Solo lo PERMANENTE. Billetes, mejoras y objetos son por partida (RunState / ShopService).
@@ -3360,7 +3368,10 @@ end
 Config.Sounds = {
 	FadeSeconds = 2, -- fundido entre pistas de musica
 	Music = {
-		Lobby = snd("rbxassetid://135587479626467", 0.07), -- "Rooftop Isolation" (DistroKid); bajada otra vez a la mitad (seguia fuerte)
+		-- "Dead Mall Dreamz" (DistroKid). Sustituye a "Rooftop Isolation" (135587479626467), que
+		-- la moderacion de Roblox rechazo y ya no se oia. Volumen igualado con Preparation (un poco
+		-- mas bajo): esta pista suena ~1,6 veces mas fuerte que "Eerie Music Box".
+		Lobby = snd("rbxassetid://121398228645785", 0.1),
 		Preparation = snd("rbxassetid://139053896078359", 0.18), -- "Eerie Music Box" (APM)
 		Night = snd("rbxassetid://138890398994853", 0.35), -- "Horror Cinematic Dark Scary Ambience" (DistroKid)
 		LateNight = snd("rbxassetid://102615842265981", 0.35), -- desde LateNightFrom

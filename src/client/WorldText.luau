@@ -15,16 +15,28 @@ local WorldText = {}
 local applied: { [Instance]: { [string]: string } } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Textos compuestos por el servidor con datos (cuadros de sala del lobby)
+local NIGHTMARE_PREFIX = "☠ PESADILLA · " -- (cuadros de pesadilla: va delante en todos sus estados)
+
 local function translate(text: string): string
+	if string.sub(text, 1, #NIGHTMARE_PREFIX) == NIGHTMARE_PREFIX then
+		return Lang.t("world.pad.nightmare") .. translate(string.sub(text, #NIGHTMARE_PREFIX + 1))
+	end
+	-- Placa sobre la cabeza: titulo entre comillas («Novato») y record con trofeo (🏆 Noche 6)
+	local quoted = string.match(text, "^« (.+) »$")
+	if quoted then
+		return "« " .. translate(quoted) .. " »"
+	end
+	local record = string.match(text, "^🏆 (.+)$")
+	if record then
+		return "🏆 " .. translate(record)
+	end
 	local host = string.match(text, "^(.+) está creando una sala%.%.%.$")
 	if host then
 		return Lang.t("world.pad.creating", { name = host })
 	end
-	local nightmare = string.sub(text, 1, #"☠ PESADILLA · ") == "☠ PESADILLA · "
-	local rest = if nightmare then string.sub(text, #"☠ PESADILLA · " + 1) else text
-	local name, seconds = string.match(rest, "^Sala de (.+) · empieza en (%d+) s$")
+	local name, seconds = string.match(text, "^Sala de (.+) · empieza en (%d+) s$")
 	if name then
-		return (if nightmare then Lang.t("world.pad.nightmare") else "") .. Lang.t("world.pad.open", { name = name, s = seconds })
+		return Lang.t("world.pad.open", { name = name, s = seconds })
 	end
 	return Lang.trLoose(text)
 end
