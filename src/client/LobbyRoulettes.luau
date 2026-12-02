@@ -114,24 +114,24 @@ local function refreshTexts(w: Wheel)
 	if w.spinning then
 		local who = w.model:GetAttribute("Spinner")
 		if s.Action then
-			s.Action.Text = "GIRANDO…"
+			s.Action.Text = Lang.tr("GIRANDO…")
 		end
 		if s.Price then
 			s.Price.Text = if type(who) == "string" then who else ""
 		end
 		if s.Hint then
-			s.Hint.Text = "Espera tu turno"
+			s.Hint.Text = Lang.tr("Espera tu turno")
 		end
 		return
 	end
 	if s.Action then
-		s.Action.Text = "GIRAR"
+		s.Action.Text = Lang.tr("GIRAR")
 	end
 	if s.Price then
 		s.Price.Text = DIAMOND .. " " .. cost
 	end
 	if s.Hint then
-		s.Hint.Text = if w.kind == "Classes" then "Reemplaza tu slot equipado" else "Repetida = +" .. Config.Cosmetics.DuplicateRefund .. " " .. DIAMOND
+		s.Hint.Text = if w.kind == "Classes" then Lang.tr("Reemplaza tu slot equipado") else Lang.tr("Repetida = +") .. Config.Cosmetics.DuplicateRefund .. " " .. DIAMOND
 	end
 	local prompt = w.prompt
 	if prompt and os.clock() > w.confirmUntil then
@@ -220,7 +220,7 @@ local function showResult(w: Wheel)
 		who.TextColor3 = Color3.new(1, 1, 1)
 		who.TextStrokeTransparency = 0.3
 		local spinner = model:GetAttribute("Spinner")
-		who.Text = (if type(spinner) == "string" then spinner else "") .. " consiguió"
+		who.Text = (if type(spinner) == "string" then spinner else "") .. Lang.tr(" consiguió")
 		who.Parent = bb
 		local prize = Instance.new("TextLabel")
 		prize.BackgroundTransparency = 1
@@ -479,12 +479,12 @@ local function onSpinPrompt(prompt: ProximityPrompt, kind: string)
 			w = wheel
 		end
 	end
-	local title = if kind == "Classes" then "Ruleta de clases" else "Ruleta de skins"
+	local title = if kind == "Classes" then Lang.tr("Ruleta de clases") else Lang.tr("Ruleta de skins")
 
 	-- Slot equipado bloqueado (🔒 en el panel CLASES): no se gira
 	local slot = player:GetAttribute("EquippedSlot") or 1
 	if kind == "Classes" and player:GetAttribute("SlotLocked_" .. slot) == true then
-		LobbyPanels.notify(title, string.format("El slot %d está bloqueado. Desbloquéalo (🔒) en el panel de clases para girar.", slot), 4)
+		LobbyPanels.notify(title, string.format(Lang.tr("El slot %d está bloqueado. Desbloquéalo (🔒) en el panel de clases para girar."), slot), 4)
 		return
 	end
 
@@ -495,11 +495,11 @@ local function onSpinPrompt(prompt: ProximityPrompt, kind: string)
 		local rarity = class and Config.Rarities[class.Rarity]
 		if class and rarity and rarity.Order >= 3 and os.clock() > w.confirmUntil then
 			w.confirmUntil = os.clock() + 4
-			prompt.ActionText = "Confirmar giro"
-			prompt.ObjectText = "Reemplaza a " .. Lang.tr(class.DisplayName)
+			prompt.ActionText = Lang.tr("Confirmar giro")
+			prompt.ObjectText = Lang.tr("Reemplaza a ") .. Lang.tr(class.DisplayName)
 			LobbyPanels.notify(
 				title,
-				string.format("Tienes %s (%s) en el slot equipado. Pulsa otra vez para girar y reemplazarla.", Lang.tr(class.DisplayName), Lang.tr(rarity.DisplayName)),
+				string.format(Lang.tr("Tienes %s (%s) en el slot equipado. Pulsa otra vez para girar y reemplazarla."), Lang.tr(class.DisplayName), Lang.tr(rarity.DisplayName)),
 				4
 			)
 			local wheel = w
@@ -518,7 +518,7 @@ local function onSpinPrompt(prompt: ProximityPrompt, kind: string)
 		refreshTexts(w)
 	end
 	if not ok then
-		LobbyPanels.notify(title, if type(message) == "string" then message else "No se pudo girar.", 4)
+		LobbyPanels.notify(title, if message ~= nil then Lang.resolve(message) else Lang.tr("No se pudo girar."), 4)
 	end
 end
 
@@ -539,13 +539,13 @@ local function refreshLucky(model: Model)
 	if prompt then
 		-- No se ofrece donde los objetos aleatorios pagados estan restringidos
 		prompt.MaxActivationDistance = if luckyRestricted() then 0 else 9
-		prompt.ObjectText = "🍀 Épica o superior · " .. luckyPriceText
+		prompt.ObjectText = Lang.tr("🍀 Épica o superior · ") .. luckyPriceText
 	end
 	local gui = model:FindFirstChild("LuckyScreenGui", true)
 	local frame = gui and gui:FindFirstChildOfClass("Frame")
 	local price = frame and frame:FindFirstChild("Price") :: TextLabel?
 	if price then
-		price.Text = if luckyRestricted() then "No disponible" else luckyPriceText
+		price.Text = if luckyRestricted() then Lang.tr("No disponible") else luckyPriceText
 	end
 end
 
@@ -556,14 +556,14 @@ local function refreshAllLucky()
 end
 
 local function onLuckyPrompt()
-	local title = "Tiro afortunado"
+	local title = Lang.tr("Tiro afortunado")
 	if luckyRestricted() then
-		LobbyPanels.notify(title, "En tu país el tiro afortunado no está disponible.", 4)
+		LobbyPanels.notify(title, Lang.tr("En tu país el tiro afortunado no está disponible."), 4)
 		return
 	end
 	local slot = player:GetAttribute("EquippedSlot") or 1
 	if player:GetAttribute("SlotLocked_" .. slot) == true then
-		LobbyPanels.notify(title, string.format("El slot %d está bloqueado. Desbloquéalo (🔒) en el panel de clases para girar.", slot), 4)
+		LobbyPanels.notify(title, string.format(Lang.tr("El slot %d está bloqueado. Desbloquéalo (🔒) en el panel de clases para girar."), slot), 4)
 		return
 	end
 	Remotes.event("RequestBuyProduct"):FireServer("LuckySpin", "Wheel")

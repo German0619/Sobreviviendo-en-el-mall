@@ -1233,4 +1233,101 @@ return {
 		en = "The trip to the mall failed: {err}",
 		pt = "Não foi possível viajar ao shopping: {err}",
 	},
+	-- T4: mensajes que los servicios devuelven a los paneles
+	["class.obtained"] = {
+		es = "¡Obtuviste {new}! Reemplazó a {old} en el slot {slot}.",
+		en = "You got {new}! It replaced {old} in slot {slot}.",
+		pt = "Você conseguiu {new}! Substituiu {old} no slot {slot}.",
+	},
+	["class.slotLocked"] = {
+		es = "El slot {slot} está bloqueado. Desbloquéalo (🔒) para girar.",
+		en = "Slot {slot} is locked. Unlock it (🔒) to spin.",
+		pt = "O slot {slot} está bloqueado. Desbloqueie-o (🔒) para girar.",
+	},
+	["class.equipped"] = {
+		es = "Clase equipada: {name}",
+		en = "Class equipped: {name}",
+		pt = "Classe equipada: {name}",
+	},
+	["class.slotLockedMsg"] = {
+		es = "Slot {slot} bloqueado: {name} no se puede reemplazar al girar.",
+		en = "Slot {slot} locked: {name} can't be replaced when spinning.",
+		pt = "Slot {slot} bloqueado: {name} não pode ser substituída ao girar.",
+	},
+	["class.slotUnlockedMsg"] = {
+		es = "Slot {slot} desbloqueado: ya puedes girar sobre {name}.",
+		en = "Slot {slot} unlocked: you can now spin over {name}.",
+		pt = "Slot {slot} desbloqueado: agora você pode girar sobre {name}.",
+	},
+	["skin.new"] = {
+		es = "¡Nueva skin! {name}",
+		en = "New skin! {name}",
+		pt = "Nova skin! {name}",
+	},
+	["skin.needPass"] = {
+		es = "Necesitas el pase {pass} para tener skins de esta arma.",
+		en = "You need the {pass} pass to have skins for this weapon.",
+		pt = "Você precisa do passe {pass} para ter skins desta arma.",
+	},
+	["locker.full"] = {
+		es = "Tu taquilla ya tiene {n} (el máximo)",
+		en = "Your locker already has {n} (the maximum)",
+		pt = "Seu armário já tem {n} (o máximo)",
+	},
+	["locker.stored"] = {
+		es = "{item} guardado en tu taquilla ({n}).",
+		en = "{item} stored in your locker ({n}).",
+		pt = "{item} guardado no seu armário ({n}).",
+	},
+	["role.tasks.one"] = { es = "{n} tarea", en = "{n} task", pt = "{n} tarefa" },
+	["role.tasks.many"] = { es = "{n} tareas", en = "{n} tasks", pt = "{n} tarefas" },
+	["role.revives.one"] = { es = "{n} revivido", en = "{n} revived", pt = "{n} reanimado" },
+	["role.revives.many"] = { es = "{n} revividos", en = "{n} revived", pt = "{n} reanimados" },
+	["role.kills.one"] = { es = "{n} enemigo", en = "{n} enemy", pt = "{n} inimigo" },
+	["role.kills.many"] = { es = "{n} enemigos", en = "{n} enemies", pt = "{n} inimigos" },
+	["role.damage.none"] = { es = "sin un rasguño", en = "without a scratch", pt = "sem um arranhão" },
+	["role.damage.some"] = { es = "solo {n} de daño", en = "only {n} damage", pt = "apenas {n} de dano" },
+	["ret.diamondsFor"] = {
+		es = "+{n} diamantes: {name}",
+		en = "+{n} diamonds: {name}",
+		pt = "+{n} diamantes: {name}",
+	},
+	["ret.vipBonus"] = {
+		es = "Bono VIP: +{n} diamantes",
+		en = "VIP bonus: +{n} diamonds",
+		pt = "Bônus VIP: +{n} diamantes",
+	},
+	["ret.skinBought"] = {
+		es = "Compraste {name} (equipada).",
+		en = "You bought {name} (equipped).",
+		pt = "Você comprou {name} (equipada).",
+	},
+	["ret.permBought"] = {
+		es = "{name} nivel {level}: {effect}",
+		en = "{name} level {level}: {effect}",
+		pt = "{name} nível {level}: {effect}",
+	},
+	["ret.bought"] = {
+		es = "Compraste: {name}",
+		en = "You bought: {name}",
+		pt = "Você comprou: {name}",
+	},
+	["ret.boughtBackpack"] = {
+		es = "Compraste: {name} (en tu mochila)",
+		en = "You bought: {name} (in your backpack)",
+		pt = "Você comprou: {name} (na sua mochila)",
+	},
+	["ret.maxStack"] = {
+		es = "Solo puedes llevar {n}",
+		en = "You can only carry {n}",
+		pt = "Você só pode carregar {n}",
+	},
+	["ret.titleEquipped"] = {
+		es = "Título equipado: {name}",
+		en = "Title equipped: {name}",
+		pt = "Título equipado: {name}",
+	},
+	["perm.effect.none"] = { es = "Sin mejora", en = "No upgrade", pt = "Sem melhoria" },
+	["perm.effect.stat"] = { es = "+{pct}% de {stat}", en = "+{pct}% {stat}", pt = "+{pct}% de {stat}" },
+	["perm.effect.cash"] = { es = "+{n} billetes al empezar", en = "+{n} bills at the start", pt = "+{n} notas no início" },
 }

@@ -37,8 +37,8 @@ local function unlockedSet(): { [string]: boolean }
 	return set
 end
 
-local function setStatus(text: string, good: boolean?)
-	statusLabel.Text = text
+local function setStatus(text: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(text)
 	statusLabel.TextColor3 = if good == true then COLORS.Good elseif good == false then COLORS.Bad else COLORS.Dim
 end
 
@@ -60,18 +60,18 @@ local function refresh()
 		if entry.Secret then
 			name.Text = if has then "« " .. Lang.tr(entry.Text) .. " »" else "« ??? »"
 			local how = card:FindFirstChild("How") :: TextLabel
-			how.Text = if has then Lang.tr(entry.How) else "Título secreto."
+			how.Text = if has then Lang.tr(entry.How) else Lang.tr("Título secreto.")
 		end
 		local b = card:FindFirstChild("Equip") :: TextButton
 		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 		if isEquipped then
-			b.Text = "✓ Equipado"
+			b.Text = Lang.tr("✓ Equipado")
 			b.BackgroundColor3 = COLORS.Off
 			s.Color = T.Color
 			s.Transparency = 0.1
 			card.BackgroundColor3 = COLORS.RowSelected
 		elseif has then
-			b.Text = "Equipar"
+			b.Text = Lang.tr("Equipar")
 			b.BackgroundColor3 = COLORS.Buy
 			s.Transparency = 1
 			card.BackgroundColor3 = COLORS.Row
@@ -91,7 +91,7 @@ local function equip(id: string)
 	local unlocked = unlockedSet()
 	if not unlocked[id] then
 		local entry = T.Entries[id]
-		setStatus(if entry.Secret then "Es un título secreto: sigue explorando el mall." else "Aún no tienes ese título: " .. Lang.tr(entry.How), false)
+		setStatus(if entry.Secret then Lang.tr("Es un título secreto: sigue explorando el mall.") else Lang.tr("Aún no tienes ese título: ") .. Lang.tr(entry.How), false)
 		return
 	end
 	-- Tocar el equipado lo quita
@@ -104,7 +104,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "TÍTULOS", T.Color, "Se ven en el chat y sobre tu cabeza. Toca el equipado para quitarlo.")
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("TÍTULOS"), T.Color, Lang.tr("Se ven en el chat y sobre tu cabeza. Toca el equipado para quitarlo."))
 	close.Activated:Connect(function()
 		TitlesPanel.Close()
 	end)

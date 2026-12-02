@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
 local GameState = require(Shared.GameState)
@@ -55,7 +56,7 @@ local function makeMarker(spot: BasePart): BillboardGui
 	label.TextScaled = true
 	label.TextColor3 = MARK_COLOR
 	label.TextStrokeTransparency = 0.2
-	label.Text = "ESCONDITE"
+	label.Text = Lang.tr("ESCONDITE")
 	label.Parent = gui
 	gui.Adornee = spot
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -93,7 +94,7 @@ local function updateMarkers()
 		local gui = markers[entry.Spot] or makeMarker(entry.Spot)
 		markers[entry.Spot] = gui
 		local label = gui:FindFirstChild("Label") :: TextLabel
-		label.Text = string.format("ESCONDITE\n%d m", math.floor(entry.Distance + 0.5))
+		label.Text = string.format(Lang.tr("ESCONDITE\n%d m"), math.floor(entry.Distance + 0.5))
 	end
 	for spot, gui in markers do
 		if not keep[spot] then

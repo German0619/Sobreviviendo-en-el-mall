@@ -90,8 +90,41 @@ local function format(template: string, args: { [string]: any }?, language: stri
 	end))
 end
 
+-- Mensajes cuyo texto se compone al traducir (el servidor solo manda la clave y los datos)
+local dynamic: { [string]: (string, { [string]: any }) -> string } = {
+	-- Efecto de una mejora permanente a un nivel: { id, level }
+	["perm.effect"] = function(language, args)
+		local up = (Config.PermanentUpgrades :: any)[args.id]
+		local level: number = args.level
+		if not up or level <= 0 then
+			return Lang.tIn(language, "perm.effect.none")
+		end
+		if up.Stat then
+			local stat = (Config.Stats :: any)[up.Stat]
+			return Lang.tIn(language, "perm.effect.stat", {
+				pct = math.floor(up.PerLevel * level * 100 + 0.5),
+				stat = string.lower(Lang.trIn(language, stat.DisplayName)),
+			})
+		elseif up.StartCash then
+			return Lang.tIn(language, "perm.effect.cash", { n = up.StartCash * level })
+		elseif up.Kit then
+			local names = {}
+			for n = 1, math.min(level, #up.Kit) do
+				local item = (Config.ShopItems :: any)[up.Kit[n]]
+				table.insert(names, Lang.trIn(language, if item then item.DisplayName else up.Kit[n]))
+			end
+			return table.concat(names, " + ")
+		end
+		return ""
+	end,
+}
+
 -- Texto de una clave en un idioma dado.
 function Lang.tIn(language: string, key: string, args: { [string]: any }?): string
+	local compose = dynamic[key]
+	if compose and args then
+		return compose(language, args)
+	end
 	local entry = (Strings :: any)[key]
 	if not entry then
 		if RunService:IsStudio() and not warned[key] then

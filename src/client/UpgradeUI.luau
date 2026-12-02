@@ -27,8 +27,8 @@ local function isNight(): boolean
 	return GameState.Folder:GetAttribute("Phase") == "Night"
 end
 
-local function setStatus(message: string, good: boolean?)
-	statusLabel.Text = message
+local function setStatus(message: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(message)
 	statusLabel.TextColor3 = if good then C.Good else C.Bad
 end
 
@@ -76,12 +76,12 @@ local function refresh()
 		local affordable = cost ~= nil and money >= cost
 		if cost then
 			row.Price.Text = Util.formatMoney(cost)
-			row.Caption.Text = if affordable then "MEJORAR" else "TE FALTA " .. Util.formatMoney(cost - money)
+			row.Caption.Text = if affordable then Lang.tr("MEJORAR") else Lang.tr("TE FALTA ") .. Util.formatMoney(cost - money)
 			row.Button.BackgroundColor3 = if affordable then C.Button else C.ButtonOff
 			row.Price.TextColor3 = if affordable then C.Text else C.Dim
 		else
-			row.Price.Text = "MÁX"
-			row.Caption.Text = "nivel máximo"
+			row.Price.Text = Lang.tr("MÁX")
+			row.Caption.Text = Lang.tr("nivel máximo")
 			row.Button.BackgroundColor3 = C.ButtonOff
 			row.Price.TextColor3 = C.Good
 		end
@@ -120,20 +120,20 @@ local function requestUpgrade(statName: string)
 	busy = false
 	if not ok then
 		warn("[UpgradeUI] RequestUpgrade fallo:", result)
-		setStatus("Error: " .. tostring(result))
+		setStatus(Lang.tr("Error: ") .. tostring(result))
 	elseif result then
-		setStatus("✓ " .. Lang.tr(Config.Stats[statName].DisplayName) .. " mejorada", true)
+		setStatus("✓ " .. Lang.tr(Config.Stats[statName].DisplayName) .. Lang.tr(" mejorada"), true)
 		refresh()
 		celebrate(statName)
 	else
-		setStatus(message or "No se pudo mejorar")
+		setStatus(message or Lang.tr("No se pudo mejorar"))
 	end
 	refresh()
 end
 
 function UpgradeUI.Open()
 	if isNight() then
-		HUD.Toast("Las mejoras no están disponibles durante la noche.", "bad")
+		HUD.Toast(Lang.tr("Las mejoras no están disponibles durante la noche."), "bad")
 		return
 	end
 	setStatus("")
@@ -195,7 +195,7 @@ local function build()
 		TextSize = 13,
 		Font = UIKit.FONT_LIGHT,
 		TextColor3 = C.Dim,
-		Text = "Las mejoras duran esta partida",
+		Text = Lang.tr("Las mejoras duran esta partida"),
 		ZIndex = 22,
 		Parent = content,
 	})

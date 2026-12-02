@@ -163,7 +163,7 @@ local function build()
 	rainbow.Parent = cardStroke
 
 	local title = label(card, "Title", UDim2.new(1, -40, 0, 50), UDim2.fromOffset(20, 14), 44, {
-		Text = "¡PREMIO!",
+		Text = Lang.tr("¡PREMIO!"),
 		FontFace = NativeUI.TITLE_FONT,
 	})
 	local titleStroke = Instance.new("UIStroke")
@@ -209,7 +209,7 @@ local function build()
 		local r = current
 		if r and r.Kind == "Skin" and r.ItemId and r.SkinId then
 			Remotes.event("RequestEquipSkin"):FireServer(r.ItemId, r.SkinId)
-			equipButton.Text = "✓ EQUIPADA"
+			equipButton.Text = Lang.tr("✓ EQUIPADA")
 			equipButton.BackgroundColor3 = COLORS.Good:Lerp(COLORS.Window, 0.3)
 			task.delay(0.6, close)
 		end
@@ -275,7 +275,7 @@ function RewardPopup.Show(reward: Reward)
 	if reward.Kind == "Skin" and reward.ItemId and reward.SkinId then
 		local skin = Config.Skins[reward.SkinId]
 		local itemName = Lang.tr(Config.Cosmetics.ItemNames[reward.ItemId] or reward.ItemId)
-		kicker.Text = "Ruleta de skins"
+		kicker.Text = Lang.tr("Ruleta de skins")
 		nameLabel.Text = upper(itemName .. " · " .. (if skin then Lang.tr(skin.DisplayName) else reward.SkinId))
 		if reward.Duplicate then
 			detailLabel.Text = string.format(
@@ -295,19 +295,19 @@ function RewardPopup.Show(reward: Reward)
 		equipButton.Visible = not reward.Duplicate
 		equipButton.Text = "EQUIPAR"
 		equipButton.BackgroundColor3 = COLORS.Buy
-		closeButton.Text = if reward.Duplicate then "¡GENIAL!" else "CERRAR"
+		closeButton.Text = if reward.Duplicate then Lang.tr("¡GENIAL!") else Lang.tr("CERRAR")
 		closeButton.Size = if reward.Duplicate then UDim2.new(1, -40, 0, 56) else UDim2.new(0.5, -28, 0, 56)
 		closeButton.Position = if reward.Duplicate then UDim2.new(0, 20, 1, -76) else UDim2.new(0.5, 8, 1, -76)
 		closeButton.BackgroundColor3 = if reward.Duplicate then COLORS.Buy else COLORS.Off
 	else
 		local class = if reward.ClassName then Config.Classes[reward.ClassName] else nil
-		kicker.Text = "Ruleta de clases"
-		nameLabel.Text = upper("Ahora eres " .. (if class then Lang.tr(class.DisplayName) else (reward.ClassName or "")))
+		kicker.Text = Lang.tr("Ruleta de clases")
+		nameLabel.Text = upper(Lang.tr("Ahora eres ") .. (if class then Lang.tr(class.DisplayName) else (reward.ClassName or "")))
 		detailLabel.Text = if class then Lang.tr(class.Description) else ""
 		avatar.Image = string.format("rbxthumb://type=AvatarBust&id=%d&w=420&h=420", player.UserId)
 		avatar.Visible = true
 		equipButton.Visible = false
-		closeButton.Text = "¡GENIAL!"
+		closeButton.Text = Lang.tr("¡GENIAL!")
 		closeButton.Size = UDim2.new(1, -40, 0, 56)
 		closeButton.Position = UDim2.new(0, 20, 1, -76)
 		closeButton.BackgroundColor3 = COLORS.Buy

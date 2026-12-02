@@ -7,7 +7,10 @@
 --   "Upgrades"     puesto MEJORAS        (PermanentPanel)
 -- Mientras un panel no exista se muestra un aviso nativo de "Proximamente".
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+
+local Lang = require(ReplicatedStorage:WaitForChild("Shared").Lang)
 
 local LobbyPanels = {}
 
@@ -17,7 +20,7 @@ local TITLES = {
 	Shop = "Tienda",
 	Achievements = "Logros",
 	Rooms = "Salas",
-	Classes = "Clases y ruleta",
+	Classes = Lang.tr("Clases y ruleta"),
 	Upgrades = "Mejoras",
 }
 
@@ -26,8 +29,8 @@ function LobbyPanels.notify(title: string, text: string, duration: number?)
 	for _ = 1, 10 do
 		local ok = pcall(function()
 			StarterGui:SetCore("SendNotification", {
-				Title = title,
-				Text = text,
+				Title = Lang.tr(title),
+				Text = Lang.resolve(text),
 				Duration = duration or 4,
 			})
 		end)
@@ -47,7 +50,7 @@ function LobbyPanels.open(id: string)
 	if open then
 		open()
 	else
-		LobbyPanels.notify(TITLES[id] or id, "Próximamente.", 3)
+		LobbyPanels.notify(TITLES[id] or id, Lang.tr("Próximamente."), 3)
 	end
 end
 

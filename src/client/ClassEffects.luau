@@ -10,6 +10,7 @@
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local Workspace = game:GetService("Workspace")
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 
 local player = Players.LocalPlayer
 
@@ -26,13 +27,13 @@ local function adjustPrompt(prompt: ProximityPrompt)
 	if prompt:GetAttribute("ReviveTask") then
 		-- Medico: gratis, mantener E. Resto: ficha guardada o Robux (pulsar y confirmar).
 		if player:GetAttribute("Perk_FreeRevive") then
-			prompt.ActionText = "Revivir (gratis)"
+			prompt.ActionText = Lang.tr("Revivir (gratis)")
 			prompt.HoldDuration = base / math.max(player:GetAttribute("Perk_ReviveSpeed") or 1, 0.1)
 		elseif (player:GetAttribute("ReviveTokens") or 0) > 0 then
-			prompt.ActionText = "Revivir (usar ficha)"
+			prompt.ActionText = Lang.tr("Revivir (usar ficha)")
 			prompt.HoldDuration = 0.5
 		else
-			prompt.ActionText = "Revivir (Robux)"
+			prompt.ActionText = Lang.tr("Revivir (Robux)")
 			prompt.HoldDuration = 0.3
 		end
 		return

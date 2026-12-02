@@ -76,8 +76,8 @@ local function spentTotal(): number
 	return total
 end
 
-local function setStatus(text: string, good: boolean?)
-	statusLabel.Text = text
+local function setStatus(text: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(text)
 	statusLabel.TextColor3 = if good == true then COLORS.Good elseif good == false then COLORS.Bad else COLORS.Dim
 end
 
@@ -112,7 +112,7 @@ local function refresh()
 	local spent = spentTotal()
 	resetButton.Text = if spent > 0
 		then string.format("🔄 Reiniciar  (+%d %s)  ·  %s", spent, POINTS, resetPrice)
-		else "🔄 Reiniciar · nada que devolver"
+		else Lang.tr("🔄 Reiniciar · nada que devolver")
 	resetButton.BackgroundColor3 = if spent > 0 then RESET_COLOR else COLORS.Off
 
 	for _, upgradeId in Config.PermanentUpgradeOrder do
@@ -134,29 +134,29 @@ local function refresh()
 			effect.Text = string.format(
 				'<font color="%s">%s</font>  →  <font color="%s">%s</font>',
 				hex(COLORS.Dim),
-				Config.getPermanentEffectText(upgradeId, level),
+				Lang.resolve(Lang.msg("perm.effect", { id = upgradeId, level = level })),
 				hex(look.Color:Lerp(Color3.new(1, 1, 1), 0.3)),
-				Config.getPermanentEffectText(upgradeId, level + 1)
+				Lang.resolve(Lang.msg("perm.effect", { id = upgradeId, level = level + 1 }))
 			)
 		else
-			effect.Text = string.format('<font color="%s">%s</font>', hex(COLORS.Gold), Config.getPermanentEffectText(upgradeId, level))
+			effect.Text = string.format('<font color="%s">%s</font>', hex(COLORS.Gold), Lang.resolve(Lang.msg("perm.effect", { id = upgradeId, level = level })))
 		end
 
 		local b = card:FindFirstChild("Buy") :: TextButton
 		local s = card:FindFirstChild("Border") :: UIStroke
 		if not cost then
-			b.Text = "✓ NIVEL MÁXIMO"
+			b.Text = Lang.tr("✓ NIVEL MÁXIMO")
 			b.BackgroundColor3 = COLORS.Gold:Lerp(COLORS.Window, 0.45)
 			s.Color = COLORS.Gold
 			s.Transparency = 0.25
 		elseif confirmId == upgradeId then
-			b.Text = "¿Confirmar?  " .. priceText(cost)
+			b.Text = Lang.tr("¿Confirmar?  ") .. priceText(cost)
 			b.BackgroundColor3 = COLORS.Buy
 			s.Color = Color3.new(1, 1, 1)
 			s.Transparency = 0
 		else
 			local affordable = points() + diamonds() >= cost
-			b.Text = "MEJORAR  ·  " .. priceText(cost)
+			b.Text = Lang.tr("MEJORAR  ·  ") .. priceText(cost)
 			b.BackgroundColor3 = if affordable then COLORS.Buy else COLORS.Locked
 			s.Color = look.Color
 			s.Transparency = 0.7
@@ -190,7 +190,7 @@ local function onBuy(upgradeId: string)
 		return Remotes.func("RequestBuyPermanent"):InvokeServer(upgradeId)
 	end)
 	busy = false
-	setStatus(if ok then tostring(message) else "Error, inténtalo de nuevo", ok and success == true)
+	setStatus(if ok then message else Lang.tr("Error, inténtalo de nuevo"), ok and success == true)
 	refresh()
 end
 
@@ -260,7 +260,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "MEJORAS", ACCENT, "Permanentes · valen en todas tus partidas")
+	window, diamondsLabel, close, plus = NativeUI.window(gui, "MEJORAS", ACCENT, Lang.tr("Permanentes · valen en todas tus partidas"))
 	close.Activated:Connect(function()
 		PermanentPanel.Close()
 	end)
@@ -282,21 +282,21 @@ local function build(gui: ScreenGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	label(top, "PointsCaption", UDim2.fromScale(0.4, 0.3), UDim2.fromScale(0.075, 0.64), 12, {
-		Text = "PUNTOS DE MEJORA (se gastan antes que los 💎)",
+		Text = Lang.tr("PUNTOS DE MEJORA (se gastan antes que los 💎)"),
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	resetButton = button(top, "Reset", UDim2.fromScale(0.42, 0.76), UDim2.fromScale(0.57, 0.12), COLORS.Off, 17)
 	resetButton.Activated:Connect(function()
 		if spentTotal() <= 0 then
-			setStatus("Aún no has comprado mejoras.")
+			setStatus(Lang.tr("Aún no has comprado mejoras."))
 			return
 		end
 		Remotes.event("RequestBuyProduct"):FireServer("PermanentReset")
 	end)
 
 	label(body, "Section", UDim2.fromScale(0.55, 0.045), UDim2.fromScale(0, 0.14), 14, {
-		Text = "Toca dos veces para comprar",
+		Text = Lang.tr("Toca dos veces para comprar"),
 		TextColor3 = COLORS.Dim,
 		Font = Enum.Font.GothamBold,
 		TextXAlignment = Enum.TextXAlignment.Left,

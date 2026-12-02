@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local UIKit = require(script.Parent.UIKit)
 
@@ -199,7 +200,7 @@ local function startEffects()
 		local need = player:GetAttribute("ClawNeed") or Config.Claw.Required
 		local done = player:GetAttribute("ClawDone") or 0
 		local secs = math.ceil(remaining)
-		label.Text = string.format("LA GARRA  ·  %d/%d tareas  ·  %d:%02d", done, need, secs // 60, secs % 60)
+		label.Text = string.format(Lang.tr("LA GARRA  ·  %d/%d tareas  ·  %d:%02d"), done, need, secs // 60, secs % 60)
 	end)
 end
 

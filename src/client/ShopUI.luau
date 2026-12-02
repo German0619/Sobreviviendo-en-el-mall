@@ -22,8 +22,8 @@ local rows = {}
 local counterPosition: Vector3? = nil
 local busy = false
 
-local function setStatus(message: string, good: boolean?)
-	statusLabel.Text = message
+local function setStatus(message: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(message)
 	statusLabel.TextColor3 = if good then C.Good else C.Bad
 end
 
@@ -45,7 +45,7 @@ local ICONS = {
 }
 
 local function priceCaption(money: number, price: number): string
-	return if money >= price then "COMPRAR" else "TE FALTA " .. Util.formatMoney(price - money)
+	return if money >= price then "COMPRAR" else Lang.tr("TE FALTA ") .. Util.formatMoney(price - money)
 end
 
 -- Boton de compra: precio grande y leyenda pequena debajo
@@ -79,20 +79,20 @@ local function refresh()
 			local full = carried and (def.Uses == nil or infinite or uses >= def.Uses or itemId == "Taser")
 			local price = Config.getShopPrice(itemId, player:GetAttribute(itemId .. "Buys") or 0)
 			if infinite and def.Uses then
-				row.Owned.Text = "La llevas · usos infinitos (pase)"
+				row.Owned.Text = Lang.tr("La llevas · usos infinitos (pase)")
 			elseif carried then
-				row.Owned.Text = if def.Uses then string.format("La llevas · %d/%d usos", uses, def.Uses) else "La llevas"
+				row.Owned.Text = if def.Uses then string.format(Lang.tr("La llevas · %d/%d usos"), uses, def.Uses) else "La llevas"
 			elseif price > item.Price then
-				row.Owned.Text = "Arma · vuelve a comprarla (más cara cada vez)"
+				row.Owned.Text = Lang.tr("Arma · vuelve a comprarla (más cara cada vez)")
 			else
-				row.Owned.Text = "Arma · va a su casilla de la mochila"
+				row.Owned.Text = Lang.tr("Arma · va a su casilla de la mochila")
 			end
 			-- Recarga de taser con Robux (+10 usos): solo con un taser que se gasta
 			if row.Recharge then
 				row.Recharge.Visible = carried and not infinite
 			end
 			if full then
-				setButton(row, "LA LLEVAS", "", false, true)
+				setButton(row, Lang.tr("LA LLEVAS"), "", false, true)
 			else
 				setButton(row, Util.formatMoney(price), priceCaption(money, price), money >= price, false)
 			end
@@ -105,14 +105,14 @@ local function refresh()
 		end
 		local full = (item.Unique and owned >= 1) or (item.MaxStack ~= nil and owned >= item.MaxStack)
 		if byPass then
-			row.Owned.Text = "Incluida en tu pase Linterna Premium"
+			row.Owned.Text = Lang.tr("Incluida en tu pase Linterna Premium")
 		elseif item.Unique then
-			row.Owned.Text = if owned >= 1 then "Equipada" else "No se gasta"
+			row.Owned.Text = if owned >= 1 then Lang.tr("Equipada") else Lang.tr("No se gasta")
 		else
-			row.Owned.Text = string.format("Tienes %d / %d", owned, item.MaxStack or 99)
+			row.Owned.Text = string.format(Lang.tr("Tienes %d / %d"), owned, item.MaxStack or 99)
 		end
 		if full then
-			setButton(row, if item.Unique then "TUYA" else "LLENO", "", false, true)
+			setButton(row, if item.Unique then Lang.tr("TUYA") else Lang.tr("LLENO"), "", false, true)
 		else
 			setButton(row, Util.formatMoney(item.Price), priceCaption(money, item.Price), money >= item.Price, false)
 		end
@@ -130,7 +130,7 @@ local function buy(itemId: string)
 	busy = false
 	if not ok then
 		warn("[ShopUI] RequestPurchase fallo:", result)
-		setStatus("Error: " .. tostring(result))
+		setStatus(Lang.tr("Error: ") .. tostring(result))
 	else
 		setStatus((if result == true then "✓ " else "") .. (message or ""), result == true)
 		local row = rows[itemId]
@@ -146,7 +146,7 @@ end
 
 function ShopUI.Open(position: Vector3)
 	counterPosition = position
-	statusLabel.Text = "Los objetos se pierden si mueres."
+	statusLabel.Text = Lang.tr("Los objetos se pierden si mueres.")
 	statusLabel.TextColor3 = C.Dim
 	refresh()
 	window.Visible = true
@@ -173,7 +173,7 @@ local function build()
 	-- Alto segun el numero de objetos (ROW px por fila), con tope: el resto con scroll
 	local height = math.min(130 + #Config.ShopOrder * ROW, 560)
 	-- (scroll = true: en pantallas bajas la ventana baja de alto y la lista hace scroll)
-	window, content = UIKit.window(gui, "TIENDA DEL MALL", Vector2.new(540, height), ShopUI.Close, true)
+	window, content = UIKit.window(gui, Lang.tr("TIENDA DEL MALL"), Vector2.new(540, height), ShopUI.Close, true)
 
 	-- Billetes en una pastilla dorada
 	local moneyPill = UIKit.make("Frame", {
@@ -302,7 +302,7 @@ local function build()
 				AnchorPoint = Vector2.new(1, 1),
 				Position = UDim2.new(1, -140, 1, -8),
 				Size = UDim2.fromOffset(96, 26),
-				Text = string.format("+%d usos R$", Config.DevProducts.TaserRechargeUses),
+				Text = string.format(Lang.tr("+%d usos R$"), Config.DevProducts.TaserRechargeUses),
 				TextSize = 13,
 				BackgroundColor3 = Color3.fromRGB(40, 130, 70),
 				Visible = false,

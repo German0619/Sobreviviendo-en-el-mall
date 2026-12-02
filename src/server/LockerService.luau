@@ -42,7 +42,7 @@ function LockerService.Buy(player: Player, itemId: any): (boolean, string)
 	end
 	local stored = (data.Locker or {})[itemId] or 0
 	if stored >= entry.Max then
-		return false, string.format("Tu taquilla ya tiene %d (el máximo)", entry.Max)
+		return false, Lang.msg("locker.full", { n = entry.Max })
 	end
 	if not DataService.TrySpendDiamonds(player, entry.Price, false) then
 		return false, "Diamantes insuficientes"
@@ -55,7 +55,7 @@ function LockerService.Buy(player: Player, itemId: any): (boolean, string)
 	if RunService:IsStudio() then
 		print(string.format("[Taquilla] %s compró %s (ahora %d)", player.Name, itemId, stored + 1))
 	end
-	return true, string.format("%s guardado en tu taquilla (%d).", itemName(itemId), stored + 1)
+	return true, Lang.msg("locker.stored", { item = itemName(itemId), n = stored + 1 })
 end
 
 -- Al empezar una partida en el mall (NightManager, despues de RunState.ResetAll).

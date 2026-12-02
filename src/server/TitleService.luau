@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Place = require(Shared.Place)
 
@@ -31,7 +32,7 @@ local function unlocked(player: Player, titleId: string): boolean
 	return data ~= nil and title ~= nil and Config.getTitleProgress(data, title) >= title.Goal
 end
 
-function TitleService.Equip(player: Player, titleId: any): (boolean, string)
+function TitleService.Equip(player: Player, titleId: any): (boolean, any)
 	if type(titleId) ~= "string" then
 		return false, "Título inválido."
 	end
@@ -44,7 +45,7 @@ function TitleService.Equip(player: Player, titleId: any): (boolean, string)
 	if titleId == "" then
 		return true, "Título quitado."
 	end
-	return true, "Título equipado: " .. Config.Titles.Entries[titleId].Text
+	return true, Lang.msg("ret.titleEquipped", { name = Config.Titles.Entries[titleId].Text })
 end
 
 -- Mall: etiqueta con el titulo sobre la cabeza (por encima del nombre de Roblox)

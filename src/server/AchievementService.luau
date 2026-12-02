@@ -64,7 +64,7 @@ function AchievementService.Check(player: Player)
 	end
 end
 
-function AchievementService.Claim(player: Player, achievementId: any): (boolean, string)
+function AchievementService.Claim(player: Player, achievementId: any): (boolean, any)
 	local data = DataService.GetData(player)
 	local achievement = if type(achievementId) == "string" then Config.Achievements[achievementId] else nil
 	if not data or not achievement then
@@ -81,10 +81,10 @@ function AchievementService.Claim(player: Player, achievementId: any): (boolean,
 	end)
 	DataService.AddDiamonds(player, achievement.Diamonds, false)
 	DataService.Save(player)
-	return true, string.format("+%d diamantes: %s", achievement.Diamonds, achievement.DisplayName)
+	return true, Lang.msg("ret.diamondsFor", { n = achievement.Diamonds, name = achievement.DisplayName })
 end
 
-function AchievementService.ClaimVipDaily(player: Player): (boolean, string)
+function AchievementService.ClaimVipDaily(player: Player): (boolean, any)
 	local data = DataService.GetData(player)
 	if not data then
 		return false, "Tus datos aún se están cargando."
@@ -100,7 +100,7 @@ function AchievementService.ClaimVipDaily(player: Player): (boolean, string)
 	end)
 	DataService.AddDiamonds(player, Config.VIP.DailyDiamonds, true)
 	DataService.Save(player)
-	return true, string.format("Bono VIP: +%d diamantes", Config.VIP.DailyDiamonds)
+	return true, Lang.msg("ret.vipBonus", { n = Config.VIP.DailyDiamonds })
 end
 
 local function throttled(player: Player): boolean

@@ -654,7 +654,8 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 > Hecho: `shared/Content.luau` (diccionario texto original en español → en/pt, ~400 textos). `Lang.tr(texto)` lo busca; `Lang.resolve` y los datos de `Lang.msg` se traducen solos. Envueltos en `Lang.tr` los sitios de cliente que muestran nombres/descripciones (HUD, Alerts, BossAlert, Hotbar, paneles de clases, logros, títulos, tienda, sodas, mejoras, bestiario, skins, taquilla, encargos...). Los textos fijos dentro de los paneles y lo que devuelven los servicios por remote siguen en T4.
 - Nombres y descripciones de tareas, entidades (bestiario: qué es y cómo sobrevivir), eventos, jefes, clases y rarezas, objetos de la tienda, armas, sodas, mejoras permanentes, taquilla, skins, logros, encargos y títulos.
 
-**Fase T4: paneles del lobby** — [PENDIENTE]
+**Fase T4: paneles del lobby** — [PROGRAMADO, falta probar]
+> Hecho: los textos fijos de todos los paneles (clases/ruleta, tienda, logros/VIP, encargos, títulos, bestiario, skins/caja, mejoras, taquilla, salas, invitar, notas, recompensas) pasan por `Lang.tr` con sus filas en `Content.luau`. Los servicios devuelven a los paneles mensajes con clave (`Lang.msg`: ruleta, taquilla, skins, tienda, títulos, logros, encargos, mejoras, roles de la noche) o frases fijas que el cliente traduce; los paneles los pasan por `Lang.resolve`. El efecto de las mejoras permanentes se compone al traducir (`perm.effect`). Quedan para T6 los textos de los prompts/carteles que crean los servidores (MallBuilder, Luni, Collector...).
 - Clases y ruleta, tienda (Robux), logros y bono VIP, encargos, títulos, bestiario, cosméticos y caja, mejoras, taquilla, invitar, rankings.
 
 **Fase T5: historia y ambiente** — [PENDIENTE]

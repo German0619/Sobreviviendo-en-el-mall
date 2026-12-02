@@ -38,7 +38,7 @@ local passRows = {} -- [passName] = { Button, Price }
 -- Escribe el precio en Robux en `label` (lo pide a Roblox una vez y lo guarda).
 local function showPrice(label: TextLabel, id: number, isPass: boolean)
 	if id == 0 then
-		label.Text = "Sin configurar"
+		label.Text = Lang.tr("Sin configurar")
 		return
 	end
 	local key = (if isPass then "Pass_" else "Product_") .. id
@@ -71,15 +71,15 @@ local function refresh()
 
 	-- Slots
 	local maxSlots = player:GetAttribute("MaxSlots") or Config.Roulette.DefaultSlots
-	slotInfo.Text = string.format("Tienes %d de %d slots", maxSlots, Config.Roulette.MaxSlots)
+	slotInfo.Text = string.format(Lang.tr("Tienes %d de %d slots"), maxSlots, Config.Roulette.MaxSlots)
 	local full = maxSlots >= Config.Roulette.MaxSlots
-	slotButton.Text = if full then "Máximo" else "Comprar"
+	slotButton.Text = if full then Lang.tr("Máximo") else Lang.tr("Comprar")
 	slotButton.BackgroundColor3 = if full then C.ButtonOff else C.Button
 
 	-- Pases
 	for passName, row in passRows do
 		local has = player:GetAttribute("Pass_" .. passName) == true
-		row.Button.Text = if has then "Lo tienes" else "Comprar"
+		row.Button.Text = if has then Lang.tr("Lo tienes") else Lang.tr("Comprar")
 		row.Button.BackgroundColor3 = if has then C.ButtonOff else C.Button
 	end
 end
@@ -145,7 +145,7 @@ local function build()
 	window, content = UIKit.window(gui, "TIENDA", Vector2.new(640, 520), StoreUI.Close)
 
 	-- Diamantes
-	sectionTitle(content, 0, "DIAMANTES  (se usan en la ruleta de clases)")
+	sectionTitle(content, 0, Lang.tr("DIAMANTES  (se usan en la ruleta de clases)"))
 	local packs = Config.DevProducts.DiamondPacks
 	for i, pack in packs do
 		local card = UIKit.make("Frame", {
@@ -170,7 +170,7 @@ local function build()
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.new(0.5, 0, 1, -8),
 			Size = UDim2.new(1, -20, 0, 28),
-			Text = "Comprar",
+			Text = Lang.tr("Comprar"),
 			ZIndex = 24,
 			Parent = card,
 		}, function()
@@ -184,7 +184,7 @@ local function build()
 			Font = UIKit.FONT_LIGHT,
 			TextColor3 = C.Dim,
 			TextWrapped = true,
-			Text = "No disponible en tu país",
+			Text = Lang.tr("No disponible en tu país"),
 			Visible = false,
 			ZIndex = 24,
 			Parent = card,
@@ -193,7 +193,7 @@ local function build()
 	end
 
 	-- Slot de clase
-	sectionTitle(content, 124, "SLOT DE CLASE EXTRA  (cada slot guarda una clase; empieza con Conserje)")
+	sectionTitle(content, 124, Lang.tr("SLOT DE CLASE EXTRA  (cada slot guarda una clase; empieza con Conserje)"))
 	local slotRow = UIKit.make("Frame", {
 		Position = UDim2.fromOffset(0, 146),
 		Size = UDim2.new(1, 0, 0, 50),
@@ -221,7 +221,7 @@ local function build()
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -10, 0.5, 0),
 		Size = UDim2.fromOffset(110, 32),
-		Text = "Comprar",
+		Text = Lang.tr("Comprar"),
 		ZIndex = 24,
 		Parent = slotRow,
 	}, function()
@@ -229,7 +229,7 @@ local function build()
 	end)
 
 	-- Pases
-	sectionTitle(content, 206, "PASES  (para siempre)")
+	sectionTitle(content, 206, Lang.tr("PASES  (para siempre)"))
 	for i, passName in Config.GamePassOrder do
 		local info = Config.GamePassInfo[passName]
 		local row = UIKit.make("Frame", {
@@ -272,7 +272,7 @@ local function build()
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -10, 0.5, 0),
 			Size = UDim2.fromOffset(110, 32),
-			Text = "Comprar",
+			Text = Lang.tr("Comprar"),
 			ZIndex = 24,
 			Parent = row,
 		}, function()
@@ -291,7 +291,7 @@ local function build()
 		Font = UIKit.FONT_LIGHT,
 		TextColor3 = C.Dim,
 		TextWrapped = true,
-		Text = "Las probabilidades de la ruleta están siempre visibles en CLASES Y RULETA.",
+		Text = Lang.tr("Las probabilidades de la ruleta están siempre visibles en CLASES Y RULETA."),
 		ZIndex = 22,
 		Parent = content,
 	})

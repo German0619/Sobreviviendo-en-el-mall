@@ -81,8 +81,8 @@ local function formatLeft(seconds: number): string
 	return string.format("%dh %02dm", hours, minutes)
 end
 
-local function setStatus(text: string, good: boolean?)
-	statusLabel.Text = text
+local function setStatus(text: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(text)
 	statusLabel.TextColor3 = if good == true then COLORS.Good elseif good == false then COLORS.Bad else COLORS.Dim
 end
 
@@ -110,12 +110,12 @@ local function refreshCard(key: string, kind: string, slot)
 	local b = card:FindFirstChild("Claim") :: TextButton
 	local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 	if slot.Claimed then
-		b.Text = "✓ Reclamado"
+		b.Text = Lang.tr("✓ Reclamado")
 		b.BackgroundColor3 = COLORS.Off
 		s.Transparency = 1
 		card.BackgroundColor3 = COLORS.Row
 	elseif done then
-		b.Text = string.format("Reclamar %d %s", def.Diamonds, DIAMOND)
+		b.Text = string.format(Lang.tr("Reclamar %d %s"), def.Diamonds, DIAMOND)
 		b.BackgroundColor3 = COLORS.Buy
 		s.Color = COLORS.Good
 		s.Transparency = 0.1
@@ -143,8 +143,8 @@ local function refresh()
 	local now = Workspace:GetServerTimeNow()
 	local day = math.floor(now / 86400)
 	local week = math.floor((day + 3) / 7)
-	dailyTimer.Text = "se renuevan en " .. formatLeft((day + 1) * 86400 - now)
-	weeklyTimer.Text = "se renuevan en " .. formatLeft((week + 1) * 7 * 86400 - 3 * 86400 - now)
+	dailyTimer.Text = Lang.tr("se renuevan en ") .. formatLeft((day + 1) * 86400 - now)
+	weeklyTimer.Text = Lang.tr("se renuevan en ") .. formatLeft((week + 1) * 7 * 86400 - 3 * 86400 - now)
 end
 
 ----------------------------------------------------------------------
@@ -209,7 +209,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "ENCARGOS", ACCENT)
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("ENCARGOS"), ACCENT)
 	close.Activated:Connect(function()
 		QuestsPanel.Close()
 	end)
@@ -223,9 +223,9 @@ local function build(gui: ScreenGui)
 	})
 
 	local daily, weekly = Config.Quests.DailyCount, Config.Quests.WeeklyCount
-	dailyTimer = section(body, "📋 DIARIOS", 0)
+	dailyTimer = section(body, Lang.tr("📋 DIARIOS"), 0)
 	local dailyList = list(body, "Daily", 0.07, 0.45)
-	weeklyTimer = section(body, "🗓️ SEMANALES", 0.55)
+	weeklyTimer = section(body, Lang.tr("🗓️ SEMANALES"), 0.55)
 	local weeklyList = list(body, "Weekly", 0.62, 0.31)
 	for i = 1, daily do
 		makeCard(dailyList, "D" .. i, i, daily)

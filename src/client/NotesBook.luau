@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local NativeUI = require(script.Parent.NativeUI)
 local LobbyPanels = require(script.Parent.LobbyPanels)
@@ -68,11 +69,11 @@ local function refresh()
 		title.Text = if has then entry.Title else "???"
 		title.TextColor3 = if has then INK else COLORS.Dim
 		title.Font = if has then Enum.Font.IndieFlower else Enum.Font.GothamBold
-		date.Text = if has then entry.Date else string.format("Página %d", i)
+		date.Text = if has then entry.Date else string.format(Lang.tr("Página %d"), i)
 		date.TextColor3 = if has then INK else Color3.fromRGB(80, 82, 100)
 	end
 	local n, total = NotesBook.Count()
-	countLabel.Text = string.format("Páginas encontradas: %d / %d  ·  cada noche aparece una nueva en el mall", n, total)
+	countLabel.Text = string.format(Lang.tr("Páginas encontradas: %d / %d  ·  cada noche aparece una nueva en el mall"), n, total)
 
 	-- Pagina secreta (Config.Notes.Secret): solo se ve cuando la encontraste (una fila mas)
 	local secretId = Config.Notes.Secret.Id
@@ -98,7 +99,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "NOTAS DEL VIGILANTE", ACCENT, "Páginas de un diario que alguien dejó por el mall")
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("NOTAS DEL VIGILANTE"), ACCENT, Lang.tr("Páginas de un diario que alguien dejó por el mall"))
 	close.Activated:Connect(function()
 		NotesBook.Close()
 	end)

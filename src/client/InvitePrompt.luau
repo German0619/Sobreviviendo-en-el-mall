@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
 
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 local LobbyPanels = require(script.Parent.LobbyPanels)
 
@@ -27,7 +28,7 @@ function InvitePrompt.Open()
 		end)
 		if not okCheck or not canSend then
 			busy = false
-			LobbyPanels.notify("Invitar", "Ahora no puedes enviar invitaciones (en Studio no funcionan).", 5)
+			LobbyPanels.notify(Lang.tr("Invitar"), Lang.tr("Ahora no puedes enviar invitaciones (en Studio no funcionan)."), 5)
 			return
 		end
 		local options = Instance.new("ExperienceInviteOptions")
@@ -50,8 +51,8 @@ function InvitePrompt.Start()
 	if count == 0 then
 		task.delay(25, function()
 			LobbyPanels.notify(
-				"Invita a tus amigos",
-				string.format("Si un amigo entra con tu invitación (👥 INVITAR) y sobrevive su primera noche, los dos ganan %d 💎.", Config.Invites.Diamonds),
+				Lang.tr("Invita a tus amigos"),
+				string.format(Lang.tr("Si un amigo entra con tu invitación (👥 INVITAR) y sobrevive su primera noche, los dos ganan %d 💎."), Config.Invites.Diamonds),
 				8
 			)
 		end)

@@ -339,9 +339,9 @@ local function buildLines(data): string
 			local mine = table.find(role.UserIds or {}, player.UserId) ~= nil
 			local text = string.format(
 				"🏅 %s: <b>%s</b>  <font color=\"#9696A0\">(%s)</font>",
-				role.Title or "?",
+				Lang.tr(role.Title or "?"),
 				table.concat(role.Names or {}, ", "),
-				role.Detail or ""
+				Lang.resolve(role.Detail or "")
 			)
 			table.insert(lines, if mine then '<font color="#FFC850">' .. text .. "</font>" else text)
 		end

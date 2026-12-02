@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local GameState = require(Shared.GameState)
 local UIKit = require(script.Parent.UIKit)
@@ -58,20 +59,20 @@ local function updateWaiting()
 	end
 
 	startButton.Visible = host
-	startButton.Text = InputHints.Label("Start", "INICIAR PARTIDA")
+	startButton.Text = InputHints.Label("Start", Lang.tr("INICIAR PARTIDA"))
 	if fromLobby then
-		waitTitle.Text = string.format("LLEGANDO JUGADORES  ·  %d/%d", #Players:GetPlayers(), expected)
-		waitSubtitle.Text = "La partida empieza en cuanto lleguen todos."
+		waitTitle.Text = string.format(Lang.tr("LLEGANDO JUGADORES  ·  %d/%d"), #Players:GetPlayers(), expected)
+		waitSubtitle.Text = Lang.tr("La partida empieza en cuanto lleguen todos.")
 		return
 	end
-	waitTitle.Text = string.format("MODO PRUEBA  ·  %d/%d jugadores", #Players:GetPlayers(), Config.MaxPlayersPerRoom)
+	waitTitle.Text = string.format(Lang.tr("MODO PRUEBA  ·  %d/%d jugadores"), #Players:GetPlayers(), Config.MaxPlayersPerRoom)
 	if host then
-		waitSubtitle.Text = "Eres el anfitrión. Cuando estén todos, inicia la partida."
+		waitSubtitle.Text = Lang.tr("Eres el anfitrión. Cuando estén todos, inicia la partida.")
 	else
 		local hostPlayer = Players:GetPlayerByUserId(state:GetAttribute("HostUserId") or 0)
 		waitSubtitle.Text = string.format(
-			"Esperando a que %s inicie la partida...",
-			if hostPlayer then hostPlayer.DisplayName else "el anfitrión"
+			Lang.tr("Esperando a que %s inicie la partida..."),
+			if hostPlayer then hostPlayer.DisplayName else Lang.tr("el anfitrión")
 		)
 	end
 end
@@ -81,7 +82,7 @@ local function updateInfo()
 	local code = state:GetAttribute("RoomCode")
 	-- La tecla solo con teclado; en tactil esta el boton "Lobby"
 	local tag = InputHints.Tag("Lobby")
-	local lobbyHint = if tag ~= "" then tag .. " Volver al lobby" else ""
+	local lobbyHint = if tag ~= "" then tag .. Lang.tr(" Volver al lobby") else ""
 	if type(code) ~= "string" or code == "" then
 		infoLabel.Text = lobbyHint
 		return
@@ -164,14 +165,14 @@ local function build()
 		Position = UDim2.new(0.5, 0, 1, -12),
 		Size = UDim2.fromOffset(260, 44),
 		TextSize = 20,
-		Text = "INICIAR PARTIDA",
+		Text = Lang.tr("INICIAR PARTIDA"),
 		Visible = false,
 		Parent = waitPanel,
 	}, requestStart)
 
 	-- Confirmacion (el boton X es Modal: libera el raton en primera persona)
 	local content
-	window, content = UIKit.window(gui, "¿VOLVER AL LOBBY?", Vector2.new(420, 210), RoomUI.Close)
+	window, content = UIKit.window(gui, Lang.tr("¿VOLVER AL LOBBY?"), Vector2.new(420, 210), RoomUI.Close)
 	UIKit.text({
 		Size = UDim2.new(1, 0, 0, 60),
 		TextSize = 15,
@@ -179,7 +180,7 @@ local function build()
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
-		Text = "Saldrás de esta partida y perderás los billetes, mejoras y objetos. Tus diamantes y clases se guardan.",
+		Text = Lang.tr("Saldrás de esta partida y perderás los billetes, mejoras y objetos. Tus diamantes y clases se guardan."),
 		ZIndex = 22,
 		Parent = content,
 	})
@@ -188,7 +189,7 @@ local function build()
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.new(0.5, -6, 0, 40),
 		BackgroundColor3 = C.Bad,
-		Text = "Volver al lobby",
+		Text = Lang.tr("Volver al lobby"),
 		ZIndex = 22,
 		Parent = content,
 	}, function()
@@ -200,7 +201,7 @@ local function build()
 		Position = UDim2.fromScale(1, 1),
 		Size = UDim2.new(0.5, -6, 0, 40),
 		BackgroundColor3 = C.ButtonOff,
-		Text = "Seguir jugando",
+		Text = Lang.tr("Seguir jugando"),
 		ZIndex = 22,
 		Parent = content,
 	}, RoomUI.Close)

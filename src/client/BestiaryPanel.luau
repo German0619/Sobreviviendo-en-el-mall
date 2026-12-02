@@ -92,13 +92,13 @@ local function refreshDetail(found: { [string]: boolean })
 	if unlocked then
 		detail.Tag.Text = if entry.Boss
 			then string.format("☠ JEFE  ·  noche %d", entry.Night)
-			else string.format("Aparece desde la noche %d", entry.Night)
+			else string.format(Lang.tr("Aparece desde la noche %d"), entry.Night)
 		detail.Description.Text = Lang.tr(entry.Description)
 		detail.CounterTitle.Visible = true
 		detail.Counter.Text = Lang.tr(entry.Counter)
 	else
-		detail.Tag.Text = "Sin descubrir"
-		detail.Description.Text = "Aún no te has topado con esta entidad. Sobrevive en el mall para descubrir qué es."
+		detail.Tag.Text = Lang.tr("Sin descubrir")
+		detail.Description.Text = Lang.tr("Aún no te has topado con esta entidad. Sobrevive en el mall para descubrir qué es.")
 		detail.CounterTitle.Visible = false
 		detail.Counter.Text = ""
 	end
@@ -135,9 +135,9 @@ local function refresh()
 		end
 		card.BackgroundColor3 = if id == selected then COLORS.RowSelected elseif unlocked then COLORS.Row else COLORS.Panel
 	end
-	countLabel.Text = string.format("Encontradas: %d / %d", count, #B.Order)
+	countLabel.Text = string.format(Lang.tr("Encontradas: %d / %d"), count, #B.Order)
 	local notes, totalNotes = NotesBook.Count()
-	notesButton.Text = string.format("📜 NOTAS  %d/%d", notes, totalNotes)
+	notesButton.Text = string.format(Lang.tr("📜 NOTAS  %d/%d"), notes, totalNotes)
 	refreshDetail(found)
 end
 
@@ -165,7 +165,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "BESTIARIO", ACCENT)
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("BESTIARIO"), ACCENT)
 	close.Activated:Connect(function()
 		BestiaryPanel.Close()
 	end)
@@ -247,7 +247,7 @@ local function build(gui: ScreenGui)
 		TextYAlignment = Enum.TextYAlignment.Top,
 	})
 	local counterTitle = label(right, "CounterTitle", UDim2.fromScale(0.92, 0.045), UDim2.fromScale(0.04, 0.8), 14, {
-		Text = "CÓMO SOBREVIVIR",
+		Text = Lang.tr("CÓMO SOBREVIVIR"),
 		TextColor3 = COLORS.Good,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})

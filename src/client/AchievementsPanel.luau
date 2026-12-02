@@ -93,8 +93,8 @@ local function progressText(achievement, value: number): string
 	return formatNumber(math.min(value, achievement.Goal)) .. " / " .. formatNumber(achievement.Goal)
 end
 
-local function setStatus(text: string, good: boolean?)
-	statusLabel.Text = text
+local function setStatus(text: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(text)
 	statusLabel.TextColor3 = if good == true then COLORS.Good elseif good == false then COLORS.Bad else COLORS.Dim
 end
 
@@ -104,28 +104,28 @@ end
 
 local function refreshVip()
 	if isVip() then
-		vipTitle.Text = "👑 BONO DIARIO VIP"
+		vipTitle.Text = Lang.tr("👑 BONO DIARIO VIP")
 		if vipDailyReady() then
-			vipText.Text = string.format("Tus %d %s de hoy te esperan.", Config.VIP.DailyDiamonds, DIAMOND)
-			vipButton.Text = string.format("Reclamar %d %s", Config.VIP.DailyDiamonds, DIAMOND)
+			vipText.Text = string.format(Lang.tr("Tus %d %s de hoy te esperan."), Config.VIP.DailyDiamonds, DIAMOND)
+			vipButton.Text = string.format(Lang.tr("Reclamar %d %s"), Config.VIP.DailyDiamonds, DIAMOND)
 			vipButton.BackgroundColor3 = COLORS.Buy
 		else
 			local secondsLeft = (today() + 1) * 86400 - Workspace:GetServerTimeNow()
 			local hours = math.floor(secondsLeft / 3600)
 			local minutes = math.floor((secondsLeft % 3600) / 60)
-			vipText.Text = "Ya reclamaste el bono de hoy."
-			vipButton.Text = string.format("Vuelve en %dh %02dm", hours, minutes)
+			vipText.Text = Lang.tr("Ya reclamaste el bono de hoy.")
+			vipButton.Text = string.format(Lang.tr("Vuelve en %dh %02dm"), hours, minutes)
 			vipButton.BackgroundColor3 = COLORS.Off
 		end
 	else
 		vipTitle.Text = "👑 VIP"
 		vipText.Text = string.format(
-			"%d %s gratis cada día, ruleta %d%% más barata, [VIP] en el chat y nombre dorado.",
+			Lang.tr("%d %s gratis cada día, ruleta %d%% más barata, [VIP] en el chat y nombre dorado."),
 			Config.VIP.DailyDiamonds,
 			DIAMOND,
 			math.floor(Config.VIP.SpinDiscount * 100 + 0.5)
 		)
-		vipButton.Text = "Hazte VIP"
+		vipButton.Text = Lang.tr("Hazte VIP")
 		vipButton.BackgroundColor3 = GOLD
 	end
 end
@@ -163,13 +163,13 @@ local function refreshCards()
 		local b = card:FindFirstChild("Claim") :: TextButton
 		local s = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 		if entry.State == "claimable" then
-			b.Text = string.format("Reclamar %d %s", achievement.Diamonds, DIAMOND)
+			b.Text = string.format(Lang.tr("Reclamar %d %s"), achievement.Diamonds, DIAMOND)
 			b.BackgroundColor3 = COLORS.Buy
 			s.Color = COLORS.Good
 			s.Transparency = 0.1
 			card.BackgroundColor3 = COLORS.RowSelected
 		elseif entry.State == "claimed" then
-			b.Text = "✓ Reclamado"
+			b.Text = Lang.tr("✓ Reclamado")
 			b.BackgroundColor3 = COLORS.Off
 			s.Transparency = 1
 			card.BackgroundColor3 = COLORS.Row
@@ -207,7 +207,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "LOGROS", GOLD)
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("LOGROS"), GOLD)
 	close.Activated:Connect(function()
 		AchievementsPanel.Close()
 	end)
@@ -251,13 +251,13 @@ local function build(gui: ScreenGui)
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
 	label(body, "Section", UDim2.fromScale(0.3, 0.05), UDim2.fromScale(0, 0.19), 16, {
-		Text = "LOGROS  ·  reclama sus diamantes",
+		Text = Lang.tr("LOGROS  ·  reclama sus diamantes"),
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	-- Titulos equipables (client/TitlesPanel, se abre encima)
 	local titlesButton = button(body, "Titles", UDim2.fromScale(0.17, 0.06), UDim2.fromScale(0.31, 0.185), Config.Titles.Color:Lerp(COLORS.Panel, 0.45), 16)
-	titlesButton.Text = "🎖️ TÍTULOS"
+	titlesButton.Text = Lang.tr("🎖️ TÍTULOS")
 	titlesButton.Activated:Connect(function()
 		TitlesPanel.Open()
 	end)

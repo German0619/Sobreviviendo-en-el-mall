@@ -79,7 +79,7 @@ function PermanentUpgradeService.Buy(player: Player, upgradeId: any): (boolean, 
 	if RunService:IsStudio() then
 		print(string.format("[Mejoras] %s compró %s nivel %d (%d puntos + %d 💎)", player.Name, upgradeId, level + 1, fromPoints, fromDiamonds))
 	end
-	return true, string.format("%s nivel %d: %s", upgrade.DisplayName, level + 1, Config.getPermanentEffectText(upgradeId, level + 1))
+	return true, Lang.msg("ret.permBought", { name = upgrade.DisplayName, level = level + 1, effect = Lang.msg("perm.effect", { id = upgradeId, level = level + 1 }) })
 end
 
 -- Reinicio pagado con Robux (lo llama MonetizationService). true = entregado.

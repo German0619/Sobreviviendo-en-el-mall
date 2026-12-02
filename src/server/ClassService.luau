@@ -79,15 +79,15 @@ function ClassService.IsSlotLocked(player: Player, slot: number?): boolean
 	return (data.LockedSlots or {})[tostring(slot or data.EquippedSlot)] == true
 end
 
-local function lockedMessage(player: Player): string
+local function lockedMessage(player: Player): any
 	local data = DataService.GetData(player)
-	return string.format("El slot %d está bloqueado. Desbloquéalo (🔒) para girar.", if data then data.EquippedSlot else 1)
+	return Lang.msg("class.slotLocked", { slot = if data then data.EquippedSlot else 1 })
 end
 ClassService.LockedMessage = lockedMessage
 
 -- Pone la clase en el slot equipado (sea mejor o peor) y guarda.
 -- Devuelve el mensaje para el jugador.
-local function applySpinResult(player: Player, className: string): string
+local function applySpinResult(player: Player, className: string): any
 	local data = DataService.GetData(player)
 	if not data then
 		return ""
@@ -102,12 +102,11 @@ local function applySpinResult(player: Player, className: string): string
 	PlayerStats.Apply(player)
 	AchievementService.Check(player) -- logros de "consigue una clase Epica/Legendaria/Mitica"
 	DataService.Save(player) -- que no se pierda el giro si se cae el servidor
-	return string.format(
-		"¡Obtuviste %s! Reemplazó a %s en el slot %d.",
-		Config.Classes[className].DisplayName,
-		Config.Classes[previous].DisplayName,
-		slot
-	)
+	return Lang.msg("class.obtained", {
+		new = Config.Classes[className].DisplayName,
+		old = Config.Classes[previous].DisplayName,
+		slot = slot,
+	})
 end
 
 -- Tiro afortunado (compra con Robux): garantiza una clase Epica o superior.
@@ -141,9 +140,9 @@ function ClassService.MarkLuckyFromWheel(player: Player)
 end
 
 -- La pone RouletteService: (player, clase, mensaje) -> true si la rueda fisica lo anima
-ClassService.WheelLuckyHandler = nil :: ((Player, string, string) -> boolean)?
+ClassService.WheelLuckyHandler = nil :: ((Player, string, any) -> boolean)?
 
-function ClassService.Spin(player: Player): (boolean, string, string?)
+function ClassService.Spin(player: Player): (boolean, any, string?)
 	local data = DataService.GetData(player)
 	if not data then
 		return false, "Datos no cargados", nil
@@ -169,7 +168,7 @@ function ClassService.Spin(player: Player): (boolean, string, string?)
 	return true, applySpinResult(player, className), className
 end
 
-function ClassService.EquipSlot(player: Player, slot: any): (boolean, string)
+function ClassService.EquipSlot(player: Player, slot: any): (boolean, any)
 	local data = DataService.GetData(player)
 	if not data then
 		return false, "Datos no cargados"
@@ -187,10 +186,10 @@ function ClassService.EquipSlot(player: Player, slot: any): (boolean, string)
 		d.EquippedSlot = slot
 	end)
 	PlayerStats.Apply(player)
-	return true, "Clase equipada: " .. Config.Classes[data.ClassSlots[slot]].DisplayName
+	return true, Lang.msg("class.equipped", { name = Config.Classes[data.ClassSlots[slot]].DisplayName })
 end
 
-function ClassService.LockSlot(player: Player, slot: any, locked: any): (boolean, string)
+function ClassService.LockSlot(player: Player, slot: any, locked: any): (boolean, any)
 	local data = DataService.GetData(player)
 	if not data then
 		return false, "Datos no cargados"
@@ -205,8 +204,8 @@ function ClassService.LockSlot(player: Player, slot: any, locked: any): (boolean
 	local className = Config.Classes[data.ClassSlots[slot]].DisplayName
 	return true,
 		if locked
-			then string.format("Slot %d bloqueado: %s no se puede reemplazar al girar.", slot, className)
-			else string.format("Slot %d desbloqueado: ya puedes girar sobre %s.", slot, className)
+			then Lang.msg("class.slotLockedMsg", { slot = slot, name = className })
+			else Lang.msg("class.slotUnlockedMsg", { slot = slot, name = className })
 end
 
 ----------------------------------------------------------------------

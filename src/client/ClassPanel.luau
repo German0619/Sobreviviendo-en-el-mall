@@ -115,13 +115,13 @@ local PERK_TEXT = {
 		return string.format("Repara +%d%% rápido", pct(v - 1))
 	end,
 	FlashCostMultiplier = function(v)
-		return string.format("Destello -%d%% batería", pct(1 - v))
+		return string.format(Lang.tr("Destello -%d%% batería"), pct(1 - v))
 	end,
 	FlashCooldownMultiplier = function(v)
 		return string.format("Destello -%d%% espera", pct(1 - v))
 	end,
 	Shove = function()
-		return "Porrazo que aturde"
+		return Lang.tr("Porrazo que aturde")
 	end,
 	PayBonus = function(v)
 		return string.format("+%d%% de pago", pct(v))
@@ -139,7 +139,7 @@ local PERK_TEXT = {
 		return "Ve fantasmas tras paredes"
 	end,
 	DetectionDelay = function(v)
-		return string.format("Te detectan %gx más lento", v)
+		return string.format(Lang.tr("Te detectan %gx más lento"), v)
 	end,
 }
 
@@ -277,8 +277,8 @@ local busy = false
 local confirmUntil = 0
 local luckyPriceText = "…"
 
-local function setStatus(text: string, kind: string?)
-	statusLabel.Text = text
+local function setStatus(text: any, kind: string?)
+	statusLabel.Text = Lang.resolve(text)
 	statusLabel.TextColor3 = if kind == "good" then COLORS.Good elseif kind == "bad" then COLORS.Bad else COLORS.Dim
 end
 
@@ -292,7 +292,7 @@ local function blockedByLock(): boolean
 	if not slotLocked() then
 		return false
 	end
-	setStatus(string.format("El slot %d está bloqueado. Desbloquéalo (🔒) para girar.", player:GetAttribute("EquippedSlot") or 1), "bad")
+	setStatus(string.format(Lang.tr("El slot %d está bloqueado. Desbloquéalo (🔒) para girar."), player:GetAttribute("EquippedSlot") or 1), "bad")
 	return true
 end
 
@@ -387,7 +387,7 @@ local function refreshSlots()
 		if i <= maxSlots then
 			local className = shownSlot(i) -- (la anterior hasta que la ruleta se pare)
 			local def = classDef(if type(className) == "string" and className ~= "" then className else nil)
-			top.Text = if i == equipped then string.format("SLOT %d · EQUIPADO", i) else string.format("SLOT %d", i)
+			top.Text = if i == equipped then string.format(Lang.tr("SLOT %d · EQUIPADO"), i) else string.format(Lang.tr("SLOT %d"), i)
 			top.TextColor3 = if i == equipped then COLORS.Gold else COLORS.Dim
 			bottom.Text = Lang.tr(def.DisplayName)
 			bottom.TextColor3 = Config.Rarities[def.Rarity].Color
@@ -395,9 +395,9 @@ local function refreshSlots()
 			s.Transparency = if i == equipped then 0 else 0.8
 			s.Thickness = if i == equipped then 2 else 1
 		else
-			top.Text = string.format("SLOT %d", i)
+			top.Text = string.format(Lang.tr("SLOT %d"), i)
 			top.TextColor3 = COLORS.Dim
-			bottom.Text = "🔒 Comprar"
+			bottom.Text = Lang.tr("🔒 Comprar")
 			bottom.TextColor3 = COLORS.Dim
 			s.Color = Color3.new(1, 1, 1)
 			s.Transparency = 0.85
@@ -436,10 +436,10 @@ local function refreshDetail()
 	local maxLevel = #Config.ClassMastery.Nights
 	local previousNights = if level > 0 then Config.ClassMastery.Nights[level] else 0
 	if nextNights then
-		detail.Mastery.Text = string.format("MAESTRÍA %d/%d  ·  %d/%d noches", level, maxLevel, nights, nextNights)
+		detail.Mastery.Text = string.format(Lang.tr("MAESTRÍA %d/%d  ·  %d/%d noches"), level, maxLevel, nights, nextNights)
 		masteryFill.Size = UDim2.fromScale(math.clamp((nights - previousNights) / (nextNights - previousNights), 0, 1), 1)
 	else
-		detail.Mastery.Text = string.format("MAESTRÍA %d/%d  ·  ¡máxima!", level, maxLevel)
+		detail.Mastery.Text = string.format(Lang.tr("MAESTRÍA %d/%d  ·  ¡máxima!"), level, maxLevel)
 		masteryFill.Size = UDim2.fromScale(1, 1)
 	end
 	-- Bonificaciones: una columna (hasta 5) o dos columnas (mas de 5)
@@ -466,14 +466,14 @@ local function refreshDetail()
 			table.insert(owned, tostring(i))
 		end
 	end
-	detail.Owned.Text = if #owned > 0 then "La tienes en el slot " .. table.concat(owned, ", ") else "No la tienes en ningún slot"
+	detail.Owned.Text = if #owned > 0 then Lang.tr("La tienes en el slot ") .. table.concat(owned, ", ") else Lang.tr("No la tienes en ningún slot")
 end
 
 local function refreshCenter()
 	local equipped = shownEquippedClass() -- (la anterior hasta que la ruleta se pare)
 	local slot = player:GetAttribute("EquippedSlot") or 1
 	local equippedDef = classDef(equipped)
-	equippedLabel.Text = string.format("Slot %d: %s", slot, Lang.tr(equippedDef.DisplayName))
+	equippedLabel.Text = string.format(Lang.tr("Slot %d: %s"), slot, Lang.tr(equippedDef.DisplayName))
 	equippedLabel.TextColor3 = rarityOf(equipped).Color
 
 	diamondsLabel.Text = string.format("%s %d", DIAMOND, player:GetAttribute("Diamonds") or 0)
@@ -483,23 +483,23 @@ local function refreshCenter()
 	if slotLocked() and not animating then
 		spinButton.Text = "🔒"
 		spinButton.BackgroundColor3 = COLORS.Off
-		spinCostLabel.Text = "Slot bloqueado"
+		spinCostLabel.Text = Lang.tr("Slot bloqueado")
 	elseif os.clock() < confirmUntil then
-		spinButton.Text = "¿SEGURO?"
+		spinButton.Text = Lang.tr("¿SEGURO?")
 		spinButton.BackgroundColor3 = COLORS.Bad
-		spinCostLabel.Text = "Pulsa otra vez"
-		setStatus(string.format("La clase que salga reemplazará a %s. Pulsa GIRAR otra vez.", Lang.tr(equippedDef.DisplayName)), "bad")
+		spinCostLabel.Text = Lang.tr("Pulsa otra vez")
+		setStatus(string.format(Lang.tr("La clase que salga reemplazará a %s. Pulsa GIRAR otra vez."), Lang.tr(equippedDef.DisplayName)), "bad")
 	else
-		spinButton.Text = "GIRAR"
+		spinButton.Text = Lang.tr("GIRAR")
 		spinButton.BackgroundColor3 = if canPay and not autoOn and not animating then COLORS.Spin else COLORS.Off
-		spinCostLabel.Text = string.format("%d %s%s", spinCost(), DIAMOND, if player:GetAttribute("Pass_VIP") == true then " VIP" else "")
+		spinCostLabel.Text = string.format("%d %s%s", spinCost(), DIAMOND, if player:GetAttribute("Pass_VIP") == true then Lang.tr(" VIP") else "")
 	end
 
 	if autoOn then
-		autoButton.Text = string.format("■ Detener  (buscando %s)", Lang.tr(classDef(selectedClass).DisplayName))
+		autoButton.Text = string.format(Lang.tr("■ Detener  (buscando %s)"), Lang.tr(classDef(selectedClass).DisplayName))
 		autoButton.BackgroundColor3 = COLORS.Bad
 	else
-		autoButton.Text = string.format("🔁 Girar hasta: %s", Lang.tr(classDef(selectedClass).DisplayName))
+		autoButton.Text = string.format(Lang.tr("🔁 Girar hasta: %s"), Lang.tr(classDef(selectedClass).DisplayName))
 		autoButton.BackgroundColor3 = if canPay and not animating then COLORS.Auto else COLORS.Off
 	end
 
@@ -507,7 +507,7 @@ local function refreshCenter()
 	local showLucky = not isRestricted()
 	luckyButton.Visible = showLucky
 	luckyOdds.Visible = showLucky
-	luckyButton.Text = "🍀 TIRO AFORTUNADO · " .. luckyPriceText
+	luckyButton.Text = Lang.tr("🍀 TIRO AFORTUNADO · ") .. luckyPriceText
 end
 
 local function refreshAll()
@@ -575,7 +575,7 @@ local function spinOnce(fast: boolean): (boolean, string?)
 	local ok, message, className = Remotes.func("RequestSpin"):InvokeServer()
 	if not ok or type(className) ~= "string" then
 		spinPending = false
-		setStatus(message or "No se pudo girar.", "bad")
+		setStatus(message or Lang.tr("No se pudo girar."), "bad")
 		return false, nil
 	end
 	animateTo(className, fast)
@@ -593,8 +593,8 @@ local function onSpinPressed()
 	if spendableDiamonds() < spinCost() then
 		setStatus(
 			if isRestricted() and (player:GetAttribute("Diamonds") or 0) >= spinCost()
-				then "En tu país solo puedes girar con diamantes ganados jugando."
-				else "No tienes diamantes suficientes.",
+				then Lang.tr("En tu país solo puedes girar con diamantes ganados jugando.")
+				else Lang.tr("No tienes diamantes suficientes."),
 			"bad"
 		)
 		return
@@ -609,7 +609,7 @@ local function onSpinPressed()
 	end
 	confirmUntil = 0
 	busy = true
-	setStatus("Girando...")
+	setStatus(Lang.tr("Girando..."))
 	spinOnce(false)
 	busy = false
 end
@@ -628,11 +628,11 @@ local function onAutoPressed()
 	end
 	local target = selectedClass
 	if equippedClass() == target then
-		setStatus("Ya tienes " .. Lang.tr(classDef(target).DisplayName) .. " en el slot equipado.", "info")
+		setStatus(Lang.tr("Ya tienes ") .. Lang.tr(classDef(target).DisplayName) .. Lang.tr(" en el slot equipado."), "info")
 		return
 	end
 	if spendableDiamonds() < spinCost() then
-		setStatus("No tienes diamantes suficientes.", "bad")
+		setStatus(Lang.tr("No tienes diamantes suficientes."), "bad")
 		return
 	end
 	autoOn = true
@@ -641,7 +641,7 @@ local function onAutoPressed()
 	local spins = 0
 	while autoOn and window.Visible do
 		if spendableDiamonds() < spinCost() then
-			setStatus(string.format("Sin diamantes tras %d giros. No salió %s.", spins, Lang.tr(classDef(target).DisplayName)), "bad")
+			setStatus(string.format(Lang.tr("Sin diamantes tras %d giros. No salió %s."), spins, Lang.tr(classDef(target).DisplayName)), "bad")
 			break
 		end
 		local ok, className = spinOnce(true)
@@ -650,7 +650,7 @@ local function onAutoPressed()
 		end
 		spins += 1
 		if className == target then
-			setStatus(string.format("¡Conseguiste %s en %d giros!", Lang.tr(classDef(target).DisplayName), spins), "good")
+			setStatus(string.format(Lang.tr("¡Conseguiste %s en %d giros!"), Lang.tr(classDef(target).DisplayName), spins), "good")
 			break
 		end
 		task.wait(0.45) -- el servidor limita los giros seguidos
@@ -690,7 +690,7 @@ local function build(gui: ScreenGui)
 	-- Cabecera
 	local header = frame(window, "Header", UDim2.fromScale(1, 0.09), UDim2.fromScale(0, 0))
 	label(header, "Title", UDim2.fromScale(0.5, 1), UDim2.fromScale(0, 0), 30, {
-		Text = "CLASES Y RULETA",
+		Text = Lang.tr("CLASES Y RULETA"),
 		Font = Enum.Font.GothamBlack,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
@@ -778,7 +778,7 @@ local function build(gui: ScreenGui)
 	-- Izquierda: clases y probabilidades (tocar una la selecciona)
 	local listColumn = frame(body, "Classes", UDim2.fromScale(0.25, 1), UDim2.fromScale(0, 0))
 	label(listColumn, "Title", UDim2.fromScale(1, 0.06), UDim2.fromScale(0, 0), 16, {
-		Text = "PROBABILIDADES",
+		Text = Lang.tr("PROBABILIDADES"),
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
@@ -980,7 +980,7 @@ local function build(gui: ScreenGui)
 		table.insert(luckyParts, Lang.tr(classDef(entry.Class).DisplayName) .. " " .. formatPercent(entry.Percent))
 	end
 	luckyOdds = label(center, "LuckyOdds", UDim2.fromScale(1, 0.17), UDim2.fromScale(0, 0.61), 12, {
-		Text = "Épica o superior: " .. table.concat(luckyParts, " · "),
+		Text = Lang.tr("Épica o superior: ") .. table.concat(luckyParts, " · "),
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
 	})
@@ -1014,7 +1014,7 @@ local function build(gui: ScreenGui)
 	masteryFill = frame(masteryBar, "Fill", UDim2.fromScale(0, 1), UDim2.fromScale(0, 0), Color3.fromRGB(120, 200, 255))
 	corner(masteryFill, 0.5)
 	label(right, "BonusTitle", UDim2.fromScale(1, 0.055), UDim2.fromScale(0, 0.545), 16, {
-		Text = "BONIFICACIONES",
+		Text = Lang.tr("BONIFICACIONES"),
 		TextColor3 = COLORS.Gold,
 	})
 	bonusGrid = frame(right, "Bonuses", UDim2.fromScale(1, 0.3), UDim2.fromScale(0, 0.605))
@@ -1030,7 +1030,7 @@ function ClassPanel.Open()
 		return
 	end
 	selectedClass = if autoOn then selectedClass else equippedClass()
-	setStatus("La clase que sale reemplaza a la del slot equipado.")
+	setStatus(Lang.tr("La clase que sale reemplaza a la del slot equipado."))
 	window.Visible = true
 	refreshAll()
 end
@@ -1097,7 +1097,7 @@ function ClassPanel.Start()
 	task.spawn(function()
 		local id = Config.DevProducts.LuckySpin
 		if id == 0 then
-			luckyPriceText = "Sin configurar"
+			luckyPriceText = Lang.tr("Sin configurar")
 		else
 			local ok, info = pcall(function()
 				return MarketplaceService:GetProductInfo(id, Enum.InfoType.Product)

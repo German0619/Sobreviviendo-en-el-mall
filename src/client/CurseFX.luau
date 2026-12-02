@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 local UIKit = require(script.Parent.UIKit)
 
@@ -47,7 +48,7 @@ function CurseFX.Start()
 		TextSize = 18,
 		TextColor3 = Color3.fromRGB(205, 150, 255),
 		TextStrokeTransparency = 0.3,
-		Text = string.format("☠ MALDITO · recibes x%g de daño", Config.Curse.DamageMultiplier),
+		Text = string.format(Lang.tr("☠ MALDITO · recibes x%g de daño"), Config.Curse.DamageMultiplier),
 		Visible = false,
 		Parent = hudGui,
 	})

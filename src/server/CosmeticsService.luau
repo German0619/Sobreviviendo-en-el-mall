@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local Util = require(Shared.Util)
 
@@ -110,7 +111,7 @@ local function grantRoll(player: Player): (string, string, boolean, string)
 			d.Skins = d.Skins or {}
 			d.Skins[key(itemId, skinId)] = true
 		end)
-		message = string.format("¡Nueva skin! %s", nameOf(itemId, skinId))
+		message = Lang.msg("skin.new", { name = nameOf(itemId, skinId) })
 	end
 	DataService.Save(player) -- que no se pierda el giro si se cae el servidor
 	return itemId, skinId, duplicate, message
@@ -157,7 +158,7 @@ function CosmeticsService.Buy(player: Player, itemId: any, skinId: any): (boolea
 		return false, "Ya la tienes"
 	end
 	if not canHaveSkins(player, itemId) then
-		return false, string.format("Necesitas el pase %s para tener skins de esta arma.", passName(itemId))
+		return false, Lang.msg("skin.needPass", { pass = passName(itemId) })
 	end
 	local price = C.DirectPrice[Config.Skins[skinId].Rarity] or 0
 	if not DataService.TrySpendDiamonds(player, price, false) then
@@ -170,7 +171,7 @@ function CosmeticsService.Buy(player: Player, itemId: any, skinId: any): (boolea
 		d.EquippedSkins[itemId] = skinId -- la compras para usarla: queda equipada
 	end)
 	DataService.Save(player)
-	return true, string.format("Compraste %s (equipada).", nameOf(itemId, skinId))
+	return true, Lang.msg("ret.skinBought", { name = nameOf(itemId, skinId) })
 end
 
 -- Equipar (skinId) o quitar (nil) la skin de un objeto.

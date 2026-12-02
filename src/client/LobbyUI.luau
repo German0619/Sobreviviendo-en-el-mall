@@ -49,7 +49,7 @@ local function invoke(remoteName: string, ...): boolean
 	end
 	busy = true
 	if window.Visible then
-		statusLabel.Text = "Conectando..."
+		statusLabel.Text = Lang.tr("Conectando...")
 		statusLabel.TextColor3 = C.Dim
 	end
 	local args = table.pack(...)
@@ -59,14 +59,14 @@ local function invoke(remoteName: string, ...): boolean
 	busy = false
 	if not ok then
 		warn("[LobbyUI]", remoteName, "fallo:", result)
-		message, result = "Error: " .. tostring(result), false
+		message, result = Lang.tr("Error: ") .. tostring(result), false
 	end
 	local good = result == true
 	if window.Visible then
-		statusLabel.Text = message or ""
+		statusLabel.Text = Lang.resolve(message or "")
 		statusLabel.TextColor3 = if good then C.Good else C.Bad
 	elseif message and message ~= "" then
-		HUD.Toast(message, if good then "good" else "bad")
+		HUD.Toast(Lang.resolve(message), if good then "good" else "bad")
 	end
 	return good
 end
@@ -108,7 +108,7 @@ local function renderList(rooms)
 			TextSize = 13,
 			Font = UIKit.FONT_LIGHT,
 			TextColor3 = C.Dim,
-			Text = string.format("Anfitrión: %s  ·  %d/%d jugadores", room.HostName, room.Players, room.Max),
+			Text = string.format(Lang.tr("Anfitrión: %s  ·  %d/%d jugadores"), room.HostName, room.Players, room.Max),
 			ZIndex = 24,
 			Parent = row,
 		})
@@ -116,7 +116,7 @@ local function renderList(rooms)
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -8, 0.5, 0),
 			Size = UDim2.fromOffset(110, 32),
-			Text = "Unirse",
+			Text = Lang.tr("Unirse"),
 			ZIndex = 24,
 			Parent = row,
 		}, function()
@@ -142,14 +142,14 @@ end
 ----------------------------------------------------------------------
 
 local function updatePublicButton()
-	publicButton.Text = if isPublic then "Pública" else "Privada"
+	publicButton.Text = if isPublic then Lang.tr("Pública") else Lang.tr("Privada")
 	publicButton.BackgroundColor3 = if isPublic then Color3.fromRGB(50, 110, 170) else Color3.fromRGB(120, 70, 150)
 end
 
 function LobbyUI.OpenRooms()
 	ClassUI.Close()
 	StoreUI.Close()
-	statusLabel.Text = "Crea una sala y espera aquí a tus amigos, o únete a una."
+	statusLabel.Text = Lang.tr("Crea una sala y espera aquí a tus amigos, o únete a una.")
 	statusLabel.TextColor3 = C.Dim
 	window.Visible = true
 
@@ -207,11 +207,11 @@ local function buildRoomsWindow(gui: ScreenGui)
 	window, content = UIKit.window(gui, "SALAS", Vector2.new(640, 540), LobbyUI.CloseRooms)
 
 	-- Crear sala
-	sectionTitle(content, 0, string.format("CREAR SALA  (hasta %d jugadores)", Config.MaxPlayersPerRoom))
+	sectionTitle(content, 0, string.format(Lang.tr("CREAR SALA  (hasta %d jugadores)"), Config.MaxPlayersPerRoom))
 	nameBox = textBox({
 		Position = UDim2.fromOffset(0, 22),
 		Size = UDim2.new(1, -270, 0, 36),
-		PlaceholderText = "Nombre de la sala (opcional)",
+		PlaceholderText = Lang.tr("Nombre de la sala (opcional)"),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = content,
 	})
@@ -239,7 +239,7 @@ local function buildRoomsWindow(gui: ScreenGui)
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 0, 0, 22),
 		Size = UDim2.fromOffset(140, 36),
-		Text = "Crear sala",
+		Text = Lang.tr("Crear sala"),
 		ZIndex = 22,
 		Parent = content,
 	}, function()
@@ -247,7 +247,7 @@ local function buildRoomsWindow(gui: ScreenGui)
 	end)
 
 	-- Unirse con codigo
-	sectionTitle(content, 72, "UNIRSE CON CÓDIGO")
+	sectionTitle(content, 72, Lang.tr("UNIRSE CON CÓDIGO"))
 	codeBox = textBox({
 		Position = UDim2.fromOffset(0, 94),
 		Size = UDim2.fromOffset(180, 36),
@@ -263,7 +263,7 @@ local function buildRoomsWindow(gui: ScreenGui)
 	UIKit.button({
 		Position = UDim2.fromOffset(190, 94),
 		Size = UDim2.fromOffset(110, 36),
-		Text = "Unirse",
+		Text = Lang.tr("Unirse"),
 		ZIndex = 22,
 		Parent = content,
 	}, function()
@@ -271,14 +271,14 @@ local function buildRoomsWindow(gui: ScreenGui)
 	end)
 
 	-- Salas publicas
-	sectionTitle(content, 144, "SALAS PÚBLICAS  (esperando jugadores)")
+	sectionTitle(content, 144, Lang.tr("SALAS PÚBLICAS  (esperando jugadores)"))
 	UIKit.button({
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 0, 0, 140),
 		Size = UDim2.fromOffset(110, 26),
 		BackgroundColor3 = C.ButtonOff,
 		TextSize = 13,
-		Text = "Actualizar",
+		Text = Lang.tr("Actualizar"),
 		ZIndex = 22,
 		Parent = content,
 	}, refreshList)
@@ -300,7 +300,7 @@ local function buildRoomsWindow(gui: ScreenGui)
 		TextSize = 15,
 		Font = UIKit.FONT_LIGHT,
 		TextColor3 = C.Dim,
-		Text = "No hay salas públicas esperando jugadores. ¡Crea una!",
+		Text = Lang.tr("No hay salas públicas esperando jugadores. ¡Crea una!"),
 		ZIndex = 22,
 		Parent = content,
 	})
@@ -334,7 +334,7 @@ local function updateParty()
 	partyTitle.Text = party.Name
 	partyCode.Text = string.format(
 		'%s  ·  código <font color="#FFC850"><b>%s</b></font>',
-		if party.Public then "Pública" else "Privada",
+		if party.Public then Lang.tr("Pública") else Lang.tr("Privada"),
 		party.Code
 	)
 
@@ -361,17 +361,17 @@ local function updateParty()
 	partyMembers.Text = table.concat(lines, "\n")
 
 	if party.State ~= "Open" then
-		partyFooter.Text = "¡La partida empieza! Viajando al mall..."
+		partyFooter.Text = Lang.tr("¡La partida empieza! Viajando al mall...")
 		partyFooter.TextColor3 = C.Good
 	elseif amHost() then
 		partyFooter.Text = string.format(
-			"Eres el anfitrión. Pulsa INICIAR PARTIDA cuando estén todos (empieza sola al llegar a %d).",
+			Lang.tr("Eres el anfitrión. Pulsa INICIAR PARTIDA cuando estén todos (empieza sola al llegar a %d)."),
 			party.Max
 		)
 		partyFooter.TextColor3 = C.Text
 	else
 		partyFooter.Text = string.format(
-			"Esperando a que %s inicie la partida (empieza sola al llegar a %d).",
+			Lang.tr("Esperando a que %s inicie la partida (empieza sola al llegar a %d)."),
 			party.HostName,
 			party.Max
 		)
@@ -381,16 +381,16 @@ end
 
 local function updatePlayButton()
 	if not party then
-		playButton.Text = "JUGAR"
+		playButton.Text = Lang.tr("JUGAR")
 		playButton.BackgroundColor3 = C.Button
 	elseif party.State ~= "Open" then
-		playButton.Text = "VIAJANDO..."
+		playButton.Text = Lang.tr("VIAJANDO...")
 		playButton.BackgroundColor3 = C.ButtonOff
 	elseif amHost() then
-		playButton.Text = string.format("INICIAR PARTIDA  (%d/%d)", #party.Members, party.Max)
+		playButton.Text = string.format(Lang.tr("INICIAR PARTIDA  (%d/%d)"), #party.Members, party.Max)
 		playButton.BackgroundColor3 = C.Button
 	else
-		playButton.Text = "ESPERANDO AL ANFITRIÓN"
+		playButton.Text = Lang.tr("ESPERANDO AL ANFITRIÓN")
 		playButton.BackgroundColor3 = C.ButtonOff
 	end
 end
@@ -405,7 +405,7 @@ local function onPlayPressed()
 	elseif party.State == "Open" and amHost() then
 		invoke("RequestStartRoom")
 	elseif party.State == "Open" then
-		HUD.Toast(string.format("Solo %s (el anfitrión) puede iniciar la partida.", party.HostName))
+		HUD.Toast(string.format(Lang.tr("Solo %s (el anfitrión) puede iniciar la partida."), party.HostName))
 	end
 end
 
@@ -433,7 +433,7 @@ local function buildPartyPanel(gui: ScreenGui)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextSize = 12,
 		TextColor3 = C.Dim,
-		Text = "TU SALA",
+		Text = Lang.tr("TU SALA"),
 		Parent = partyPanel,
 	})
 	partyTitle = UIKit.text({
@@ -483,7 +483,7 @@ local function buildPartyPanel(gui: ScreenGui)
 		Size = UDim2.new(1, 0, 0, 28),
 		BackgroundColor3 = Color3.fromRGB(120, 45, 45),
 		TextSize = 14,
-		Text = "Salir de la sala",
+		Text = Lang.tr("Salir de la sala"),
 		Parent = partyPanel,
 	}, function()
 		if party and party.State == "Open" then
@@ -541,7 +541,7 @@ local function buildMenu(gui: ScreenGui)
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.new(1, 0, 0, 46),
 		TextSize = 20,
-		Text = "JUGAR",
+		Text = Lang.tr("JUGAR"),
 		Parent = menu,
 	}, onPlayPressed)
 end

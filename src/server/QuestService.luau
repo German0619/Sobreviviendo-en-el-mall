@@ -129,7 +129,7 @@ function QuestService.SetMax(player: Player, stat: string, value: number)
 	end)
 end
 
-function QuestService.Claim(player: Player, key: any): (boolean, string)
+function QuestService.Claim(player: Player, key: any): (boolean, any)
 	local data = DataService.GetData(player)
 	if not data or type(key) ~= "string" then
 		return false, "Encargo inválido."
@@ -160,7 +160,7 @@ function QuestService.Claim(player: Player, key: any): (boolean, string)
 	publish(player, DataService.GetData(player))
 	DataService.AddDiamonds(player, def.Diamonds, false)
 	DataService.Save(player)
-	return true, string.format("+%d diamantes: %s", def.Diamonds, def.Text)
+	return true, Lang.msg("ret.diamondsFor", { n = def.Diamonds, name = def.Text })
 end
 
 function QuestService.Start()

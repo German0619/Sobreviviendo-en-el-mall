@@ -53,7 +53,7 @@ local PHASE_NAMES = {
 	Waiting = "Esperando jugadores",
 	Preparation = "Preparación",
 	Night = "Turno nocturno",
-	GameOver = "Fin del turno",
+	GameOver = Lang.tr("Fin del turno"),
 }
 
 local FONT = Enum.Font.GothamBold

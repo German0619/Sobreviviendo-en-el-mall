@@ -44,8 +44,8 @@ local function storedOf(itemId: string): number
 	return if type(n) == "number" then n else 0
 end
 
-local function setStatus(text: string, good: boolean?)
-	statusLabel.Text = text
+local function setStatus(text: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(text)
 	statusLabel.TextColor3 = if good == true then COLORS.Good elseif good == false then COLORS.Bad else COLORS.Dim
 end
 
@@ -66,10 +66,10 @@ local function refresh()
 		NativeUI.setMeter(info:FindFirstChild("Stock") :: Frame, stored, if stored >= entry.Max then COLORS.Gold else ACCENT)
 		local b = card:FindFirstChild("Buy") :: TextButton
 		if stored >= entry.Max then
-			b.Text = "🔒 Taquilla llena"
+			b.Text = Lang.tr("🔒 Taquilla llena")
 			b.BackgroundColor3 = COLORS.Off
 		else
-			b.Text = string.format("GUARDAR UNO  ·  %d %s", entry.Price, DIAMOND)
+			b.Text = string.format(Lang.tr("GUARDAR UNO  ·  %d %s"), entry.Price, DIAMOND)
 			b.BackgroundColor3 = if diamonds >= entry.Price then COLORS.Buy else COLORS.Locked
 		end
 	end
@@ -84,7 +84,7 @@ local function onBuy(itemId: string)
 		return Remotes.func("RequestBuyLocker"):InvokeServer(itemId)
 	end)
 	busy = false
-	setStatus(if ok then tostring(message) else "Error, inténtalo de nuevo", ok and success == true)
+	setStatus(if ok then message else Lang.tr("Error, inténtalo de nuevo"), ok and success == true)
 	refresh()
 end
 
@@ -157,7 +157,7 @@ local function buildCard(grid: ScrollingFrame, itemId: string, order: number)
 		TextYAlignment = Enum.TextYAlignment.Top,
 	})
 	label(info, "StockTitle", UDim2.fromScale(0.6, 0.15), UDim2.fromScale(0, 0.6), 13, {
-		Text = "EN TAQUILLA",
+		Text = Lang.tr("EN TAQUILLA"),
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
@@ -177,7 +177,7 @@ end
 
 local function build(gui: ScreenGui)
 	local close, plus
-	window, diamondsLabel, close, plus = NativeUI.window(gui, "TAQUILLA DEL CONSERJE", ACCENT, "Consumibles que te esperan en el mall")
+	window, diamondsLabel, close, plus = NativeUI.window(gui, Lang.tr("TAQUILLA DEL CONSERJE"), ACCENT, Lang.tr("Consumibles que te esperan en el mall"))
 	close.Activated:Connect(function()
 		LockerPanel.Close()
 	end)
@@ -195,7 +195,7 @@ local function build(gui: ScreenGui)
 	NativeUI.medallion(info, "Icon", UDim2.fromScale(0.3, 0.76), UDim2.fromScale(0.012, 0.12), "🧹", ACCENT)
 	label(info, "Text", UDim2.fromScale(0.9, 0.7), UDim2.fromScale(0.08, 0.15), 17, {
 		Text = string.format(
-			"Lo que guardes te espera en el mall: recibes <b>%d de cada objeto</b> al empezar cada partida.",
+			Lang.tr("Lo que guardes te espera en el mall: recibes <b>%d de cada objeto</b> al empezar cada partida."),
 			L.PerRun
 		),
 		Font = Enum.Font.Gotham,

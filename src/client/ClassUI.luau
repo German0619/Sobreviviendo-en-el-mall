@@ -36,8 +36,8 @@ local window, statusLabel, diamondsLabel, slotsFrame, stripWindow, strip, result
 local busy = false
 local animating = false
 
-local function setStatus(message: string, good: boolean?)
-	statusLabel.Text = message
+local function setStatus(message: any, good: boolean?)
+	statusLabel.Text = Lang.resolve(message)
 	statusLabel.TextColor3 = if good then C.Good else C.Bad
 end
 
@@ -69,7 +69,7 @@ local function invoke(remoteName: string, ...): (boolean, string?, any)
 	busy = false
 	if not ok then
 		warn("[ClassUI]", remoteName, "fallo:", result)
-		setStatus("Error: " .. tostring(result))
+		setStatus(Lang.tr("Error: ") .. tostring(result))
 		return false, nil, nil
 	end
 	setStatus(message or "", result == true)
@@ -107,7 +107,7 @@ local function makeCard(index: number, layoutOrder: number)
 		TextSize = 11,
 		Font = UIKit.FONT_LIGHT,
 		TextColor3 = C.Dim,
-		Text = "SLOT " .. index,
+		Text = Lang.tr("SLOT ") .. index,
 		ZIndex = 24,
 		Parent = card,
 	})
@@ -144,7 +144,7 @@ local function makeCard(index: number, layoutOrder: number)
 			Size = UDim2.new(1, 0, 0, 20),
 			TextSize = 14,
 			TextColor3 = C.Dim,
-			Text = "Vacío",
+			Text = Lang.tr("Vacío"),
 			ZIndex = 24,
 			Parent = card,
 		})
@@ -155,7 +155,7 @@ local function makeCard(index: number, layoutOrder: number)
 	if className and equipped then
 		label, color = "EQUIPADA", C.ButtonOff
 	elseif className then
-		label, color = "Equipar", C.Button
+		label, color = Lang.tr("Equipar"), C.Button
 		action = function()
 			invoke("RequestEquipSlot", index)
 			refresh()
@@ -205,7 +205,7 @@ local function makeBuySlotCard(layoutOrder: number)
 		Size = UDim2.new(1, -12, 0, 28),
 		BackgroundColor3 = Color3.fromRGB(0, 140, 70),
 		TextSize = 12,
-		Text = "Slot (Robux)",
+		Text = Lang.tr("Slot (Robux)"),
 		ZIndex = 24,
 		Parent = card,
 	}, function()
@@ -284,7 +284,7 @@ local function onSpin()
 		return
 	end
 	statusLabel.Text = ""
-	resultLabel.Text = "Girando..."
+	resultLabel.Text = Lang.tr("Girando...")
 	resultLabel.TextColor3 = C.Dim
 	playSpin(className, function()
 		player:SetAttribute("SpinAnimating", nil)
@@ -304,10 +304,10 @@ refresh = function()
 	end
 	-- Diamantes
 	local diamonds = player:GetAttribute("Diamonds") or 0
-	local text = string.format("%s %d diamantes", DIAMOND, diamonds)
+	local text = string.format(Lang.tr("%s %d diamantes"), DIAMOND, diamonds)
 	if player:GetAttribute("PaidRandomRestricted") then
 		local spendable = math.max(0, diamonds - (player:GetAttribute("PaidDiamonds") or 0))
-		text ..= string.format("  (%d usables en la ruleta en tu país)", spendable)
+		text ..= string.format(Lang.tr("  (%d usables en la ruleta en tu país)"), spendable)
 	end
 	diamondsLabel.Text = text
 
@@ -326,17 +326,17 @@ refresh = function()
 	end
 
 	-- Ruleta
-	spinButton.Text = string.format("Girar  (%d %s)", Config.Roulette.SpinCost, DIAMOND)
+	spinButton.Text = string.format(Lang.tr("Girar  (%d %s)"), Config.Roulette.SpinCost, DIAMOND)
 	spinButton.BackgroundColor3 = if animating or diamonds < Config.Roulette.SpinCost then C.ButtonOff else C.Button
 end
 
 function ClassUI.Open()
 	if not Place.ClassesEnabledHere() then
-		HUD.Toast("La ruleta y los slots están en el lobby. Pulsa [L] para volver.", "info")
+		HUD.Toast(Lang.tr("La ruleta y los slots están en el lobby. Pulsa [L] para volver."), "info")
 		return
 	end
 	if GameState.Folder:GetAttribute("Phase") == "Night" then
-		HUD.Toast("La ruleta y los slots no están disponibles durante la noche.", "bad")
+		HUD.Toast(Lang.tr("La ruleta y los slots no están disponibles durante la noche."), "bad")
 		return
 	end
 	statusLabel.Text = ""
@@ -391,7 +391,7 @@ local function build()
 		Size = UDim2.fromOffset(170, 28),
 		BackgroundColor3 = Color3.fromRGB(170, 120, 20),
 		TextSize = 13,
-		Text = "Tienda  (" .. DIAMOND .. ", slots, pases)",
+		Text = Lang.tr("Tienda  (") .. DIAMOND .. Lang.tr(", slots, pases)"),
 		Visible = Place.IsLobby,
 		ZIndex = 22,
 		Parent = content,
@@ -401,7 +401,7 @@ local function build()
 	end)
 
 	-- Slots
-	sectionTitle(content, 38, "TUS SLOTS  (la clase equipada es la que usas en la partida)")
+	sectionTitle(content, 38, Lang.tr("TUS SLOTS  (la clase equipada es la que usas en la partida)"))
 	slotsFrame = UIKit.make("Frame", {
 		Position = UDim2.fromOffset(0, 60),
 		Size = UDim2.new(1, 0, 0, 110),
@@ -417,7 +417,7 @@ local function build()
 	})
 
 	-- Ruleta
-	sectionTitle(content, 182, "RULETA  (la clase que salga REEMPLAZA a la del slot equipado)")
+	sectionTitle(content, 182, Lang.tr("RULETA  (la clase que salga REEMPLAZA a la del slot equipado)"))
 	stripWindow = UIKit.make("Frame", {
 		Position = UDim2.fromOffset(0, 204),
 		Size = UDim2.new(1, 0, 0, 56),
@@ -458,7 +458,7 @@ local function build()
 	}, onSpin)
 
 	-- Probabilidades (siempre visibles)
-	sectionTitle(content, 336, "PROBABILIDADES")
+	sectionTitle(content, 336, Lang.tr("PROBABILIDADES"))
 	local oddsFrame = UIKit.make("Frame", {
 		Position = UDim2.fromOffset(0, 358),
 		Size = UDim2.new(1, 0, 0, 100),

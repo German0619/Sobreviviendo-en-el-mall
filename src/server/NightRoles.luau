@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local GameState = require(Shared.GameState)
 
@@ -48,7 +49,7 @@ function NightRoles.ResetNight()
 	table.clear(stats)
 end
 
-export type Role = { Id: string, Title: string, Names: { string }, UserIds: { number }, Detail: string }
+export type Role = { Id: string, Title: string, Names: { string }, UserIds: { number }, Detail: any }
 
 -- Al ganar la noche: roles del equipo y premio de cada jugador ([Player] = billetes).
 function NightRoles.Compute(team: { Player }): ({ Role }, { [Player]: number })
@@ -61,7 +62,7 @@ function NightRoles.Compute(team: { Player }): ({ Role }, { [Player]: number })
 	end
 
 	-- score(player) -> numero (mayor = mejor) o nil si no opta; detail(valor) -> texto
-	local function award(id: string, score: (Player, Stats) -> number?, detail: (number) -> string)
+	local function award(id: string, score: (Player, Stats) -> number?, detail: (number) -> any)
 		local best: number? = nil
 		local winners: { Player } = {}
 		for _, player in team do
@@ -91,28 +92,28 @@ function NightRoles.Compute(team: { Player }): ({ Role }, { [Player]: number })
 	award("Worker", function(_, s)
 		return if s.Tasks > 0 then s.Tasks else nil
 	end, function(v)
-		return string.format("%d %s", v, if v == 1 then "tarea" else "tareas")
+		return Lang.msg(if v == 1 then "role.tasks.one" else "role.tasks.many", { n = v })
 	end)
 	award("Reviver", function(_, s)
 		return if s.Revives > 0 then s.Revives else nil
 	end, function(v)
-		return string.format("%d %s", v, if v == 1 then "revivido" else "revividos")
+		return Lang.msg(if v == 1 then "role.revives.one" else "role.revives.many", { n = v })
 	end)
 	award("Hunter", function(_, s)
 		return if s.Kills > 0 then s.Kills else nil
 	end, function(v)
-		return string.format("%d %s", v, if v == 1 then "enemigo" else "enemigos")
+		return Lang.msg(if v == 1 then "role.kills.one" else "role.kills.many", { n = v })
 	end)
 	award("Untouchable", function(_, s)
 		-- (menos daño = mejor: se compara el negativo)
 		return if s.Fell then nil else -math.floor(s.Damage)
 	end, function(v)
-		return if v == 0 then "sin un rasguño" else string.format("solo %d de daño", -v)
+		return if v == 0 then Lang.msg("role.damage.none") else Lang.msg("role.damage.some", { n = -v })
 	end)
 
 	if RunService:IsStudio() then
 		for _, role in roles do
-			print(string.format("[Roles] %s: %s (%s)", role.Id, table.concat(role.Names, ", "), role.Detail))
+			print(string.format("[Roles] %s: %s (%s)", role.Id, table.concat(role.Names, ", "), Lang.tIn("es", role.Detail.Key, role.Detail.Args)))
 		end
 	end
 	return roles, bonus

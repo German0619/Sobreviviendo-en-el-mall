@@ -174,7 +174,7 @@ local function refresh()
 	local restricted = player:GetAttribute("PaidRandomRestricted") ~= false
 	robuxButton.Visible = not restricted and Config.DevProducts.CosmeticSpin ~= 0
 	restrictedNote.Visible = restricted
-	spinButton.Text = string.format("Girar · %d %s", C.SpinCost, DIAMOND)
+	spinButton.Text = string.format(Lang.tr("Girar · %d %s"), C.SpinCost, DIAMOND)
 	spinButton.BackgroundColor3 = if (player:GetAttribute("Diamonds") or 0) >= C.SpinCost then COLORS.Buy else COLORS.Off
 
 	if spinning then
@@ -200,7 +200,7 @@ local function refresh()
 	local owned = ownedSet()
 	local needsPass = missingPass(selectedItem)
 	local equipped = player:GetAttribute("Skin_" .. selectedItem)
-	noneButton.Text = if equipped == nil then "✓ SIN SKIN" else "Quitar skin"
+	noneButton.Text = if equipped == nil then Lang.tr("✓ SIN SKIN") else Lang.tr("Quitar skin")
 	noneButton.BackgroundColor3 = if equipped == nil then COLORS.Good:Lerp(COLORS.Window, 0.35) else COLORS.Off
 	for skinId, card in cards do
 		local cell = card.Button
@@ -209,22 +209,22 @@ local function refresh()
 		badge.Visible = true
 		card.Viewport.ImageColor3 = Color3.new(1, 1, 1)
 		if equipped == skinId then
-			cell.Text = "✓ PUESTA"
+			cell.Text = Lang.tr("✓ PUESTA")
 			cell.BackgroundColor3 = COLORS.Good:Lerp(COLORS.Window, 0.2)
 			badge.Text = "✓"
 			badge.TextColor3 = COLORS.Good
 		elseif owned[key] then
-			cell.Text = "USAR"
+			cell.Text = Lang.tr("USAR")
 			cell.BackgroundColor3 = rarityOf(skinId).Color:Lerp(COLORS.Row, 0.45)
 			badge.Visible = false
 		elseif needsPass then
 			-- Arma de pase sin el pase: no se puede comprar (tocar abre la compra del pase)
-			cell.Text = "🎟️ Pase " .. passDisplayName(needsPass)
+			cell.Text = Lang.tr("🎟️ Pase ") .. passDisplayName(needsPass)
 			cell.BackgroundColor3 = COLORS.Off
 			badge.Text = "🔒"
 			card.Viewport.ImageColor3 = Color3.fromRGB(120, 120, 135)
 		elseif confirmKey == key then
-			cell.Text = "¿Comprar?"
+			cell.Text = Lang.tr("¿Comprar?")
 			cell.BackgroundColor3 = COLORS.Buy
 			badge.Text = "🔒"
 		else
@@ -269,8 +269,8 @@ local function reveal(itemId: string, skinId: string, duplicate: boolean)
 	resultTitle.Text = string.format("%s · %s", Lang.tr(C.ItemNames[itemId]), Lang.tr(Config.Skins[skinId].DisplayName))
 	resultTitle.TextColor3 = rarity.Color
 	resultSub.Text = if duplicate
-		then string.format("%s · ya la tenías: +%d %s", Lang.tr(rarity.DisplayName), C.DuplicateRefund, DIAMOND)
-		else string.format("%s · ¡nueva! Equípala en el puesto SKINS", Lang.tr(rarity.DisplayName))
+		then string.format(Lang.tr("%s · ya la tenías: +%d %s"), Lang.tr(rarity.DisplayName), C.DuplicateRefund, DIAMOND)
+		else string.format(Lang.tr("%s · ¡nueva! Equípala en el puesto SKINS"), Lang.tr(rarity.DisplayName))
 	resultSub.TextColor3 = if duplicate then COLORS.Dim else COLORS.Good
 	setPreview(resultViewport, itemId, skinId)
 	resultStroke.Color = rarity.Color
@@ -297,7 +297,7 @@ local function spinWithDiamonds()
 	end)
 	if not ok or not success then
 		spinning = false
-		resultSub.Text = if ok then tostring(message) else "Error, inténtalo de nuevo"
+		resultSub.Text = if ok then Lang.resolve(message) else Lang.tr("Error, inténtalo de nuevo")
 		resultSub.TextColor3 = COLORS.Bad
 		refresh()
 		return
@@ -314,7 +314,7 @@ local function buildBox(body: Frame)
 	corner(box, 0.04)
 	stroke(box, ACCENT, 0.5, 1.5)
 	label(box, "Title", UDim2.fromScale(0.9, 0.07), UDim2.fromScale(0.05, 0.02), 20, {
-		Text = "CAJA DE COSMÉTICOS",
+		Text = Lang.tr("CAJA DE COSMÉTICOS"),
 		Font = Enum.Font.GothamBlack,
 		TextColor3 = ACCENT,
 	})
@@ -323,7 +323,7 @@ local function buildBox(body: Frame)
 	corner(result, 0.1)
 	resultStroke = stroke(result, COLORS.Off, 0.5, 2)
 	resultTitle = label(result, "Name", UDim2.fromScale(0.7, 0.55), UDim2.fromScale(0.03, 0.08), 24, {
-		Text = "Gira para conseguir una skin",
+		Text = Lang.tr("Gira para conseguir una skin"),
 		Font = Enum.Font.GothamBlack,
 	})
 	resultSub = label(result, "Sub", UDim2.fromScale(0.7, 0.3), UDim2.fromScale(0.03, 0.64), 15, {
@@ -336,7 +336,7 @@ local function buildBox(body: Frame)
 	spinButton = button(box, "Spin", UDim2.fromScale(0.9, 0.09), UDim2.fromScale(0.05, 0.32), COLORS.Buy, 22)
 	spinButton.Activated:Connect(spinWithDiamonds)
 	robuxButton = button(box, "SpinRobux", UDim2.fromScale(0.9, 0.08), UDim2.fromScale(0.05, 0.42), Color3.fromRGB(200, 150, 30), 20)
-	robuxButton.Text = "Girar con Robux"
+	robuxButton.Text = Lang.tr("Girar con Robux")
 	robuxButton.Activated:Connect(function()
 		if not spinning then
 			Remotes.event("RequestBuyProduct"):FireServer("CosmeticSpin")
@@ -347,11 +347,11 @@ local function buildBox(body: Frame)
 			return MarketplaceService:GetProductInfo(Config.DevProducts.CosmeticSpin, Enum.InfoType.Product)
 		end)
 		if ok and info and type(info.PriceInRobux) == "number" then
-			robuxButton.Text = "Girar · R$ " .. info.PriceInRobux
+			robuxButton.Text = Lang.tr("Girar · R$ ") .. info.PriceInRobux
 		end
 	end)
 	restrictedNote = label(box, "Restricted", UDim2.fromScale(0.9, 0.08), UDim2.fromScale(0.05, 0.42), 13, {
-		Text = "En tu país solo se puede girar con diamantes ganados jugando.",
+		Text = Lang.tr("En tu país solo se puede girar con diamantes ganados jugando."),
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
@@ -359,7 +359,7 @@ local function buildBox(body: Frame)
 	})
 	-- Probabilidades (siempre visibles)
 	label(box, "OddsTitle", UDim2.fromScale(0.9, 0.045), UDim2.fromScale(0.05, 0.515), 15, {
-		Text = "PROBABILIDADES",
+		Text = Lang.tr("PROBABILIDADES"),
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
@@ -385,7 +385,7 @@ local function buildBox(body: Frame)
 		end
 	end
 	label(box, "Note", UDim2.fromScale(0.9, 0.06), UDim2.fromScale(0.05, 0.925), 13, {
-		Text = string.format("Objeto al azar (linterna o arma; Pistola, Escopeta y Fumigador solo con su pase). Si sale repetida: +%d %s", C.DuplicateRefund, DIAMOND),
+		Text = string.format(Lang.tr("Objeto al azar (linterna o arma; Pistola, Escopeta y Fumigador solo con su pase). Si sale repetida: +%d %s"), C.DuplicateRefund, DIAMOND),
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
@@ -474,7 +474,7 @@ local function buildCard(parent: Frame, skinId: string, position: UDim2, size: U
 			Remotes.event("RequestEquipSkin"):FireServer(selectedItem, skinId)
 		elseif needsPass then
 			confirmKey = nil
-			collectionStatus.Text = string.format("Necesitas el pase %s para tener skins de esta arma.", passDisplayName(needsPass))
+			collectionStatus.Text = string.format(Lang.tr("Necesitas el pase %s para tener skins de esta arma."), passDisplayName(needsPass))
 			collectionStatus.TextColor3 = COLORS.Bad
 			Remotes.event("RequestBuyPass"):FireServer(needsPass)
 		elseif confirmKey == k then
@@ -482,7 +482,7 @@ local function buildCard(parent: Frame, skinId: string, position: UDim2, size: U
 			local ok, success, message = pcall(function()
 				return Remotes.func("RequestBuySkin"):InvokeServer(selectedItem, skinId)
 			end)
-			collectionStatus.Text = if ok then tostring(message) else "Error, inténtalo de nuevo"
+			collectionStatus.Text = if ok then Lang.resolve(message) else Lang.tr("Error, inténtalo de nuevo")
 			collectionStatus.TextColor3 = if ok and success then COLORS.Good else COLORS.Bad
 			refresh()
 		else
@@ -509,7 +509,7 @@ local function buildCollection(body: Frame)
 	-- Pestañas: un objeto cada una, con su miniatura (con la skin que llevas)
 	local tabs = frame(panel, "Tabs", UDim2.fromScale(0.17, 0.86), UDim2.fromScale(0.012, 0.02))
 	label(tabs, "TabsTitle", UDim2.fromScale(1, 0.07), UDim2.fromScale(0, 0), 14, {
-		Text = "OBJETO",
+		Text = Lang.tr("OBJETO"),
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
@@ -576,7 +576,7 @@ local function buildCollection(body: Frame)
 	-- Cabecera de la derecha: quitar skin
 	local right = frame(panel, "Right", UDim2.fromScale(0.795, 0.9), UDim2.fromScale(0.195, 0.02))
 	label(right, "Hint", UDim2.fromScale(0.68, 0.07), UDim2.fromScale(0, 0), 15, {
-		Text = "Cuanto más rara, más espectacular · toca para usar o comprar",
+		Text = Lang.tr("Cuanto más rara, más espectacular · toca para usar o comprar"),
 		TextColor3 = COLORS.Dim,
 		Font = Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -655,7 +655,7 @@ local function buildCollection(body: Frame)
 	end
 
 	collectionStatus = label(panel, "Footer", UDim2.fromScale(0.94, 0.06), UDim2.fromScale(0.03, 0.93), 13, {
-		Text = "Solo estética  ·  compra directa: toca dos veces  ·  skins al azar: ruleta de skins",
+		Text = Lang.tr("Solo estética  ·  compra directa: toca dos veces  ·  skins al azar: ruleta de skins"),
 		Font = Enum.Font.Gotham,
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
@@ -680,9 +680,9 @@ end
 
 local function build(gui: ScreenGui)
 	local boxBody, collectionBody
-	boxWindow, boxBody = makeWindow(gui, "CAJA DE SKINS", Color3.fromRGB(60, 220, 255), "Una skin al azar para tu linterna o un arma")
+	boxWindow, boxBody = makeWindow(gui, Lang.tr("CAJA DE SKINS"), Color3.fromRGB(60, 220, 255), Lang.tr("Una skin al azar para tu linterna o un arma"))
 	buildBox(boxBody)
-	collectionWindow, collectionBody = makeWindow(gui, "SKINS", ACCENT, "Tu colección · solo estética, se lucen en tus manos")
+	collectionWindow, collectionBody = makeWindow(gui, Lang.tr("SKINS"), ACCENT, Lang.tr("Tu colección · solo estética, se lucen en tus manos"))
 	buildCollection(collectionBody)
 	window = collectionWindow
 end

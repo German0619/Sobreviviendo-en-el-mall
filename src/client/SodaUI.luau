@@ -29,13 +29,13 @@ local priceText = "Robux"
 local function refresh()
 	local tokens = player:GetAttribute("SodaTokens") or 0
 	for _, button in buttons do
-		button.Text = if tokens > 0 then "Usar ficha" else priceText
+		button.Text = if tokens > 0 then Lang.tr("Usar ficha") else priceText
 	end
 	footer.Text = if tokens > 0
-		then string.format("Tienes %d ficha(s) de soda: se usa una en vez de pagar.", tokens)
+		then string.format(Lang.tr("Tienes %d ficha(s) de soda: se usa una en vez de pagar."), tokens)
 		else if Config.ChoiceSoda.DurationMultiplier == 2
-			then "Dura el doble que una soda normal."
-			else string.format("Dura %gx más que una soda normal.", Config.ChoiceSoda.DurationMultiplier)
+			then Lang.tr("Dura el doble que una soda normal.")
+			else string.format(Lang.tr("Dura %gx más que una soda normal."), Config.ChoiceSoda.DurationMultiplier)
 end
 
 function SodaUI.Open(position: Vector3)
@@ -73,7 +73,7 @@ local function build()
 		TextSize = 14,
 		Font = UIKit.FONT_LIGHT,
 		TextColor3 = C.Dim,
-		Text = "Elige el efecto que quieres. No es aleatoria: recibes el que eliges.",
+		Text = Lang.tr("Elige el efecto que quieres. No es aleatoria: recibes el que eliges."),
 		ZIndex = 22,
 		Parent = content,
 	})

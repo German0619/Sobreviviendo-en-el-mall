@@ -46,7 +46,7 @@ local priceCache: { [string]: number | false } = {}
 -- Escribe el precio en `target` (lo pide a Roblox una vez y lo guarda).
 local function showPrice(target: TextLabel, id: number, isPass: boolean)
 	if id == 0 then
-		target.Text = "Sin configurar"
+		target.Text = Lang.tr("Sin configurar")
 		return
 	end
 	local key = (if isPass then "Pass_" else "Product_") .. id
@@ -80,13 +80,13 @@ local function refresh()
 
 	local maxSlots = player:GetAttribute("MaxSlots") or Config.Roulette.DefaultSlots
 	local full = maxSlots >= Config.Roulette.MaxSlots
-	slotInfo.Text = string.format("Tienes %d de %d. Cada slot guarda una clase; el nuevo empieza con Conserje.", maxSlots, Config.Roulette.MaxSlots)
-	slotButton.Text = if full then "Máximo" else "Comprar"
+	slotInfo.Text = string.format(Lang.tr("Tienes %d de %d. Cada slot guarda una clase; el nuevo empieza con Conserje."), maxSlots, Config.Roulette.MaxSlots)
+	slotButton.Text = if full then Lang.tr("Máximo") else Lang.tr("Comprar")
 	slotButton.BackgroundColor3 = if full then COLORS.Off else COLORS.Buy
 
 	for passName, b in passButtons do
 		local has = player:GetAttribute("Pass_" .. passName) == true
-		b.Text = if has then "Lo tienes" else "Comprar"
+		b.Text = if has then Lang.tr("Lo tienes") else Lang.tr("Comprar")
 		b.BackgroundColor3 = if has then COLORS.Off else COLORS.Buy
 	end
 end
@@ -138,7 +138,7 @@ local function build(gui: ScreenGui)
 	local body = frame(window, "Body", UDim2.fromScale(1, 0.89), UDim2.fromScale(0, 0.11))
 
 	-- Diamantes
-	sectionTitle(body, 0, "DIAMANTES  ·  para la ruleta de clases")
+	sectionTitle(body, 0, Lang.tr("DIAMANTES  ·  para la ruleta de clases"))
 	local packs = frame(body, "Packs", UDim2.fromScale(1, 0.27), UDim2.fromScale(0, 0.05))
 	local count = #Config.DevProducts.DiamondPacks
 	local gap = 0.02
@@ -155,23 +155,23 @@ local function build(gui: ScreenGui)
 		local price = label(card, "Price", UDim2.fromScale(0.9, 0.18), UDim2.fromScale(0.05, 0.42), 18, { TextColor3 = COLORS.Gold })
 		showPrice(price, pack.Id, false)
 		local b = button(card, "Buy", UDim2.fromScale(0.8, 0.3), UDim2.fromScale(0.1, 0.64), COLORS.Buy, 20)
-		b.Text = "Comprar"
+		b.Text = Lang.tr("Comprar")
 		b.Activated:Connect(function()
 			Remotes.event("RequestBuyProduct"):FireServer("Diamonds", i)
 		end)
 		table.insert(diamondCards, card)
 	end
 	restrictedNote = label(packs, "Restricted", UDim2.fromScale(1, 0.5), UDim2.fromScale(0, 0.25), 18, {
-		Text = "En tu país los diamantes no están a la venta: se ganan jugando (cada 5 noches y con logros).",
+		Text = Lang.tr("En tu país los diamantes no están a la venta: se ganan jugando (cada 5 noches y con logros)."),
 		TextColor3 = COLORS.Dim,
 		TextWrapped = true,
 		Visible = false,
 	})
 
 	-- Slot de clase
-	sectionTitle(body, 0.345, "SLOTS DE CLASE")
+	sectionTitle(body, 0.345, Lang.tr("SLOTS DE CLASE"))
 	local slotPrice
-	slotPrice, slotButton = row(body, "Slot", 0.395, 0.13, "+1 slot de clase", "")
+	slotPrice, slotButton = row(body, "Slot", 0.395, 0.13, Lang.tr("+1 slot de clase"), "")
 	-- La descripcion dice cuantos slots tienes (refresh)
 	slotInfo = (slotPrice.Parent :: Instance):FindFirstChild("Description") :: TextLabel
 	showPrice(slotPrice, Config.DevProducts.ClassSlot, false)
@@ -180,7 +180,7 @@ local function build(gui: ScreenGui)
 	end)
 
 	-- Pases: en dos columnas (caben 6 en el hueco que queda)
-	sectionTitle(body, 0.545, "PASES  ·  para siempre")
+	sectionTitle(body, 0.545, Lang.tr("PASES  ·  para siempre"))
 	local rowsCount = math.ceil(#Config.GamePassOrder / 2)
 	local rowStep = math.min(0.135, 0.4 / math.max(rowsCount, 1))
 	for i, passName in Config.GamePassOrder do

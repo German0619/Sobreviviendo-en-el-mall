@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Remotes = require(Shared.Remotes)
 local NoteReader = require(script.Parent.NoteReader)
 
@@ -75,8 +76,8 @@ local function makePage(position: Vector3)
 	light.Parent = part
 
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Leer"
-	prompt.ObjectText = "Página vieja"
+	prompt.ActionText = Lang.tr("Leer")
+	prompt.ObjectText = Lang.tr("Página vieja")
 	prompt.HoldDuration = 0.3
 	prompt.MaxActivationDistance = Config.Notes.PickDistance
 	prompt.RequiresLineOfSight = false

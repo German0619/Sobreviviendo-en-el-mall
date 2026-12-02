@@ -176,7 +176,7 @@ function ShopService.Purchase(player: Player, itemId: any): (boolean, string)
 		end
 		WeaponService.Equip(player, itemId)
 		SfxService.PlayFor(player, "Buy")
-		return true, "Compraste: " .. item.DisplayName .. " (en tu mochila)"
+		return true, Lang.msg("ret.boughtBackpack", { name = item.DisplayName })
 	end
 
 	local owned = ShopService.GetCount(player, itemId)
@@ -187,7 +187,7 @@ function ShopService.Purchase(player: Player, itemId: any): (boolean, string)
 		return false, "Ya lo tienes"
 	end
 	if item.MaxStack and owned >= item.MaxStack then
-		return false, string.format("Solo puedes llevar %d", item.MaxStack)
+		return false, Lang.msg("ret.maxStack", { n = item.MaxStack })
 	end
 	if not RunState.TrySpend(player, item.Price) then
 		return false, "Billetes insuficientes"
@@ -198,7 +198,7 @@ function ShopService.Purchase(player: Player, itemId: any): (boolean, string)
 		FlashlightService.Refresh(player)
 	end
 	SfxService.PlayFor(player, "Buy")
-	return true, "Compraste: " .. item.DisplayName
+	return true, Lang.msg("ret.bought", { name = item.DisplayName })
 end
 
 function ShopService.UseItem(player: Player, itemId: any)
