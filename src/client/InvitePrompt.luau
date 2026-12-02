@@ -32,7 +32,7 @@ function InvitePrompt.Open()
 			return
 		end
 		local options = Instance.new("ExperienceInviteOptions")
-		options.PromptMessage = Config.Invites.Message
+		options.PromptMessage = Lang.tr(Config.Invites.Message)
 		options.LaunchData = tostring(player.UserId)
 		local ok, err = pcall(function()
 			SocialService:PromptGameInvite(player, options)

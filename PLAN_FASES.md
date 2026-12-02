@@ -667,7 +667,8 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 - Carteles del mall que crea `MallBuilder` (SALIDA, zonas, letreros) y los del lobby que están en el place (puestos, pantallas de ranking). Los nombres propios de tiendas (TecnoMax, Café Aroma…) se quedan como están.
 - Los carteles del lobby son del place: hay que guardarlo/publicarlo.
 
-**Fase T7: fuera del juego** — [PENDIENTE]
+**Fase T7: fuera del juego** — [PROGRAMADO, falta que el usuario lo pegue en el Dashboard]
+> Hecho: mensaje de invitación a amigos traducido en el juego (`Lang.tr`); textos listos para pegar (experiencia, pases, productos, miniaturas) en `TRADUCCION_DASHBOARD.md`. Falta la parte web, que la hace el usuario.
 - Nombre, descripción e icono/miniaturas por idioma en el Creator Dashboard; nombres y descripciones de pases y productos; mensaje de la invitación a amigos. El idioma original de la experiencia, en español.
 
 **Fase T8: revisión final** — [PENDIENTE]
