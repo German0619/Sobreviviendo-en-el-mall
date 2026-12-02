@@ -33,7 +33,7 @@ local wheels: { [string]: Model } = {}
 local busyUntil: { [string]: number } = {}
 local lastRequest: { [Player]: number } = {}
 
-local function notify(player: Player, message: string, kind: string?)
+local function notify(player: Player, message: any, kind: string?)
 	Remotes.event("Notify"):FireClient(player, message, kind or "info")
 end
 
@@ -73,7 +73,7 @@ local function sectorsOf(model: Model, key: string): { number }
 end
 
 type SpinResult = {
-	message: string,
+	message: any,
 	rarity: string?,
 	resultText: string,
 	resultItem: string?,
@@ -100,7 +100,7 @@ local function spinWheel(player: Player, kind: any): (boolean, string)
 
 	-- Cobro y sorteo (mismas reglas que los paneles)
 	local key: string?
-	local message: string
+	local message: any
 	local rarity: string?
 	local resultText: string
 	-- Para la ventana del premio del cliente (vista 3D del objeto con su skin)
@@ -210,7 +210,7 @@ end
 -- Tiro afortunado comprado desde el boton 🍀 de la consola: la clase ya esta sorteada y
 -- puesta en el slot (ClassService.LuckySpin); aqui solo se hace girar la rueda fisica.
 -- Si la rueda esta ocupada, espera su turno (hasta un limite).
-local function spinLuckyOnWheel(player: Player, className: string, message: string): boolean
+local function spinLuckyOnWheel(player: Player, className: string, message: any): boolean
 	local model = wheels.Classes
 	if not model then
 		return false

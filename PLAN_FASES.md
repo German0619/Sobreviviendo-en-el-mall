@@ -671,7 +671,9 @@ Que toda la interfaz use las herramientas nativas de Roblox para adaptarse a cad
 > Hecho: mensaje de invitación a amigos traducido en el juego (`Lang.tr`); textos listos para pegar (experiencia, pases, productos, miniaturas) en `TRADUCCION_DASHBOARD.md`. Falta la parte web, que la hace el usuario.
 - Nombre, descripción e icono/miniaturas por idioma en el Creator Dashboard; nombres y descripciones de pases y productos; mensaje de la invitación a amigos. El idioma original de la experiencia, en español.
 
-**Fase T8: revisión final** — [PENDIENTE]
+**Fase T8: revisión final** — [PARTE AUTOMÁTICA HECHA, falta la revisión a ojo del usuario]
+> Hecho automáticamente: los ~390 textos de `Strings` y las filas de `Content` tienen los mismos datos ({n}, %d, %s) en es/en/pt; todas las claves `Lang.msg/Lang.t` del código existen; los 218 scripts compilan; los textos con claves dinámicas (fases, plantas, tutorial) están completos; un aviso del Cajero que seguía en español pasó a clave; se acortaron "Kit médico" (pt) y el cartel «South Wing (Works)».
+> Lo que queda lo tiene que mirar una persona en pantalla (con `Config.Debug.StudioLocale` = "en" y "pt", y con el simulador de móvil): textos que no caben o se cortan (sobre todo en portugués), frases que sigan en español, y teclas/números colocados bien. Lista de pantallas: carga, lobby (botones, cuadros de sala, puestos, paneles), tutorial, HUD de noche, alertas de eventos y jefes, pantalla de victoria/derrota, notas, tienda del mall, hotbar y prompts de tareas.
 - Recorrer cada pantalla en inglés y portugués (Studio y simulador de móvil): textos que no caben (el portugués suele ser más largo), frases sin traducir, teclas y números bien colocados.
 - Tras publicar: mirar en las analíticas de dónde vienen los jugadores para decidir más idiomas.
 

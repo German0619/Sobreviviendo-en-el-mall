@@ -319,7 +319,7 @@ function Cashier:DropLoot(byPlayer: Player?)
 		notify(winner, Lang.msg("enemy.cashier.stunned", { v = Util.formatMoney(total) }), "good")
 		for victim, amount in self.Loot do
 			if victim ~= winner and victim.Parent then
-				notify(victim, string.format("%s se quedó con tus %s al aturdir al Cajero.", winner.DisplayName, Util.formatMoney(amount)), "bad")
+				notify(victim, Lang.msg("enemy.cashier.victim", { name = winner.DisplayName, v = Util.formatMoney(amount) }), "bad")
 			end
 		end
 	end

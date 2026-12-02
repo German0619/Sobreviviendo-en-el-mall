@@ -1342,4 +1342,9 @@ return {
 		pt = "Sala de {name} · começa em {s} s",
 	},
 	["world.pad.nightmare"] = { es = "☠ PESADILLA · ", en = "☠ NIGHTMARE · ", pt = "☠ PESADELO · " },
+	["enemy.cashier.victim"] = {
+		es = "{name} se quedó con tus {v} al aturdir al Cajero.",
+		en = "{name} kept your {v} after stunning the Cashier.",
+		pt = "{name} ficou com seus {v} ao atordoar o Caixa.",
+	},
 }
