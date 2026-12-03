@@ -4,6 +4,12 @@ Textos para pegar en el **Creator Dashboard** (create.roblox.com → tu experien
 El idioma original sigue siendo **español**; añade **Inglés (en-us)**, **Portugués (Brasil, pt-br)**, **Italiano (it-it)** y **Ruso (ru-ru)**.
 Italiano y ruso están en la sección 6, con las mismas filas que las tablas de arriba.
 
+> **Estado (2026-12-02): ya cargado por API** (Open Cloud, game-internationalization) en inglés, portugués, italiano y ruso:
+> - Nombre y descripción de los **10 productos** y los **7 pases**, traducidos desde los textos en español que tienen en el Dashboard (más largos que los de estas tablas, que eran una propuesta).
+> - **Nombre del juego** («Sobreviviendo en el mall» → Surviving the Mall / Sobrevivendo no Shopping / Sopravvivere al centro commerciale / Выжить в торговом центре).
+> - **Falta:** la descripción del juego, que está vacía en español (el idioma original). Primero hay que escribirla en español; luego se traduce.
+> - Los demás idiomas (alemán, francés, japonés...) siguen con la traducción automática de Roblox.
+
 > Los nombres de pases y productos salen de `Config.GamePassInfo` y de los comentarios de `Config.DevProducts`.
 > Si en la web tienen otro nombre, adapta estos textos al que tengan.
 > El mensaje de la invitación a amigos ya va traducido dentro del juego (no hay que hacer nada en la web).
