@@ -64,11 +64,7 @@ local winSound: Sound
 
 -- Mayusculas con tildes (string.upper solo cambia las letras ASCII)
 local function upper(s: string): string
-	s = string.upper(s)
-	for lower, up in { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" } do
-		s = string.gsub(s, lower, up)
-	end
-	return s
+	return Lang.upper(s)
 end
 
 -- Escala de la tarjeta: cabe en la pantalla y crece en pantallas grandes / consola
@@ -278,14 +274,9 @@ function RewardPopup.Show(reward: Reward)
 		kicker.Text = Lang.tr("Ruleta de skins")
 		nameLabel.Text = upper(itemName .. " · " .. (if skin then Lang.tr(skin.DisplayName) else reward.SkinId))
 		if reward.Duplicate then
-			detailLabel.Text = string.format(
-				'Ya la tenías: te devolvemos <font color="#%s">+%d %s</font>',
-				COLORS.Diamond:ToHex(),
-				Config.Cosmetics.DuplicateRefund,
-				DIAMOND
-			)
+			detailLabel.Text = Lang.t("reward.skinDuplicate", { color = COLORS.Diamond:ToHex(), n = Config.Cosmetics.DuplicateRefund, icon = DIAMOND })
 		else
-			detailLabel.Text = string.format('<font color="#%s">¡Nueva!</font> Ya es tuya. Se luce en tu mano en el mall.', COLORS.Good:ToHex())
+			detailLabel.Text = Lang.t("reward.skinNew", { color = COLORS.Good:ToHex() })
 		end
 		local model = HeldModels.build(reward.ItemId, reward.SkinId)
 		if model then

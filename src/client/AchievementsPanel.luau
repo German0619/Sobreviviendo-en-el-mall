@@ -264,9 +264,11 @@ local function build(gui: ScreenGui)
 	end)
 
 	-- Lista en dos columnas
-	local grid = frame(body, "Grid", UDim2.fromScale(1, 0.75), UDim2.fromScale(0, 0.25))
-	local layout = Instance.new("UIGridLayout")
+	-- (desplazable: en pantallas bajas, como un movil tumbado, las filas no bajan de
+	-- MIN_ROW px y se desliza; en las demas cabe entera y no se mueve)
 	local rows = math.ceil(#Config.AchievementOrder / 2)
+	local grid = NativeUI.scrollGrid(body, "Grid", UDim2.fromScale(1, 0.75), UDim2.fromScale(0, 0.25), rows, 46)
+	local layout = Instance.new("UIGridLayout")
 	layout.CellPadding = UDim2.fromScale(0.015, 0.012)
 	layout.CellSize = UDim2.fromScale(0.4925, (1 - 0.012 * (rows - 1)) / rows)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -288,11 +290,12 @@ local function build(gui: ScreenGui)
 			TextColor3 = COLORS.Dim,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
-		local bar = frame(card, "Bar", UDim2.fromScale(0.4, 0.12), UDim2.fromScale(0.03, 0.78), Color3.fromRGB(20, 22, 34))
+		-- (barra mas corta y progreso mas ancho: "Tu mejor: Legendaria" cabe en movil)
+		local bar = frame(card, "Bar", UDim2.fromScale(0.32, 0.12), UDim2.fromScale(0.03, 0.78), Color3.fromRGB(20, 22, 34))
 		corner(bar, 0.5)
 		local fill = frame(bar, "Fill", UDim2.fromScale(0, 1), UDim2.fromScale(0, 0), COLORS.Good)
 		corner(fill, 0.5)
-		label(card, "Progress", UDim2.fromScale(0.2, 0.2), UDim2.fromScale(0.45, 0.74), 12, {
+		label(card, "Progress", UDim2.fromScale(0.28, 0.2), UDim2.fromScale(0.37, 0.74), 12, {
 			TextColor3 = COLORS.Dim,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})

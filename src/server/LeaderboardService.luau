@@ -14,6 +14,7 @@ local CollectionService = game:GetService("CollectionService")
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserService = game:GetService("UserService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -56,7 +57,14 @@ end
 -- Subir records
 ----------------------------------------------------------------------
 
+-- En Studio con datos de solo lectura no se sube nada: las pruebas (StartNight,
+-- StudioNightmare...) dejarian records falsos en las tablas globales.
+local READ_ONLY = RunService:IsStudio() and Config.Debug.StudioReadOnlyData == true
+
 local function submit(player: Player, boardId: string)
+	if READ_ONLY then
+		return
+	end
 	local board = BOARDS[boardId]
 	local value = player:GetAttribute(board.Stat)
 	if type(value) ~= "number" or value <= 0 then
@@ -216,7 +224,10 @@ local function renderBoard(model: Instance, boardId: string, top: { { UserId: nu
 			name.Text = names[entry.UserId]
 			name.TextColor3 = MEDALS[i] or Color3.new(1, 1, 1)
 			local value = row:FindFirstChild("Value") :: TextLabel
-			value.Text = string.format(board.Format, entry.Value)
+			-- (FormatOne: singular, "1 jefe" y no "1 jefes")
+			local one = (board :: any).FormatOne
+			local format = if entry.Value == 1 and one then one else board.Format
+			value.Text = string.format(format, entry.Value)
 		end
 	end
 end

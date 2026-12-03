@@ -156,9 +156,9 @@ function BossAlert.Start()
 	build()
 	local folder = GameState.Folder
 	folder:GetAttributeChangedSignal("BossName"):Connect(function()
-		local name = Lang.tr(folder:GetAttribute("BossName"))
+		local name = Lang.trSmart(folder:GetAttribute("BossName"))
 		if type(name) == "string" then
-			show("⚠ " .. UIKit.upper(name), Lang.tr(folder:GetAttribute("BossObjective") or ""), RED, 5)
+			show("⚠ " .. UIKit.upper(name), Lang.trSmart(folder:GetAttribute("BossObjective") or ""), RED, 5)
 			flashBorders(3)
 			playOnce(STINGER, 0.6, 0.9)
 			startMusic()

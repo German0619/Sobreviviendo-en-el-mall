@@ -70,7 +70,7 @@ local function setPhoto(image: ImageLabel, placeholder: TextLabel, id: string, e
 	image.ImageTransparency = if hasImage then 0 else 1
 	image.BackgroundColor3 = if unlocked then Color3.fromRGB(30, 32, 40) else LOCKED
 	placeholder.Visible = not hasImage
-	placeholder.Text = if unlocked then string.upper(string.sub(Lang.tr(entry.Name), 1, 1)) else "?"
+	placeholder.Text = if unlocked then Lang.upper(utf8.char(utf8.codepoint(Lang.tr(entry.Name), 1))) else "?"
 	placeholder.TextColor3 = if unlocked then COLORS.Dim else Color3.fromRGB(70, 72, 90)
 end
 
@@ -91,7 +91,7 @@ local function refreshDetail(found: { [string]: boolean })
 	detail.Name.TextColor3 = if entry.Boss and unlocked then BOSS else COLORS.Text
 	if unlocked then
 		detail.Tag.Text = if entry.Boss
-			then string.format("☠ JEFE  ·  noche %d", entry.Night)
+			then Lang.t("bestiary.bossTag", { n = entry.Night })
 			else string.format(Lang.tr("Aparece desde la noche %d"), entry.Night)
 		detail.Description.Text = Lang.tr(entry.Description)
 		detail.CounterTitle.Visible = true

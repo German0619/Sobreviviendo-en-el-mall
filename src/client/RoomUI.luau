@@ -87,13 +87,12 @@ local function updateInfo()
 		infoLabel.Text = lobbyHint
 		return
 	end
-	infoLabel.Text = string.format(
-		'<b>%s</b>  ·  %s  ·  código <font color="#FFC850"><b>%s</b></font>%s',
-		state:GetAttribute("RoomName") or "Sala",
-		if state:GetAttribute("RoomPublic") then "pública" else "privada",
-		code,
-		if lobbyHint ~= "" then '\n<font color="#9696A0">' .. lobbyHint .. "</font>" else ""
-	)
+	infoLabel.Text = Lang.t("room.info", {
+		name = Lang.trSmart(state:GetAttribute("RoomName") or "Sala"),
+		kind = Lang.t(if state:GetAttribute("RoomPublic") then "room.public" else "room.private"),
+		code = code,
+		hint = if lobbyHint ~= "" then '\n<font color="#9696A0">' .. lobbyHint .. "</font>" else "",
+	})
 end
 
 function RoomUI.Open()
@@ -109,7 +108,8 @@ local function build()
 		Name = "RoomUI",
 		ResetOnSpawn = false,
 		IgnoreGuiInset = true,
-		DisplayOrder = 6,
+		-- (debajo de los paneles de mejoras, tienda y soda, que usan 5: se tapaban)
+		DisplayOrder = 4,
 		Parent = player:WaitForChild("PlayerGui"),
 	})
 	UIKit.adapt(gui)

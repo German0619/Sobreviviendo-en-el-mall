@@ -38,7 +38,8 @@ local function translate(text: string): string
 	if name then
 		return Lang.t("world.pad.open", { name = name, s = seconds })
 	end
-	return Lang.trLoose(text)
+	-- (piezas con " · ", prefijo emoji o en MAYUSCULAS: ruletas y carteles de la plaza)
+	return Lang.trParts(text)
 end
 
 local function apply(instance: Instance, property: string)

@@ -111,7 +111,7 @@ local function refresh()
 
 	local spent = spentTotal()
 	resetButton.Text = if spent > 0
-		then string.format("🔄 Reiniciar  (+%d %s)  ·  %s", spent, POINTS, resetPrice)
+		then Lang.t("perm.resetPaid", { n = spent, points = POINTS, price = resetPrice })
 		else Lang.tr("🔄 Reiniciar · nada que devolver")
 	resetButton.BackgroundColor3 = if spent > 0 then RESET_COLOR else COLORS.Off
 
@@ -125,7 +125,7 @@ local function refresh()
 
 		local top = card:FindFirstChild("Top") :: Frame
 		local info = top:FindFirstChild("Info") :: Frame
-		;((info:FindFirstChild("Level") :: Frame):FindFirstChild("Text") :: TextLabel).Text = string.format("NV %d/%d", level, maxLevel)
+		;((info:FindFirstChild("Level") :: Frame):FindFirstChild("Text") :: TextLabel).Text = Lang.t("perm.levelShort", { level = level, max = maxLevel })
 		NativeUI.setMeter(info:FindFirstChild("Pips") :: Frame, level, look.Color)
 
 		-- Efecto: ahora (apagado) -> siguiente (del color de la mejora)

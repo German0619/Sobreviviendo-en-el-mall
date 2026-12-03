@@ -25,6 +25,7 @@ UIKit.FONT_LIGHT = Enum.Font.Gotham
 UIKit.FONT_BLACK = Enum.Font.GothamBlack
 
 local TweenService = game:GetService("TweenService")
+local Lang = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Lang)
 
 -- Tween corto de un solo paso (devuelve el Tween ya en marcha)
 function UIKit.tween(obj: Instance, seconds: number, props, style: Enum.EasingStyle?, direction: Enum.EasingDirection?)
@@ -37,14 +38,9 @@ function UIKit.tween(obj: Instance, seconds: number, props, style: Enum.EasingSt
 	return t
 end
 
--- Mayusculas con tildes y ñ (string.upper solo cambia las letras ASCII)
-local ACCENTS = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ", ["ü"] = "Ü" }
+-- Mayusculas con tildes, ñ y cirilico (string.upper solo cambia las letras ASCII)
 function UIKit.upper(s: string): string
-	s = string.upper(s)
-	for lower, upperChar in ACCENTS do
-		s = string.gsub(s, lower, upperChar)
-	end
-	return s
+	return Lang.upper(s)
 end
 
 -- Aclara (amount > 0) u oscurece (amount < 0) un color

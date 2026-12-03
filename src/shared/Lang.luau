@@ -145,6 +145,8 @@ function Lang.trLooseIn(language: string, text: any, depth: number?): any
 			for i, kind in entry.Kinds do
 				if kind == "d" then
 					captures[i] = tonumber(captures[i])
+				else -- (%s: zona, objeto... tambien se traduce si esta en el diccionario)
+					captures[i] = Lang.trLooseIn(language, captures[i], level + 1)
 				end
 			end
 			local ok, result = pcall(string.format, entry.Template, table.unpack(captures))
@@ -158,6 +160,141 @@ end
 
 function Lang.trLoose(text: any): any
 	return Lang.trLooseIn(Lang.language(), text)
+end
+
+-- Diccionario en MAYUSCULAS ("COMÚN" -> "COMMON") para carteles escritos en mayusculas
+local upperCache: { [string]: { [string]: string } } = {}
+local function upperDict(language: string): { [string]: string }
+	local cached = upperCache[language]
+	if cached then
+		return cached
+	end
+	local index = {}
+	for key, translated in (Content :: any)[language] or {} do
+		local upperKey = Lang.upper(key)
+		if index[upperKey] == nil then
+			index[upperKey] = Lang.upper(translated)
+		end
+	end
+	upperCache[language] = index
+	return index
+end
+
+local function trPiece(language: string, piece: string): string
+	local translated = Lang.trLooseIn(language, piece)
+	if translated == piece and piece == Lang.upper(piece) and string.find(piece, "%a") then
+		translated = upperDict(language)[piece] or piece
+	end
+	return translated
+end
+
+-- Textos del mundo compuestos por piezas: "Linterna · Carmesí (+💎)", "🍀 Atleta",
+-- "   Camuflaje · Blanco hielo · Óxido", "CONSERJE" (en mayusculas). Primero se prueba
+-- el texto entero (trLoose); si no esta, se traduce cada pieza separada por " · ".
+local LEADS = { "🍀 ", "☠ ", "🏆 ", "💎 " }
+function Lang.trPartsIn(language: string, text: any): any
+	if type(text) ~= "string" or language == "es" or text == "" then
+		return text
+	end
+	local whole = trPiece(language, text)
+	if whole ~= text then
+		return whole
+	end
+	if string.find(text, "\n", 1, true) then -- varias lineas ("PRÓXIMA APERTURA\nCINE 4D")
+		local lines = string.split(text, "\n")
+		for i, line in lines do
+			lines[i] = Lang.trPartsIn(language, line)
+		end
+		return table.concat(lines, "\n")
+	end
+	local lead, body, trail = string.match(text, "^(%s*)(.-)(%s*)$")
+	lead, body, trail = lead or "", body or text, trail or ""
+	for _, emoji in LEADS do
+		if string.sub(body, 1, #emoji) == emoji then
+			lead ..= emoji
+			body = string.sub(body, #emoji + 1)
+			break
+		end
+	end
+	-- "Turbo  15%", "OFERTAS -30%": se traduce el nombre y se deja el porcentaje
+	local name, percent = string.match(body, "^(.-)(%s+[%+%-]?%d+%%)$")
+	if name and name ~= "" then
+		return lead .. trPiece(language, name) .. percent .. trail
+	end
+	local parts = string.split(body, " · ")
+	for i, part in parts do
+		parts[i] = trPiece(language, part)
+	end
+	return lead .. table.concat(parts, " · ") .. trail
+end
+
+function Lang.trParts(text: any): any
+	return Lang.trPartsIn(Lang.language(), text)
+end
+
+-- Nombres de jefe (completo y corto: "Luni, la mascota" y "Luni")
+local bossNames: { [string]: boolean }? = nil
+local function isBossName(text: string): boolean
+	if not bossNames then
+		local names = {}
+		for _, def in (Config :: any).Bosses or {} do
+			if type(def) == "table" and type(def.DisplayName) == "string" then
+				names[def.DisplayName] = true
+				names[string.split(def.DisplayName, ",")[1]] = true
+			end
+		end
+		bossNames = names
+	end
+	return (bossNames :: any)[text] == true
+end
+
+-- Texto compuesto por el servidor (nombres y objetivos de jefe, progreso, avisos):
+-- varias lineas, "Luni y El Gerente (vuelta 2)", "Luni: Radios destruidas 1/3"... Cada pieza
+-- con su traduccion (Lang.trPartsIn). Sin traduccion se queda igual.
+function Lang.trSmartIn(language: string, text: any): any
+	if type(text) ~= "string" or language == "es" or text == "" then
+		return text
+	end
+	local exact = (Content :: any)[language] and (Content :: any)[language][text]
+	if exact then
+		return exact
+	end
+	if string.find(text, "\n", 1, true) then
+		local lines = string.split(text, "\n")
+		for i, line in lines do
+			lines[i] = Lang.trSmartIn(language, line)
+		end
+		return table.concat(lines, "\n")
+	end
+	-- "... (vuelta 2)"
+	local rest, round = string.match(text, "^(.+) %(vuelta (%d+)%)$")
+	if rest then
+		return Lang.trSmartIn(language, rest) .. " (" .. Lang.trPartsIn(language, "vuelta " .. round) .. ")"
+	end
+	-- "Luni: progreso" (dos jefes a la vez)
+	local who, what = string.match(text, "^(.-): (.+)$")
+	if who and isBossName(who) then
+		return Lang.trIn(language, who) .. ": " .. Lang.trSmartIn(language, what)
+	end
+	-- "Luni, la mascota y El Gerente"
+	local names = string.split(text, " y ")
+	if #names > 1 then
+		local all = true
+		for _, name in names do
+			all = all and isBossName(name)
+		end
+		if all then
+			for i, name in names do
+				names[i] = Lang.trIn(language, name)
+			end
+			return table.concat(names, Lang.tIn(language, "boss.and"))
+		end
+	end
+	return Lang.trPartsIn(language, text)
+end
+
+function Lang.trSmart(text: any): any
+	return Lang.trSmartIn(Lang.language(), text)
 end
 
 -- Un dato de un mensaje en el idioma dado: texto (Content), mensaje { Key, Args } o una
@@ -179,7 +316,8 @@ local function formatValue(value: any, language: string, inList: boolean?): stri
 	if inList then
 		return tostring(Lang.trLooseIn(language, value))
 	end
-	return tostring(Lang.trIn(language, value))
+	-- (textos compuestos: nombres de jefe juntos, objetivos con numeros...)
+	return tostring(Lang.trSmartIn(language, value))
 end
 
 local function format(template: string, args: { [string]: any }?, language: string): string
@@ -267,6 +405,29 @@ function Lang.number(n: number): string
 	return Lang.numberIn(Lang.language(), n)
 end
 
+-- Mayusculas de verdad: string.upper solo cambia las letras ASCII ("COMúN", y el ruso
+-- se quedaba en minusculas). Convierte tambien las letras con tilde (á, ñ, ç, ã...) y
+-- el cirilico (а-я, ё...).
+function Lang.upper(text: string): string
+	local ok, result = pcall(function()
+		local out = {}
+		for _, cp in utf8.codes(text) do
+			if cp >= 97 and cp <= 122 then
+				cp -= 32 -- a-z
+			elseif cp >= 0xE0 and cp <= 0xFE and cp ~= 0xF7 then
+				cp -= 32 -- à-þ (latin-1)
+			elseif cp >= 0x430 and cp <= 0x44F then
+				cp -= 32 -- а-я
+			elseif cp >= 0x450 and cp <= 0x45F then
+				cp -= 80 -- ѐ-џ (ё)
+			end
+			table.insert(out, utf8.char(cp))
+		end
+		return table.concat(out)
+	end)
+	return if ok then result else string.upper(text)
+end
+
 -- Mensaje para mandar por un remote (lo traduce cada cliente).
 function Lang.msg(key: string, args: { [string]: any }?): Message
 	return { Key = key, Args = args }
@@ -281,7 +442,7 @@ function Lang.resolve(value: any): string
 	if Lang.isMessage(value) then
 		return Lang.t(value.Key, value.Args)
 	end
-	return tostring(Lang.tr(value))
+	return tostring(Lang.trSmart(value))
 end
 
 return Lang

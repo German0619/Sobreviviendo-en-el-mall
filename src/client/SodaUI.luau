@@ -62,7 +62,7 @@ local function build()
 	local content
 	window, content = UIKit.window(
 		gui,
-		string.upper(Lang.tr(Config.ChoiceSoda.DisplayName)),
+		Lang.upper(Lang.tr(Config.ChoiceSoda.DisplayName)),
 		Vector2.new(460, 150 + #effects * ROW),
 		SodaUI.Close
 	)

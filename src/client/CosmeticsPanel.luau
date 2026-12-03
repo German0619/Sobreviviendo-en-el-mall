@@ -85,11 +85,7 @@ end
 
 -- Mayusculas con tildes (string.upper solo cambia las letras ASCII)
 local function UIupper(s: string): string
-	s = string.upper(s)
-	for lower, upperChar in { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" } do
-		s = string.gsub(s, lower, upperChar)
-	end
-	return s
+	return Lang.upper(s)
 end
 
 ----------------------------------------------------------------------
@@ -556,11 +552,16 @@ local function buildCollection(body: Frame)
 		local thumbAspect = Instance.new("UIAspectRatioConstraint")
 		thumbAspect.DominantAxis = Enum.DominantAxis.Height
 		thumbAspect.Parent = thumb
-		label(tab, "Name", UDim2.new(0.59, -12, 0.5, 0), UDim2.fromScale(0.41, 0.25), 16, { -- (deja sitio al punto verde)
+		local tabName = label(tab, "Name", UDim2.new(0.59, -12, 0.5, 0), UDim2.fromScale(0.41, 0.25), 16, { -- (deja sitio al punto verde)
 			Text = Lang.tr(C.ItemNames[itemId]),
 			Font = Enum.Font.GothamBlack,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
+		-- (en movil "Extinguisher" no cabia a 9 px y se partia en dos lineas: que encoja algo mas)
+		local tabNameLimit = tabName:FindFirstChildOfClass("UITextSizeConstraint")
+		if tabNameLimit then
+			tabNameLimit.MinTextSize = 6
+		end
 		-- Punto verde: este objeto lleva una skin puesta
 		local worn = frame(tab, "Worn", UDim2.fromOffset(8, 8), UDim2.new(1, -5, 0, 5), COLORS.Good)
 		worn.AnchorPoint = Vector2.new(1, 0)

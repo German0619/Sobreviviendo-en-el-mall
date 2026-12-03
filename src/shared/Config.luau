@@ -3299,6 +3299,7 @@ Config.Leaderboards = {
 			Store = "Leaderboard_BossesDefeated_v1",
 			Stat = "BossesDefeated",
 			Format = "%d jefes",
+			FormatOne = "%d jefe",
 			Empty = "Aún nadie ha vencido a un jefe.",
 		},
 		-- Modo pesadilla (Config.Nightmare): su propio record. Pantalla de la plaza con el

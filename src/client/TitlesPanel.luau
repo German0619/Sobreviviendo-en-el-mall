@@ -116,9 +116,10 @@ local function build(gui: ScreenGui)
 	statusLabel = label(body, "Status", UDim2.fromScale(1, 0.06), UDim2.fromScale(0, 0), 15, {
 		TextColor3 = COLORS.Dim,
 	})
-	local grid = frame(body, "Grid", UDim2.fromScale(1, 0.92), UDim2.fromScale(0, 0.08))
 	local columns = 4 -- (19 titulos: 5 filas)
 	local rows = math.ceil(#T.Order / columns)
+	-- (en movil las tarjetas no bajan de 78 px y la lista se desliza)
+	local grid = NativeUI.scrollGrid(body, "Grid", UDim2.fromScale(1, 0.92), UDim2.fromScale(0, 0.08), rows, 78)
 	local layout = Instance.new("UIGridLayout")
 	layout.CellPadding = UDim2.fromScale(0.015, 0.03)
 	layout.CellSize = UDim2.fromScale((1 - 0.015 * (columns - 1)) / columns, (1 - 0.03 * (rows - 1)) / rows)

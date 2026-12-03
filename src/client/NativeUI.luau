@@ -92,6 +92,36 @@ function NativeUI.label(parent: Instance, name: string, size: UDim2, position: U
 	return l
 end
 
+-- Contenedor de una cuadricula de tarjetas que se desliza cuando no cabe: en pantallas
+-- bajas (movil tumbado) cada fila mide al menos minRow px y la lista se desplaza; si cabe,
+-- no se mueve. Los hijos (y su UIGridLayout en escala) se miden contra el lienzo.
+function NativeUI.scrollGrid(parent: Instance, name: string, size: UDim2, position: UDim2, rows: number, minRow: number?): ScrollingFrame
+	local grid = Instance.new("ScrollingFrame")
+	grid.Name = name
+	grid.Size = size
+	grid.Position = position
+	grid.BackgroundTransparency = 1
+	grid.BorderSizePixel = 0
+	grid.ScrollBarThickness = 0
+	grid.ScrollBarImageColor3 = COLORS.Dim
+	grid.ScrollingDirection = Enum.ScrollingDirection.Y
+	grid.CanvasSize = UDim2.fromScale(0, 1)
+	grid.Parent = parent
+	local min = minRow or 46
+	local function fitCanvas()
+		local height = grid.AbsoluteSize.Y
+		if height <= 0 then
+			return
+		end
+		local factor = math.max(1, min * rows * 1.1 / height)
+		grid.CanvasSize = UDim2.fromScale(0, factor)
+		grid.ScrollBarThickness = if factor > 1 then 4 else 0
+	end
+	fitCanvas()
+	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCanvas)
+	return grid
+end
+
 -- Al pasar el raton crece un poco y al pulsar se hunde (en tactil solo lo segundo).
 local function pressFeedback(b: GuiButton)
 	local scale = Instance.new("UIScale")
@@ -551,6 +581,19 @@ function NativeUI.window(gui: ScreenGui, title: string, accent: Color3, subtitle
 	closeAspect.AspectRatio = 1
 	closeAspect.DominantAxis = Enum.DominantAxis.Height
 	closeAspect.Parent = close
+	-- Zona tactil mas grande que la X (en movil mide ~23 px): cierra igual que tocar fuera
+	local closeHit = Instance.new("TextButton")
+	closeHit.Name = "CloseHit"
+	closeHit.Text = ""
+	closeHit.BackgroundTransparency = 1
+	closeHit.AnchorPoint = Vector2.new(0.5, 0.5)
+	closeHit.Position = UDim2.fromScale(0.5, 0.5)
+	closeHit.Size = UDim2.fromScale(1.8, 1.8)
+	closeHit.ZIndex = close.ZIndex + 1
+	closeHit.Parent = close
+	closeHit.Activated:Connect(function()
+		window.Visible = false
+	end)
 
 	-- Abrir: aparece con un pequeno rebote y oscurece el fondo. Los paneles solo
 	-- cambian window.Visible, asi que todo cuelga de esa propiedad.

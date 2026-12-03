@@ -45,7 +45,7 @@ local ICONS = {
 }
 
 local function priceCaption(money: number, price: number): string
-	return if money >= price then "COMPRAR" else Lang.tr("TE FALTA ") .. Util.formatMoney(price - money)
+	return if money >= price then Lang.tr("COMPRAR") else Lang.tr("TE FALTA ") .. Util.formatMoney(price - money)
 end
 
 -- Boton de compra: precio grande y leyenda pequena debajo

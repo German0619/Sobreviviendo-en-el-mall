@@ -22,6 +22,7 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Tags = require(Shared.Tags)
+local Lang = require(Shared.Lang)
 
 local RouletteBuilder = {}
 
@@ -253,7 +254,7 @@ local function buildRotor(model: Model, frame: CFrame, sectors: { Sector })
 			Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
 		labelPart:SetAttribute("Sector", i)
 		local gui = surfaceText(labelPart, Enum.NormalId.Front, 60)
-		local nameLabel = text(gui, "Name", string.upper(sector.Text), UDim2.fromScale(0.97, 0.62), UDim2.fromScale(0.03, 0.04), sector.TextColor)
+		local nameLabel = text(gui, "Name", Lang.upper(sector.Text), UDim2.fromScale(0.97, 0.62), UDim2.fromScale(0.03, 0.04), sector.TextColor)
 		nameLabel.TextXAlignment = Enum.TextXAlignment.Right
 		local sub = text(gui, "Sub", sector.Sub, UDim2.fromScale(0.97, 0.3), UDim2.fromScale(0.03, 0.66), sector.TextColor, Enum.Font.GothamBold)
 		sub.TextXAlignment = Enum.TextXAlignment.Right
@@ -586,7 +587,7 @@ local function buildOddsBoard(model: Model, frame: CFrame, kind: string, def: an
 			return Config.Rarities[a].Order < Config.Rarities[b].Order
 		end)
 		for _, rarity in rarities do
-			table.insert(rows, { left = string.upper(Config.Rarities[rarity].DisplayName), right = formatPercent(byRarity[rarity]), color = Config.Rarities[rarity].Color })
+			table.insert(rows, { left = Lang.upper(Config.Rarities[rarity].DisplayName), right = formatPercent(byRarity[rarity]), color = Config.Rarities[rarity].Color })
 			-- (las de una rareza, en una fila: cada una tiene la misma probabilidad)
 			local names, each = {}, 0
 			for _, skinId in Config.SkinOrder do

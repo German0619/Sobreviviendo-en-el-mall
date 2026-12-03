@@ -862,7 +862,7 @@ local function update()
 
 	-- Jefe (noche de jefe): "☠ EL GERENTE · Radios destruidas 1/3"; si no, el evento activo:
 	-- "APAGÓN GENERAL (planta alta) · 1:23"
-	local bossName = Lang.tr(state:GetAttribute("BossName"))
+	local bossName = Lang.trSmart(state:GetAttribute("BossName"))
 	local eventName = Lang.tr(state:GetAttribute("EventName"))
 	local chipPulse = false
 	if type(bossName) == "string" and phase == "Night" then
@@ -871,7 +871,7 @@ local function update()
 			eventLabel.TextColor3 = COLORS.Good
 		else
 			chipPulse = true
-			local progress = state:GetAttribute("BossProgress")
+			local progress = Lang.trSmart(state:GetAttribute("BossProgress"))
 			local text = "☠ " .. UIKit.upper(bossName)
 			if type(progress) == "string" and progress ~= "" then
 				-- Dos jefes: el progreso de cada uno en su linea, debajo del nombre

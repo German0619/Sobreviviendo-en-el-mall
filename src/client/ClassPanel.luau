@@ -69,13 +69,8 @@ local NORMAL_ODDS = oddsMap(false)
 local LUCKY_ODDS = oddsMap(true)
 
 -- string.upper no convierte las letras con tilde (COMúN): se hace a mano.
-local ACCENTS = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" }
 local function upper(s: string): string
-	local out = string.upper(s)
-	for lower, up in ACCENTS do
-		out = string.gsub(out, lower, up)
-	end
-	return out
+	return Lang.upper(s)
 end
 
 -- 22.45% · 4.5% · 0.05% · 0.0001% (los muy bajos con 2 cifras significativas)
@@ -99,12 +94,7 @@ local function rarityOf(className: string?)
 end
 
 -- Textos cortos: con muchas bonificaciones (Conserje experimentado) van en dos columnas.
-local MODIFIER_NAMES = {
-	{ "Health", "vida" },
-	{ "Stamina", "estamina" },
-	{ "WalkSpeed", "velocidad" },
-	{ "Battery", "batería" },
-}
+local MODIFIER_NAMES = { "Health", "Stamina", "WalkSpeed", "Battery" } -- (textos: class.bonus.*)
 
 local function pct(x: number): number
 	return math.floor(x * 100 + 0.5)
@@ -112,31 +102,31 @@ end
 
 local PERK_TEXT = {
 	RepairSpeed = function(v)
-		return string.format("Repara +%d%% rápido", pct(v - 1))
+		return Lang.t("class.bonus.repair", { v = pct(v - 1) })
 	end,
 	FlashCostMultiplier = function(v)
 		return string.format(Lang.tr("Destello -%d%% batería"), pct(1 - v))
 	end,
 	FlashCooldownMultiplier = function(v)
-		return string.format("Destello -%d%% espera", pct(1 - v))
+		return Lang.t("class.bonus.flashCooldown", { v = pct(1 - v) })
 	end,
 	Shove = function()
 		return Lang.tr("Porrazo que aturde")
 	end,
 	PayBonus = function(v)
-		return string.format("+%d%% de pago", pct(v))
+		return Lang.t("class.bonus.pay", { v = pct(v) })
 	end,
 	NightVision = function()
-		return "Ve en la oscuridad"
+		return Lang.t("class.bonus.nightVision")
 	end,
 	FreeRevive = function()
-		return "Revive GRATIS"
+		return Lang.t("class.bonus.freeRevive")
 	end,
 	ReviveSpeed = function(v)
-		return string.format("Revive %gx más rápido", v)
+		return Lang.t("class.bonus.reviveSpeed", { v = string.format("%g", v) })
 	end,
 	SeeGhostsThroughWalls = function()
-		return "Ve fantasmas tras paredes"
+		return Lang.t("class.bonus.ghosts")
 	end,
 	DetectionDelay = function(v)
 		return string.format(Lang.tr("Te detectan %gx más lento"), v)
@@ -156,11 +146,11 @@ local function bonusesOf(className: string): { string }
 	local _, level = masteryOf(className)
 	local def = Config.getMasteredClass(className, level)
 	local list = {}
-	for _, pair in MODIFIER_NAMES do
-		local mult = def.Modifiers[pair[1]]
+	for _, stat in MODIFIER_NAMES do
+		local mult = def.Modifiers[stat]
 		if mult and mult ~= 1 then
 			local p = pct(mult - 1)
-			table.insert(list, string.format("%s%d%% de %s", if p > 0 then "+" else "", p, pair[2]))
+			table.insert(list, Lang.t("class.bonus." .. stat, { v = (if p > 0 then "+" else "") .. p }))
 		end
 	end
 	local perkNames = {}
@@ -175,7 +165,7 @@ local function bonusesOf(className: string): { string }
 		end
 	end
 	if #list == 0 then
-		table.insert(list, "Sin bonificaciones: equilibrado")
+		table.insert(list, Lang.t("class.bonus.none"))
 	end
 	return list
 end
@@ -425,9 +415,9 @@ local function refreshDetail()
 	detail.Name.TextColor3 = rarity.Color
 	detail.Rarity.Text = upper(Lang.tr(rarity.DisplayName))
 	detail.Rarity.TextColor3 = rarity.Color
-	local odds = "Probabilidad: " .. formatPercent(NORMAL_ODDS[selectedClass] or 0)
+	local odds = Lang.t("class.odds", { p = formatPercent(NORMAL_ODDS[selectedClass] or 0) })
 	if LUCKY_ODDS[selectedClass] then
-		odds ..= "  ·  afortunado: " .. formatPercent(LUCKY_ODDS[selectedClass])
+		odds ..= Lang.t("class.oddsLucky", { p = formatPercent(LUCKY_ODDS[selectedClass]) })
 	end
 	detail.Odds.Text = odds
 	detail.Description.Text = Lang.tr(def.Description)
@@ -743,6 +733,9 @@ local function build(gui: ScreenGui)
 		lock.AutoButtonColor = true
 		lock.ZIndex = 3
 		lock.Parent = b
+		local lockMin = Instance.new("UISizeConstraint") -- (en movil media 10 px: que se pueda tocar)
+		lockMin.MinSize = Vector2.new(26, 26)
+		lockMin.Parent = lock
 		corner(lock, 0.3)
 		lock.Activated:Connect(function()
 			if busy or animating or autoOn then
@@ -782,7 +775,8 @@ local function build(gui: ScreenGui)
 		TextColor3 = COLORS.Dim,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	local list = frame(listColumn, "List", UDim2.fromScale(1, 0.93), UDim2.fromScale(0, 0.07))
+	-- (en movil las filas no bajan de 30 px y la lista se desliza)
+	local list = NativeUI.scrollGrid(listColumn, "List", UDim2.fromScale(1, 0.93), UDim2.fromScale(0, 0.07), #Config.ClassOrder, 30)
 	local listLayout = Instance.new("UIListLayout")
 	listLayout.Padding = UDim.new(0.006, 0)
 	listLayout.SortOrder = Enum.SortOrder.LayoutOrder

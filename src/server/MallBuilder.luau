@@ -42,6 +42,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Lang = require(Shared.Lang)
 local Tags = require(Shared.Tags)
 local EntityModels = require(Shared.EntityModels)
 local SheetDrape = require(script.Parent.SheetDrape) -- sabanas de los maniquies tapados
@@ -7135,7 +7136,7 @@ local function constructionUnit(n: number, side: number, zc: number, toolZone: s
 		Openings = { { From = STORE_W / 2 - 4, To = STORE_W / 2 + 4, Height = 9 } },
 	})
 	local banner = deco("HoardingBanner", Vector3.new(22, 4.4, 0.1), at(side * (WING - 0.1), 12, zc) * faceCorridor, M.SmoothPlastic, Color3.fromRGB(30, 32, 40))
-	sign(banner, "PRÓXIMA APERTURA\n" .. string.upper(SOUTH_BRANDS[(n - 1) % #SOUTH_BRANDS + 1]), Color3.fromRGB(235, 200, 90), Enum.Font.GothamBlack, Enum.NormalId.Front)
+	sign(banner, "PRÓXIMA APERTURA\n" .. Lang.upper(SOUTH_BRANDS[(n - 1) % #SOUTH_BRANDS + 1]), Color3.fromRGB(235, 200, 90), Enum.Font.GothamBlack, Enum.NormalId.Front)
 	for _, dz in { -4.3, 4.3 } do
 		deco("DoorStripe", Vector3.new(0.3, 9, 0.6), at(side * (WING - 0.05), 4.5, zc + dz), M.SmoothPlastic, CAUTION)
 	end

@@ -232,7 +232,7 @@ local function showResult(w: Wheel)
 		prize.TextStrokeTransparency = 0
 		prize.TextStrokeColor3 = Color3.new(0, 0, 0)
 		local result = model:GetAttribute("Result")
-		prize.Text = if type(result) == "string" then string.upper(result) else ""
+		prize.Text = if type(result) == "string" then Lang.upper(Lang.trParts(result)) else ""
 		prize.Parent = bb
 		local scale = Instance.new("UIScale")
 		scale.Scale = 0.2

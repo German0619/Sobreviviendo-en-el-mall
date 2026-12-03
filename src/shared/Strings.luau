@@ -77,6 +77,69 @@ return {
 		it = 'Livello <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">COMPLETO</font>',
 		ru = 'Уровень <b>{level}</b>/{max}   ·   +{now}{unit}   <font color="#6EDC82">МАКС.</font>',
 	},
+	-- Skin repetida en la ruleta de skins (server/CosmeticsService)
+	["skin.duplicate"] = {
+		es = "{name} (ya la tenías): +{n} 💎",
+		en = "{name} (you already had it): +{n} 💎",
+		pt = "{name} (você já tinha): +{n} 💎",
+		it = "{name} (ce l'avevi già): +{n} 💎",
+		ru = "{name} (уже был): +{n} 💎",
+	},
+	-- Detalle de la ventana de premio de una skin (client/RewardPopup)
+	["reward.skinDuplicate"] = {
+		es = 'Ya la tenías: te devolvemos <font color="#{color}">+{n} {icon}</font>',
+		en = 'You already had it: we refund <font color="#{color}">+{n} {icon}</font>',
+		pt = 'Você já tinha: devolvemos <font color="#{color}">+{n} {icon}</font>',
+		it = 'Ce l\'avevi già: ti restituiamo <font color="#{color}">+{n} {icon}</font>',
+		ru = 'Уже был: возвращаем <font color="#{color}">+{n} {icon}</font>',
+	},
+	["reward.skinNew"] = {
+		es = '<font color="#{color}">¡Nueva!</font> Ya es tuya. Se luce en tu mano en el mall.',
+		en = '<font color="#{color}">New!</font> It\'s yours. Show it off in your hand at the mall.',
+		pt = '<font color="#{color}">Nova!</font> Agora é sua. Exiba na sua mão no shopping.',
+		it = '<font color="#{color}">Nuova!</font> Ora è tua. Sfoggiala in mano al centro commerciale.',
+		ru = '<font color="#{color}">Новинка!</font> Теперь она твоя. Красуйся с ней в торговом центре.',
+	},
+	-- Sala en el mall (client/RoomUI)
+	["room.info"] = {
+		es = '<b>{name}</b>  ·  {kind}  ·  código <font color="#FFC850"><b>{code}</b></font>{hint}',
+		en = '<b>{name}</b>  ·  {kind}  ·  code <font color="#FFC850"><b>{code}</b></font>{hint}',
+		pt = '<b>{name}</b>  ·  {kind}  ·  código <font color="#FFC850"><b>{code}</b></font>{hint}',
+		it = '<b>{name}</b>  ·  {kind}  ·  codice <font color="#FFC850"><b>{code}</b></font>{hint}',
+		ru = '<b>{name}</b>  ·  {kind}  ·  код <font color="#FFC850"><b>{code}</b></font>{hint}',
+	},
+	["room.public"] = { es = "pública", en = "public", pt = "pública", it = "pubblica", ru = "открытая" },
+	["room.private"] = { es = "privada", en = "private", pt = "privada", it = "privata", ru = "закрытая" },
+	-- Probabilidad de la clase elegida en el panel de clases (client/ClassPanel)
+	["class.odds"] = { es = "Probabilidad: {p}", en = "Chance: {p}", pt = "Chance: {p}", it = "Probabilità: {p}", ru = "Шанс: {p}" },
+	["class.oddsLucky"] = { es = "  ·  afortunado: {p}", en = "  ·  lucky: {p}", pt = "  ·  da sorte: {p}", it = "  ·  fortunato: {p}", ru = "  ·  удачный: {p}" },
+	-- Union de dos jefes en una noche ("Luni y El Gerente"; Lang.trSmartIn)
+	["boss.and"] = { es = " y ", en = " and ", pt = " e ", it = " e ", ru = " и " },
+	-- Bonificaciones de una clase en el panel de clases (client/ClassPanel). {v} lleva el signo
+	["class.bonus.Health"] = { es = "{v}% de vida", en = "{v}% health", pt = "{v}% de vida", it = "{v}% di salute", ru = "{v}% здоровья" },
+	["class.bonus.Stamina"] = { es = "{v}% de estamina", en = "{v}% stamina", pt = "{v}% de energia", it = "{v}% di resistenza", ru = "{v}% выносливости" },
+	["class.bonus.WalkSpeed"] = { es = "{v}% de velocidad", en = "{v}% speed", pt = "{v}% de velocidade", it = "{v}% di velocità", ru = "{v}% скорости" },
+	["class.bonus.Battery"] = { es = "{v}% de batería", en = "{v}% battery", pt = "{v}% de bateria", it = "{v}% di batteria", ru = "{v}% заряда" },
+	["class.bonus.repair"] = { es = "Repara +{v}% rápido", en = "Repairs +{v}% faster", pt = "Conserta +{v}% mais rápido", it = "Ripara +{v}% più veloce", ru = "Чинит на {v}% быстрее" },
+	["class.bonus.flashCooldown"] = { es = "Destello -{v}% espera", en = "Flash -{v}% cooldown", pt = "Clarão -{v}% de espera", it = "Lampo -{v}% di attesa", ru = "Вспышка: ожидание -{v}%" },
+	["class.bonus.pay"] = { es = "+{v}% de pago", en = "+{v}% pay", pt = "+{v}% de pagamento", it = "+{v}% di paga", ru = "+{v}% к оплате" },
+	["class.bonus.nightVision"] = { es = "Ve en la oscuridad", en = "Sees in the dark", pt = "Enxerga no escuro", it = "Vede al buio", ru = "Видит в темноте" },
+	["class.bonus.freeRevive"] = { es = "Revive GRATIS", en = "Revives for FREE", pt = "Revive DE GRAÇA", it = "Rianima GRATIS", ru = "Возрождает БЕСПЛАТНО" },
+	["class.bonus.reviveSpeed"] = { es = "Revive {v}x más rápido", en = "Revives {v}x faster", pt = "Revive {v}x mais rápido", it = "Rianima {v}x più veloce", ru = "Возрождает в {v} раза быстрее" },
+	["class.bonus.ghosts"] = { es = "Ve fantasmas tras paredes", en = "Sees ghosts through walls", pt = "Vê fantasmas através das paredes", it = "Vede i fantasmi attraverso i muri", ru = "Видит призраков сквозь стены" },
+	["class.bonus.none"] = { es = "Sin bonificaciones: equilibrado", en = "No bonuses: balanced", pt = "Sem bônus: equilibrado", it = "Nessun bonus: equilibrato", ru = "Без бонусов: сбалансирован" },
+	-- Boton de reiniciar las mejoras permanentes con puntos gastados (client/PermanentPanel)
+	["perm.resetPaid"] = {
+		es = "🔄 Reiniciar  (+{n} {points})  ·  {price}",
+		en = "🔄 Reset  (+{n} {points})  ·  {price}",
+		pt = "🔄 Reiniciar  (+{n} {points})  ·  {price}",
+		it = "🔄 Azzera  (+{n} {points})  ·  {price}",
+		ru = "🔄 Сбросить  (+{n} {points})  ·  {price}",
+	},
+	-- Etiqueta de un jefe en el bestiario (client/BestiaryPanel)
+	["bestiary.bossTag"] = { es = "☠ JEFE  ·  noche {n}", en = "☠ BOSS  ·  night {n}", pt = "☠ CHEFE  ·  noite {n}", it = "☠ BOSS  ·  notte {n}", ru = "☠ БОСС  ·  ночь {n}" },
+	-- Nivel abreviado en la etiqueta de cada mejora permanente (client/PermanentPanel)
+	["perm.levelShort"] = { es = "NV {level}/{max}", en = "LV {level}/{max}", pt = "NV {level}/{max}", it = "LV {level}/{max}", ru = "УР. {level}/{max}" },
 	["upgrade.unit.Health"] = { es = " de vida", en = " health", pt = " de vida", it = " di salute", ru = " здоровья" },
 	["upgrade.unit.Stamina"] = { es = " de estamina", en = " stamina", pt = " de energia", it = " di resistenza", ru = " выносливости" },
 	["upgrade.unit.Battery"] = { es = " s de luz", en = " s of light", pt = " s de luz", it = " s di luce", ru = " с света" },

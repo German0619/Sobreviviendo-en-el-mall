@@ -105,7 +105,7 @@ local function grantRoll(player: Player): (string, string, boolean, string)
 	local message
 	if duplicate then
 		DataService.AddDiamonds(player, C.DuplicateRefund, false)
-		message = string.format("%s (ya la tenías): +%d 💎", nameOf(itemId, skinId), C.DuplicateRefund)
+		message = Lang.msg("skin.duplicate", { name = nameOf(itemId, skinId), n = C.DuplicateRefund })
 	else
 		DataService.Update(player, function(d)
 			d.Skins = d.Skins or {}

@@ -138,9 +138,9 @@ local function displayName(tool: Tool): string
 		return Lang.tr(item.DisplayName)
 	end
 	if id == "Fumigator" then
-		return "Fumigador"
+		return Lang.tr("Fumigador")
 	end
-	return (string.gsub(tool.Name, "%s*[x%(].*$", ""))
+	return Lang.tr((string.gsub(tool.Name, "%s*[x%(].*$", "")))
 end
 
 -- "Bateria x2" -> "x2"; "Taser (9)" -> "9"; "Taser (∞)" -> "∞"
@@ -364,7 +364,7 @@ local function showName(tool: Tool?)
 	end
 	local id = modelIdOf(tool)
 	local item = Config.ShopItems[id]
-	nameLabel.Text = string.upper(displayName(tool))
+	nameLabel.Text = Lang.upper(displayName(tool))
 	local rarity = RARITY[ITEM_RARITY[id] or "Common"] or RARITY.Common
 	nameLabel.TextColor3 = rarity[1]:Lerp(Color3.new(1, 1, 1), 0.35)
 	descLabel.Text = if item and Lang.tr(item.Description) then Lang.tr(item.Description) else tool.ToolTip
