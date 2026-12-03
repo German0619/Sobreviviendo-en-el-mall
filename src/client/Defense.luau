@@ -317,18 +317,15 @@ local function update()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local alive = humanoid ~= nil and humanoid.Health > 0
 
-	if not alive or hidden then
+	-- Recarga en texto: solo la del destello y solo con teclado o mando (no tiene boton
+	-- en pantalla). En tactil se ve dentro de los botones 💥 y 🛡 (se van llenando), y
+	-- las armas la muestran en su casilla: sin texto.
+	if not alive or hidden or InputHints.IsTouch() then
 		abilitiesLabel.Text = ""
 	else
 		local cost = Config.Defense.Flash.BatteryCost * (player:GetAttribute("Perk_FlashCostMultiplier") or 1)
 		local battery = player:GetAttribute("Battery") or 0
-		local parts = {
-			cooldownText("Flash", Lang.t("defense.flash"), player:GetAttribute("FlashReadyAt") or 0, now, if battery < cost then Lang.t("defense.noBattery") else nil),
-		}
-		if player:GetAttribute("Perk_Shove") then
-			table.insert(parts, cooldownText("Ability", Lang.t("defense.shove"), player:GetAttribute("AbilityReadyAt") or 0, now, nil))
-		end
-		abilitiesLabel.Text = table.concat(parts, "     ")
+		abilitiesLabel.Text = cooldownText("Flash", Lang.t("defense.flash"), player:GetAttribute("FlashReadyAt") or 0, now, if battery < cost then Lang.t("defense.noBattery") else nil)
 	end
 
 	overlay.Visible = hidden and alive
@@ -546,6 +543,43 @@ function Defense.Start()
 		task.defer(refreshHidePrompts)
 	end)
 	onHiddenChanged()
+
+	-- Recarga dentro de los botones tactiles (💥 destello, 🛡 habilidad): el boton se
+	-- oscurece y se va llenando; sin bateria para el destello queda oscuro.
+	local flashClock = UIKit.cooldownClock(player, "FlashReadyAt")
+	local abilityClock = UIKit.cooldownClock(player, "AbilityReadyAt")
+	local fills: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
+	local function fillOf(action: string)
+		if not ContextActionService:GetBoundActionInfo(action).inputTypes then
+			return nil -- (no enlazada: GetButton avisaria en la consola)
+		end
+		local button = ContextActionService:GetButton(action)
+		if not button then
+			return nil
+		end
+		local fill = fills[button]
+		if not fill then
+			fill = UIKit.cooldownFill(button, UDim.new(0.5, 0), 10)
+			fills[button] = fill
+		end
+		return fill
+	end
+	RunService.RenderStepped:Connect(function()
+		if not UserInputService.TouchEnabled then
+			return
+		end
+		local flashFill = fillOf("Flash")
+		if flashFill then
+			local cost = Config.Defense.Flash.BatteryCost * (player:GetAttribute("Perk_FlashCostMultiplier") or 1)
+			local remaining, total = flashClock()
+			flashFill.Set(remaining, total, (player:GetAttribute("Battery") or 0) < cost)
+		end
+		local abilityFill = fillOf("ClassAbility")
+		if abilityFill then
+			local remaining, total = abilityClock()
+			abilityFill.Set(remaining, total)
+		end
+	end)
 
 	local accumulator = 0
 	RunService.RenderStepped:Connect(function(dt)

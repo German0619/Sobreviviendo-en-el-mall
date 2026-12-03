@@ -4,6 +4,8 @@
 --     se inicio en el lobby y empieza sola). En Studio / servidor de prueba, el
 --     anfitrion la inicia con INICIAR PARTIDA (tecla P; en movil se toca).
 --   * [L]: ventana de confirmacion para volver al lobby (se pierde la partida).
+--     En tactil no hay boton en el arco del pulgar (junto a la linterna se tocaba sin
+--     querer): el HUD pone un boton 🏠 bajo las barras de vida que llama a Toggle.
 -- Los datos de la sala los publica RoomService en atributos de GameState.
 
 local ContextActionService = game:GetService("ContextActionService")
@@ -80,7 +82,7 @@ end
 local function updateInfo()
 	local state = GameState.Folder
 	local code = state:GetAttribute("RoomCode")
-	-- La tecla solo con teclado; en tactil esta el boton "Lobby"
+	-- La tecla solo con teclado; en tactil esta el boton 🏠 bajo las barras de vida
 	local tag = InputHints.Tag("Lobby")
 	local lobbyHint = if tag ~= "" then tag .. Lang.tr(" Volver al lobby") else ""
 	if type(code) ~= "string" or code == "" then
@@ -101,6 +103,18 @@ end
 
 function RoomUI.Close()
 	window.Visible = false
+end
+
+-- Abre o cierra la confirmacion (tecla L, boton 🏠 del HUD en tactil)
+function RoomUI.Toggle()
+	if not window then
+		return -- (aun no se construyo)
+	end
+	if window.Visible then
+		RoomUI.Close()
+	else
+		RoomUI.Open()
+	end
 end
 
 local function build()
@@ -223,18 +237,13 @@ function RoomUI.Start()
 		task.delay(0.2, updateWaiting) -- que ya no cuente al que sale
 	end)
 
+	-- (sin boton tactil: en tactil es el 🏠 del HUD, bajo las barras de vida)
 	ContextActionService:BindAction("ReturnToLobby", function(_, state)
 		if state == Enum.UserInputState.Begin then
-			if window.Visible then
-				RoomUI.Close()
-			else
-				RoomUI.Open()
-			end
+			RoomUI.Toggle()
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.L)
-	ContextActionService:SetTitle("ReturnToLobby", "🏠")
-	-- (posicion: la coloca Roblox)
+	end, false, Enum.KeyCode.L)
 
 	-- Si cambia el control (teclado / mando / tactil) cambian las pistas
 	InputHints.Changed.Event:Connect(function()

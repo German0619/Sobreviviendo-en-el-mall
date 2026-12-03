@@ -5,7 +5,9 @@
 -- 705x338) quedan debajo del boton de saltar o fuera de pantalla. Aqui se calculan
 -- a partir del tamano real del boton de saltar y de los botones.
 --   Arco interior (lo mas usado): Correr, Linterna, Destello.
---   Arco exterior: habilidad de clase / salir del escondite, Mejoras, Lobby.
+--   Arco exterior: habilidad de clase / salir del escondite, Mejoras.
+-- (Volver al lobby no va aqui: junto a la linterna se tocaba sin querer. En tactil es
+-- un boton 🏠 bajo las barras de vida, en el HUD.)
 -- Solo se colocan las acciones que tienen boton (las demas dejan su hueco a la
 -- siguiente). Se revisa cada medio segundo: las acciones se enlazan y se quitan
 -- durante la partida (habilidad, escondite) y la pantalla puede girar.
@@ -19,7 +21,7 @@ local TouchButtons = {}
 local player = Players.LocalPlayer
 
 -- Orden de prioridad: las primeras quedan mas cerca del pulgar.
-local ORDER = { "Sprint", "Flashlight", "Flash", "ClassAbility", "ExitHiding", "Upgrades", "ReturnToLobby" }
+local ORDER = { "Sprint", "Flashlight", "Flash", "ClassAbility", "ExitHiding", "Upgrades" }
 -- Angulos de cada hueco (grados; 180 = a la izquierda del salto, 90 = encima)
 local INNER = { 180, 135, 90 }
 local OUTER = { 180, 150, 120, 90 }

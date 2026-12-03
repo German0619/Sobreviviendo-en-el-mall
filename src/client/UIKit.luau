@@ -494,4 +494,157 @@ function UIKit.window(parent: Instance, title: string, size: Vector2, onClose: (
 	return frame, content
 end
 
+----------------------------------------------------------------------
+-- Recarga dentro del propio boton (destello, habilidad, armas)
+----------------------------------------------------------------------
+-- Sin numeros ni texto: una capa oscura tapa el boton y se retira hacia arriba a
+-- medida que se recarga (el boton "se llena" de abajo arriba), con un filo claro en
+-- el frente de carga. Al quedar listo, un destello breve.
+
+local Workspace = game:GetService("Workspace")
+
+local COOLDOWN_DARK = 0.25 -- transparencia de la parte sin cargar
+local COOLDOWN_EDGE = 0.3 -- transparencia del filo de carga
+local COOLDOWN_BAND = 0.08 -- alto del filo (fraccion del boton)
+local COOLDOWN_EDGE_COLOR = Color3.fromRGB(255, 235, 190)
+local COOLDOWN_FLASH_MIN = 1 -- recargas mas cortas no destellan al acabar (disparos seguidos)
+
+-- Reloj de un atributo "...ReadyAt" (hora del servidor). Devuelve una funcion que da
+-- (fraccion que falta 0..1, segundos totales). El total se mide al cambiar el atributo.
+-- Tambien devuelve la conexion, por si hay que desconectarla (casillas que se van).
+function UIKit.cooldownClock(source: Instance, attribute: string): (() -> (number, number), RBXScriptConnection)
+	local total = 0
+	local function capture()
+		local readyAt = source:GetAttribute(attribute)
+		local remaining = if type(readyAt) == "number" then readyAt - Workspace:GetServerTimeNow() else 0
+		if remaining > 0 then
+			total = remaining
+		end
+	end
+	capture()
+	local conn = source:GetAttributeChangedSignal(attribute):Connect(capture)
+	return function()
+		local readyAt = source:GetAttribute(attribute)
+		if type(readyAt) ~= "number" or total <= 0 then
+			return 0, total
+		end
+		local remaining = readyAt - Workspace:GetServerTimeNow()
+		if remaining <= 0 then
+			return 0, total
+		end
+		return math.clamp(remaining / total, 0, 1), total
+	end, conn
+end
+
+-- Puntos de una secuencia (tiempos crecientes, de 0 a 1, sin repetidos)
+local function sequencePoints(points: { { number } })
+	local out = {}
+	local last = -1
+	for _, p in points do
+		local t = math.clamp(p[1], 0, 1)
+		if t > last + 1e-4 then
+			table.insert(out, { t, p[2] })
+			last = t
+		end
+	end
+	if out[#out][1] < 1 then
+		table.insert(out, { 1, out[#out][2] })
+	end
+	return out
+end
+
+-- Capa de recarga sobre `parent` (mismo redondeo: corner). zIndex: por encima del icono.
+-- Devuelve { Set = function(fraccionQueFalta, segundosTotales?, bloqueado?) }.
+-- bloqueado = no se puede usar aunque no este recargando (p. ej. sin bateria).
+function UIKit.cooldownFill(parent: GuiObject, corner: UDim?, zIndex: number?)
+	local shade = Instance.new("Frame")
+	shade.Name = "CooldownFill"
+	shade.Size = UDim2.fromScale(1, 1)
+	shade.BackgroundColor3 = Color3.new(1, 1, 1) -- (el color lo da el degradado)
+	shade.BorderSizePixel = 0
+	shade.Visible = false
+	shade.ZIndex = zIndex or 10
+	shade.Active = false
+	shade.Parent = parent
+	local shadeCorner = Instance.new("UICorner")
+	shadeCorner.CornerRadius = corner or UDim.new(0.5, 0)
+	shadeCorner.Parent = shade
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90 -- de arriba (0) abajo (1)
+	gradient.Parent = shade
+
+	local flash = Instance.new("Frame")
+	flash.Name = "CooldownReady"
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.BackgroundColor3 = Color3.new(1, 1, 1)
+	flash.BackgroundTransparency = 1
+	flash.BorderSizePixel = 0
+	flash.ZIndex = (zIndex or 10) + 1
+	flash.Active = false
+	flash.Parent = parent
+	local flashCorner = Instance.new("UICorner")
+	flashCorner.CornerRadius = corner or UDim.new(0.5, 0)
+	flashCorner.Parent = flash
+
+	local lastRemaining = 0
+	local lastBlocked = false
+	local lastTotal = 0
+
+	local function set(remaining: number, total: number?, blocked: boolean?)
+		remaining = math.clamp(remaining, 0, 1)
+		blocked = blocked == true
+		if total then
+			lastTotal = total
+		end
+		-- Acaba de quedar listo: destello
+		if remaining <= 0 and lastRemaining > 0 and not blocked and lastTotal >= COOLDOWN_FLASH_MIN then
+			flash.BackgroundTransparency = 0.35
+			TweenService:Create(flash, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 }):Play()
+		end
+		if remaining == lastRemaining and blocked == lastBlocked and shade.Visible == (remaining > 0 or blocked) then
+			return
+		end
+		lastRemaining = remaining
+		lastBlocked = blocked
+
+		if remaining <= 0 and not blocked then
+			shade.Visible = false
+			return
+		end
+		shade.Visible = true
+		if blocked and remaining <= 0 then
+			-- Bloqueado: todo oscuro, sin filo
+			gradient.Color = ColorSequence.new(Color3.new(0, 0, 0))
+			gradient.Transparency = NumberSequence.new(COOLDOWN_DARK)
+			return
+		end
+		local edgeTop = remaining
+		local edgeBottom = remaining + COOLDOWN_BAND
+		local t = sequencePoints({
+			{ 0, COOLDOWN_DARK },
+			{ edgeTop, COOLDOWN_DARK },
+			{ edgeTop + 0.002, COOLDOWN_EDGE },
+			{ edgeBottom, 1 },
+			{ 1, 1 },
+		})
+		local c = sequencePoints({
+			{ 0, Color3.new(0, 0, 0) },
+			{ edgeTop, Color3.new(0, 0, 0) },
+			{ edgeTop + 0.002, COOLDOWN_EDGE_COLOR },
+			{ 1, COOLDOWN_EDGE_COLOR },
+		})
+		local tk, ck = {}, {}
+		for _, p in t do
+			table.insert(tk, NumberSequenceKeypoint.new(p[1], p[2]))
+		end
+		for _, p in c do
+			table.insert(ck, ColorSequenceKeypoint.new(p[1], p[2]))
+		end
+		gradient.Transparency = NumberSequence.new(tk)
+		gradient.Color = ColorSequence.new(ck)
+	end
+
+	return { Set = set, Frame = shade }
+end
+
 return UIKit

@@ -18,6 +18,7 @@ local EVENTS = {
 	"NightResults", -- servidor -> cliente: desglose del pago de la noche
 	"ToggleFlashlight", -- cliente -> servidor: (encender: boolean)
 	"OpenShop", -- servidor -> cliente: (posicion del mostrador)
+	"OpenPremiumShop", -- servidor -> cliente (mall): (posicion de la vitrina premium)
 	"UseItem", -- cliente -> servidor: (itemId)
 	"RequestSelfRevive", -- cliente -> servidor: revivirse (ficha o Robux)
 	"RequestBuyProduct", -- cliente -> servidor: ("ClassSlot" | "Diamonds", indice del paquete)

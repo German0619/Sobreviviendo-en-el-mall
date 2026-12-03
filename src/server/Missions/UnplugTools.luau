@@ -53,8 +53,50 @@ return Multi.new({
 				task.wait(math.random(5, 30) / 100)
 			end
 		end)
+
+		-- La maquina en marcha (MallBuilder.powerTool): piloto en verde y lo que gira
+		-- (tambor de la hormigonera, disco de la sierra) dando vueltas.
+		-- (la pieza principal puede estar dentro de un grupo que gira: se sube hasta el Model
+		-- de la maquina, "PowerTool_<tipo>")
+		local machine: Instance? = tool.Parent
+		while machine and not (machine:IsA("Model") and machine.Name:sub(1, 10) == "PowerTool_") do
+			machine = machine.Parent
+		end
+		local runLights: { [BasePart]: { Color3 | Enum.Material } } = {}
+		local spinners: { Model } = {}
+		if machine then
+			for _, d in machine:GetDescendants() do
+				if d:IsA("BasePart") and d:GetAttribute("RunLight") then
+					runLights[d] = { d.Color, d.Material }
+					d.Color = Color3.fromRGB(90, 255, 110)
+					d.Material = Enum.Material.Neon
+				elseif d:IsA("Model") and type(d:GetAttribute("Spin")) == "number" then
+					table.insert(spinners, d)
+				end
+			end
+		end
+		if #spinners > 0 then
+			task.spawn(function()
+				local step = 1 / 20 -- (lo que replica el servidor: mas seria trabajo en balde)
+				while running do
+					local dt = task.wait(step)
+					for _, group in spinners do
+						if group.Parent then
+							group:PivotTo(group:GetPivot() * CFrame.Angles(math.rad(group:GetAttribute("Spin") * dt), 0, 0))
+						end
+					end
+				end
+			end)
+		end
+
 		return function()
 			running = false
+			for part, saved in runLights do
+				if part.Parent then
+					part.Color = saved[1] :: Color3
+					part.Material = saved[2] :: Enum.Material
+				end
+			end
 			light:Destroy()
 			sparks:Destroy()
 			removeLure()

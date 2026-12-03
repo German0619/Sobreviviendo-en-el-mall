@@ -5339,31 +5339,73 @@ local function buildEntrance()
 		deco("Clipboard", Vector3.new(0.9, 0.05, 1.3), at(158.9, 3.72, 61.4) * CFrame.Angles(0, math.rad(12), 0), M.Wood, Color3.fromRGB(160, 120, 80))
 		deco("ClipboardSheet", Vector3.new(0.8, 0.02, 1.1), at(158.9, 3.76, 61.45) * CFrame.Angles(0, math.rad(12), 0), M.SmoothPlastic, Color3.fromRGB(245, 245, 240), { Variant = false })
 
-		-- Vitrina "bajo llave" (taser, machete y pistola) a la derecha del paso del personal
+		-- Vitrina premium "bajo llave" a la derecha del paso del personal: lo que se compra
+		-- con Robux (Config.PremiumShop), con los modelos de verdad de cada arma (HeldModels)
+		-- sobre terciopelo, ribetes dorados y un rotulo. Su aviso (tag PremiumCounter, lo pone
+		-- PassService) abre la tienda de pases del mall.
 		local VX = 165
-		box("LockedCase", Vector3.new(4.8, 2.6, 2.4), at(VX, 1.3, 60.8), M.SmoothPlastic, Color3.fromRGB(42, 46, 52), { Variant = false })
-		deco("LockedCaseFloor", Vector3.new(4.6, 0.06, 2.2), at(VX, 2.63, 60.8), M.Fabric, Color3.fromRGB(25, 28, 34))
-		deco("LockedCaseGlass", Vector3.new(4.8, 1.2, 2.4), at(VX, 3.2, 60.8), M.SmoothPlastic, Color3.fromRGB(215, 232, 238), {
-			Transparency = 0.82,
-			Reflectance = 0.25,
+		local GOLD = Color3.fromRGB(232, 182, 60)
+		local VELVET = Color3.fromRGB(70, 16, 28)
+		local case = box("LockedCase", Vector3.new(4.8, 2.6, 2.4), at(VX, 1.3, 60.8), M.SmoothPlastic, Color3.fromRGB(26, 26, 30), { Variant = false })
+		tag(case, Tags.PremiumCounter)
+		deco("LockedCaseFloor", Vector3.new(4.6, 0.06, 2.2), at(VX, 2.63, 60.8), M.Fabric, VELVET)
+		deco("LockedCaseGlass", Vector3.new(4.8, 1.2, 2.4), at(VX, 3.2, 60.8), M.SmoothPlastic, Color3.fromRGB(225, 236, 240), {
+			Transparency = 0.86,
+			Reflectance = 0.2,
 			CastShadow = false,
 			Variant = false,
 		})
-		deco("LockedCaseTop", Vector3.new(4.9, 0.12, 2.5), at(VX, 3.86, 60.8), M.Metal, STEEL)
-		local caseLed = deco("LockedCaseLED", Vector3.new(4.4, 0.04, 0.06), at(VX, 3.75, 59.9), M.Neon, Color3.fromRGB(235, 245, 255), { CastShadow = false })
+		deco("LockedCaseTop", Vector3.new(4.9, 0.12, 2.5), at(VX, 3.86, 60.8), M.Metal, GOLD, { Reflectance = 0.25, Variant = false })
+		-- Ribetes dorados: zocalo, borde de la base y aristas del cristal
+		deco("CaseKick", Vector3.new(4.9, 0.25, 2.5), at(VX, 0.13, 60.8), M.Metal, GOLD, { Variant = false })
+		deco("CaseRim", Vector3.new(4.9, 0.1, 2.5), at(VX, 2.6, 60.8), M.Metal, GOLD, { Reflectance = 0.25, Variant = false })
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				deco("CaseEdge", Vector3.new(0.08, 1.2, 0.08), at(VX + sx * 2.38, 3.2, 60.8 + sz * 1.18), M.Metal, GOLD, { Variant = false })
+			end
+		end
+		local caseLed = deco("LockedCaseLED", Vector3.new(4.4, 0.04, 0.06), at(VX, 3.75, 59.9), M.Neon, Color3.fromRGB(255, 226, 150), { CastShadow = false })
 		tag(caseLed, Tags.Light, { Zone = Z })
-		deco("Lock", Vector3.new(0.3, 0.35, 0.08), at(VX + 1.6, 2.2, 59.58), M.Metal, Color3.fromRGB(210, 180, 90))
-		-- Machete
-		deco("MacheteBlade", Vector3.new(2.2, 0.06, 0.45), at(VX - 0.6, 2.7, 60.4) * CFrame.Angles(0, math.rad(8), 0), M.Metal, Color3.fromRGB(190, 194, 200), { Reflectance = 0.3 })
-		deco("MacheteGrip", Vector3.new(0.8, 0.14, 0.25), at(VX + 0.9, 2.72, 60.6) * CFrame.Angles(0, math.rad(8), 0), M.Wood, Color3.fromRGB(70, 45, 30))
-		-- Taser
-		deco("TaserBody", Vector3.new(0.9, 0.3, 0.45), at(VX - 1.2, 2.82, 61.4), M.SmoothPlastic, Color3.fromRGB(250, 200, 30), { Variant = false })
-		deco("TaserTip", Vector3.new(0.3, 0.25, 0.35), at(VX - 1.75, 2.8, 61.4), M.SmoothPlastic, INK, { Variant = false })
-		-- Pistola (silueta)
-		deco("PistolSlide", Vector3.new(1.1, 0.22, 0.25), at(VX + 0.8, 2.8, 61.4), M.Metal, Color3.fromRGB(35, 35, 38))
-		deco("PistolGrip", Vector3.new(0.3, 0.12, 0.6), at(VX + 1.15, 2.74, 61.75) * CFrame.Angles(0, math.rad(-15), 0), M.SmoothPlastic, Color3.fromRGB(35, 35, 38), { Variant = false })
-		local caseTag = deco("LockedSign", Vector3.new(2.2, 0.5, 0.04), at(VX, 2.15, 59.58), M.SmoothPlastic, RED, { Variant = false })
-		Kit.printed(caseTag, "BAJO LLAVE · PIDE AL CONSERJE", Color3.new(1, 1, 1), Enum.Font.GothamBold, Enum.NormalId.Front)
+		deco("Lock", Vector3.new(0.3, 0.35, 0.08), at(VX + 1.9, 2.2, 59.58), M.Metal, GOLD)
+		local caseTag = deco("LockedSign", Vector3.new(2.6, 0.5, 0.04), at(VX - 0.3, 2.15, 59.58), M.SmoothPlastic, Color3.fromRGB(20, 20, 24), { Variant = false })
+		Kit.printed(caseTag, "PREMIUM · PIDE AL CONSERJE", GOLD, Enum.Font.GothamBlack, Enum.NormalId.Front)
+		-- Rotulo encima: placa negra con letras doradas y un filo de neon
+		deco("PremiumSignPost", Vector3.new(0.12, 0.7, 0.12), at(VX, 4.27, 61.6), M.Metal, GOLD, { Variant = false })
+		local premiumSign = deco("PremiumSign", Vector3.new(3.4, 0.8, 0.1), at(VX, 4.95, 61.6), M.SmoothPlastic, Color3.fromRGB(16, 16, 20), { Variant = false })
+		Kit.printed(premiumSign, "VITRINA PREMIUM", GOLD, Enum.Font.GothamBlack, Enum.NormalId.Front)
+		local signGlow = deco("PremiumSignNeon", Vector3.new(3.4, 0.06, 0.06), at(VX, 4.52, 61.53), M.Neon, GOLD, { CastShadow = false })
+		tag(signGlow, Tags.Light, { Zone = Z })
+
+		-- Los objetos: de pie sobre el terciopelo, de perfil hacia el pasillo. La escopeta
+		-- detras, a lo largo; delante pistola, taser y fumigador.
+		local HeldModels = require(Shared:WaitForChild("HeldModels"))
+		local floorY = at(0, 2.66, 0).Position.Y -- (encima del terciopelo)
+		local function showcase(modelId: string, x: number, z: number, scale: number)
+			local model = HeldModels.build(modelId)
+			if not model then
+				return
+			end
+			model.Name = "Showcase_" .. modelId
+			for _, d in model:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+				end
+			end
+			model:ScaleTo(scale)
+			-- De perfil: su costado (X) mira al pasillo (-Z del mundo) y apunta hacia -X
+			model:PivotTo(CFrame.fromMatrix(Vector3.zero, Vector3.new(0, 0, -1), Vector3.yAxis))
+			local box0, size = model:GetBoundingBox()
+			local target = Vector3.new(VX + x, floorY + size.Y / 2, 60.8 + z)
+			model:PivotTo(CFrame.new(target - box0.Position) * model:GetPivot())
+			model.Parent = currentParent
+		end
+		showcase("Shotgun", 0, 0.55, 1.05)
+		showcase("Pistol", -1.5, -0.45, 1.2)
+		showcase("Taser", 0.1, -0.45, 1.15)
+		showcase("Fumigator", 1.6, -0.45, 0.75)
 
 		-- Estanteria del fondo: 3 modulos (z 67.4..70) con baldas, precios y cartel por modulo
 		local RZ = 68.7
@@ -6846,38 +6888,269 @@ local function cautionTape(p1: Vector3, p2: Vector3)
 	deco("CautionTape", Vector3.new(0.05, 0.3, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), M.SmoothPlastic, CAUTION, { CastShadow = false })
 end
 
--- Herramienta electrica de la obra (mision Desenchufar herramientas). Solo la pieza
--- principal lleva el tag PowerTool.
+-- Herramienta electrica de la obra (mision Desenchufar herramientas). Cada una es un
+-- Model; solo la pieza principal lleva el tag PowerTool (de ella salen el aviso, la luz
+-- y las chispas de la mision). Lo que la mision anima mientras esta encendida
+-- (Missions/UnplugTools):
+--   * piezas con el atributo RunLight: el piloto (verde neon encendida)
+--   * Models hijos con el atributo Spin (grados/s): giran sobre el eje X de su WorldPivot
+-- La pintura es plastico liso y el acero va sin la variante cepillada del mall (en
+-- piezas pequenas y de color sus rayas parecian tablones).
+-- (Las constantes van dentro de la funcion: este archivo ya roza el limite de 200
+-- locales de nivel superior de Luau.)
 local function powerTool(kind: string, cf: CFrame, missionZone: string)
+	local TOOL_ORANGE = Color3.fromRGB(232, 118, 26)
+	local TOOL_RED = Color3.fromRGB(190, 36, 32)
+	local TOOL_BLUE = Color3.fromRGB(28, 96, 186)
+	local TOOL_FRAME = Color3.fromRGB(52, 54, 58)
+	local TOOL_RUBBER = Color3.fromRGB(24, 24, 26)
+	local TOOL_CORD = Color3.fromRGB(236, 120, 20)
+	local TOOL_LED_OFF = Color3.fromRGB(36, 52, 38)
+	local TOOL_CYL = Enum.PartType.Cylinder -- (CYL y BALL del kit de tiendas estan en otro bloque)
+	local TOOL_BALL = Enum.PartType.Ball
+
+	local model = Instance.new("Model")
+	model.Name = "PowerTool_" .. kind
+	model.Parent = currentParent
+	local previous = currentParent
+	currentParent = model
+
+	-- Posicion local (x, y, z) con giro en grados
+	local function R(x: number, y: number, z: number, rx: number?, ry: number?, rz: number?): CFrame
+		return cf * CFrame.new(x, y, z) * CFrame.Angles(math.rad(rx or 0), math.rad(ry or 0), math.rad(rz or 0))
+	end
+	local function paint(name: string, size: Vector3, at: CFrame, color: Color3, props)
+		return deco(name, size, at, M.SmoothPlastic, color, props)
+	end
+	local function steel(name: string, size: Vector3, at: CFrame, color: Color3?, props)
+		local p = { Variant = false }
+		for k, v in props or {} do
+			p[k] = v
+		end
+		return deco(name, size, at, M.Metal, color or STEEL, p)
+	end
+	-- Orientacion de una pieza entre dos puntos del mundo (su Z mira de a hacia b).
+	-- (Con el tramo vertical, el "arriba" por defecto coincide con la direccion: se usa X.)
+	local function along(wa: Vector3, wb: Vector3): CFrame
+		local dir = (wb - wa).Unit
+		local up = if math.abs(dir.Y) > 0.98 then cf.XVector else Vector3.yAxis
+		return CFrame.lookAt((wa + wb) / 2, wb, up)
+	end
+	-- Tubo redondo entre dos puntos locales
+	local function tube(name: string, a: Vector3, b: Vector3, d: number, color: Color3, material: Enum.Material?)
+		local wa, wb = cf:PointToWorldSpace(a), cf:PointToWorldSpace(b)
+		local at = along(wa, wb) * CFrame.Angles(0, math.rad(90), 0)
+		return deco(name, Vector3.new((wb - wa).Magnitude, d, d), at, material or M.Metal, color, { Shape = TOOL_CYL, Variant = false })
+	end
+	-- Liston cuadrado entre dos puntos locales
+	local function beam(name: string, a: Vector3, b: Vector3, w: number, material: Enum.Material, color: Color3)
+		local wa, wb = cf:PointToWorldSpace(a), cf:PointToWorldSpace(b)
+		return deco(name, Vector3.new(w, w, (wb - wa).Magnitude), along(wa, wb), material, color)
+	end
+	-- Cable que cae al suelo y acaba en un enchufe
+	local function cord(points: { Vector3 })
+		for i = 1, #points - 1 do
+			tube("Cord", points[i], points[i + 1], 0.13, TOOL_CORD, M.Rubber)
+		end
+		local last, before = points[#points], points[#points - 1]
+		local wl, wb = cf:PointToWorldSpace(last), cf:PointToWorldSpace(before)
+		local plug = CFrame.lookAt(wl, wl + (wl - wb).Unit)
+		deco("Plug", Vector3.new(0.3, 0.22, 0.4), plug * CFrame.new(0, 0, -0.15), M.SmoothPlastic, TOOL_RUBBER)
+		for _, x in { -0.07, 0.07 } do
+			steel("PlugPin", Vector3.new(0.04, 0.1, 0.18), plug * CFrame.new(x, 0, -0.42))
+		end
+	end
+	-- Piloto: apagado ahora; la mision lo enciende
+	local function led(at: CFrame)
+		local p = deco("RunLight", Vector3.new(0.14, 0.14, 0.14), at, M.SmoothPlastic, TOOL_LED_OFF, { Shape = TOOL_BALL, CastShadow = false })
+		p:SetAttribute("RunLight", true)
+		return p
+	end
+	-- Rueda con llanta (eje local Z)
+	local function wheel(x: number, y: number, z: number, d: number, w: number)
+		deco("Wheel", Vector3.new(w, d, d), R(x, y, z, 0, 90, 0), M.Rubber, TOOL_RUBBER, { Shape = TOOL_CYL })
+		steel("WheelHub", Vector3.new(w + 0.04, d * 0.5, d * 0.5), R(x, y, z, 0, 90, 0), Color3.fromRGB(150, 154, 160), { Shape = TOOL_CYL })
+		steel("WheelCap", Vector3.new(w + 0.08, d * 0.16, d * 0.16), R(x, y, z, 0, 90, 0), DARK, { Shape = TOOL_CYL })
+	end
+	-- Grupo que gira (eje X de pivot) mientras la herramienta esta encendida
+	local function spinGroup(name: string, pivot: CFrame, degreesPerSecond: number, buildParts: () -> ())
+		local group = Instance.new("Model")
+		group.Name = name
+		group.Parent = model
+		currentParent = group
+		buildParts()
+		currentParent = model
+		group.WorldPivot = pivot
+		group:SetAttribute("Spin", degreesPerSecond)
+		return group
+	end
+
 	local main: BasePart
 	if kind == "Mixer" then
-		deco("MixerFrame", Vector3.new(2.8, 2, 1.8), cf * CFrame.new(0, 1, 0), M.Metal, Color3.fromRGB(70, 72, 76))
-		for _, x in { -1.2, 1.2 } do
-			deco("MixerWheel", Vector3.new(0.4, 1.2, 1.2), cf * CFrame.new(x, 0.6, 1.1), M.Rubber, DARK, { Shape = Enum.PartType.Cylinder })
+		-- Hormigonera: chasis con dos ruedas, pata y lanza; tambor inclinado sobre un pedestal
+		for _, z in { -0.5, 0.5 } do
+			tube("ChassisRail", Vector3.new(-2.1, 1.0, z), Vector3.new(1.6, 1.0, z), 0.22, TOOL_FRAME)
+			tube("StandLeg", Vector3.new(1.4, 1.0, z), Vector3.new(1.75, 0.08, z * 1.3), 0.18, TOOL_FRAME)
+			tube("WheelStrut", Vector3.new(-1.2, 0.65, z * 2.1), Vector3.new(-1.0, 1.0, z), 0.16, TOOL_FRAME)
 		end
-		main = box("Mixer", Vector3.new(3.2, 2.8, 2.8), cf * CFrame.new(0, 3.3, 0) * CFrame.Angles(0, 0, math.rad(-35)), M.Metal, Color3.fromRGB(230, 130, 30), {
-			Shape = Enum.PartType.Cylinder,
-		})
+		box("MixerFoot", Vector3.new(0.5, 0.1, 1.5), R(1.75, 0.05, 0), M.Metal, TOOL_FRAME, { Variant = false })
+		tube("TowBar", Vector3.new(-2.1, 1.0, 0), Vector3.new(-2.9, 0.75, 0), 0.18, TOOL_FRAME)
+		steel("TowRing", Vector3.new(0.08, 0.4, 0.4), R(-3.0, 0.72, 0, 0, 0, 90), TOOL_FRAME, { Shape = TOOL_CYL })
+		for _, z in { -0.5, 0.5 } do
+			tube("ChassisCross", Vector3.new(-1.9 + (z + 0.5) * 3.2, 1.0, -0.5), Vector3.new(-1.9 + (z + 0.5) * 3.2, 1.0, 0.5), 0.18, TOOL_FRAME)
+		end
+		steel("Axle", Vector3.new(2.5, 0.16, 0.16), R(-1.2, 0.65, 0, 0, 90, 0), TOOL_FRAME, { Shape = TOOL_CYL })
+		wheel(-1.2, 0.65, -1.2, 1.3, 0.38)
+		wheel(-1.2, 0.65, 1.2, 1.3, 0.38)
+		-- Pedestal y motor (con rejilla y piloto)
+		box("MixerPedestal", Vector3.new(0.6, 1.4, 0.6), R(0.15, 1.7, 0), M.Metal, TOOL_FRAME, { Variant = false })
+		paint("MotorHousing", Vector3.new(1.0, 0.75, 0.9), R(-1.55, 1.5, 0), Color3.fromRGB(70, 110, 80))
+		for i = 0, 3 do
+			paint("MotorVent", Vector3.new(0.05, 0.4, 0.7), R(-2.07, 1.5, -0.27 + i * 0.18, 0, 0, 0), DARK)
+		end
+		led(R(-1.55, 1.92, 0.3))
+		-- Volante de basculacion
+		steel("TiltWheel", Vector3.new(0.08, 1.0, 1.0), R(0.15, 2.1, 0.55, 0, 90, 0), TOOL_FRAME, { Shape = TOOL_CYL })
+		paint("TiltWheelCenter", Vector3.new(0.1, 0.8, 0.8), R(0.15, 2.1, 0.56, 0, 90, 0), TOOL_ORANGE, { Shape = TOOL_CYL })
+		steel("TiltKnob", Vector3.new(0.3, 0.12, 0.12), R(0.45, 2.3, 0.72, 0, 90, 0), TOOL_RUBBER, { Shape = TOOL_CYL })
+		-- Tambor (gira encendido): cuerpo, tapa trasera con corona dentada, boca escalonada y aspas
+		local axis = R(0.2, 3.1, 0, 0, 0, 30)
+		spinGroup("MixerDrum", axis, 120, function()
+			main = box("Mixer", Vector3.new(2.2, 2.5, 2.5), axis, M.SmoothPlastic, TOOL_ORANGE, { Shape = TOOL_CYL })
+			paint("DrumBack", Vector3.new(0.5, 2.05, 2.05), axis * CFrame.new(-1.3, 0, 0), TOOL_ORANGE, { Shape = TOOL_CYL })
+			steel("DrumHub", Vector3.new(0.3, 0.8, 0.8), axis * CFrame.new(-1.6, 0, 0), TOOL_FRAME, { Shape = TOOL_CYL })
+			steel("RingGear", Vector3.new(0.18, 2.72, 2.72), axis * CFrame.new(-0.55, 0, 0), TOOL_FRAME, { Shape = TOOL_CYL })
+			paint("DrumCone", Vector3.new(0.6, 2.0, 2.0), axis * CFrame.new(1.35, 0, 0), TOOL_ORANGE, { Shape = TOOL_CYL })
+			paint("DrumNeck", Vector3.new(0.5, 1.5, 1.5), axis * CFrame.new(1.85, 0, 0), TOOL_ORANGE, { Shape = TOOL_CYL })
+			steel("DrumLip", Vector3.new(0.14, 1.62, 1.62), axis * CFrame.new(2.15, 0, 0), Color3.fromRGB(120, 124, 130), { Shape = TOOL_CYL })
+			deco("DrumMouth", Vector3.new(0.06, 1.28, 1.28), axis * CFrame.new(2.21, 0, 0), M.SmoothPlastic, Color3.fromRGB(16, 16, 18), { Shape = TOOL_CYL })
+			for k = 0, 3 do
+				paint("DrumRib", Vector3.new(1.9, 0.14, 0.26), axis * CFrame.Angles(math.rad(k * 90 + 20), 0, 0) * CFrame.new(0, 1.27, 0), Color3.fromRGB(196, 96, 18))
+			end
+		end)
+		cord({ Vector3.new(-2.05, 1.3, 0.3), Vector3.new(-2.4, 0.08, 0.8), Vector3.new(-3.6, 0.07, 2.4) })
 	elseif kind == "Saw" then
+		-- Sierra circular de mano sobre un tablero apoyado en dos caballetes
 		for _, x in { -2.2, 2.2 } do
-			for _, z in { -0.6, 0.6 } do
-				deco("SawhorseLeg", Vector3.new(0.25, 3, 0.25), cf * CFrame.new(x, 1.5, z) * CFrame.Angles(math.rad(z * 18), 0, 0), M.Wood, PLYWOOD)
+			box("SawhorseBeam", Vector3.new(0.35, 0.3, 2.6), R(x, 2.85, 0), M.Wood, PLYWOOD)
+			for _, sx in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					beam("SawhorseLeg", Vector3.new(x + sx * 0.1, 2.75, sz * 0.95), Vector3.new(x + sx * 0.45, 0, sz * 1.2), 0.2, M.Wood, PLYWOOD:Lerp(DARK, 0.15))
+				end
+				beam("SawhorseBrace", Vector3.new(x + sx * 0.3, 1.0, -1.08), Vector3.new(x + sx * 0.3, 1.0, 1.08), 0.14, M.Wood, PLYWOOD:Lerp(DARK, 0.15))
 			end
 		end
-		box("SawPlank", Vector3.new(6, 0.3, 2.4), cf * CFrame.new(0, 3, 0), M.Wood, PLYWOOD)
-		main = box("CircularSaw", Vector3.new(1.6, 0.9, 1.2), cf * CFrame.new(0.6, 3.6, 0), M.SmoothPlastic, Color3.fromRGB(40, 110, 200))
-		deco("SawBlade", Vector3.new(0.08, 1.4, 1.4), cf * CFrame.new(1.45, 3.5, 0) * CFrame.Angles(0, math.rad(90), 0), M.Metal, STEEL, {
-			Shape = Enum.PartType.Cylinder,
-		})
+		box("SawPlank", Vector3.new(6, 0.2, 2.6), R(0, 3.1, 0), M.Wood, Color3.fromRGB(205, 172, 124))
+		paint("CutLine", Vector3.new(2.6, 0.01, 0.04), R(-1.1, 3.205, 0), Color3.fromRGB(40, 40, 46))
+		paint("Pencil", Vector3.new(0.6, 0.07, 0.07), R(-2.2, 3.24, 0.8, 0, 30, 0), CAUTION, { Shape = TOOL_CYL })
+		-- Base, disco (gira encendido) con dientes y guarda
+		steel("SawShoe", Vector3.new(1.8, 0.06, 1.0), R(0.5, 3.23, 0))
+		local bladeAxis = R(0.6, 3.55, 0, 0, 90, 0) -- eje del disco: Z local
+		spinGroup("SawBlade", bladeAxis, 200, function()
+			steel("Blade", Vector3.new(0.05, 1.7, 1.7), bladeAxis, Color3.fromRGB(196, 200, 206), { Shape = TOOL_CYL })
+			steel("BladeHub", Vector3.new(0.09, 0.3, 0.3), bladeAxis, DARK, { Shape = TOOL_CYL })
+			for k = 0, 11 do
+				steel("BladeTooth", Vector3.new(0.06, 0.12, 0.08), bladeAxis * CFrame.Angles(math.rad(k * 30), 0, 0) * CFrame.new(0, 0.86, 0), Color3.fromRGB(150, 154, 160))
+			end
+		end)
+		paint("BladeGuard", Vector3.new(0.3, 1.58, 1.58), R(0.6, 3.74, -0.02, 0, 90, 0), Color3.fromRGB(70, 72, 78), { Shape = TOOL_CYL })
+		-- Motor (pieza principal), mango y pomo delantero
+		main = box("CircularSaw", Vector3.new(0.85, 0.9, 0.9), R(0.6, 3.68, 0.6, 0, 90, 0), M.SmoothPlastic, TOOL_BLUE, { Shape = TOOL_CYL })
+		paint("MotorCap", Vector3.new(0.12, 0.75, 0.75), R(0.6, 3.68, 1.07, 0, 90, 0), DARK, { Shape = TOOL_CYL })
+		for i = -1, 1 do
+			paint("MotorVent", Vector3.new(0.5, 0.05, 0.02), R(0.6, 3.68 + i * 0.14, 1.14), Color3.fromRGB(70, 72, 78))
+		end
+		beam("HandlePost", Vector3.new(0.1, 4.0, 0.2), Vector3.new(-0.05, 4.55, 0.2), 0.2, M.SmoothPlastic, TOOL_BLUE)
+		beam("HandlePost", Vector3.new(0.85, 4.25, 0.2), Vector3.new(0.6, 4.6, 0.2), 0.2, M.SmoothPlastic, TOOL_BLUE)
+		beam("HandleGrip", Vector3.new(-0.1, 4.6, 0.2), Vector3.new(0.65, 4.62, 0.2), 0.24, M.Rubber, TOOL_RUBBER)
+		paint("FrontKnob", Vector3.new(0.34, 0.34, 0.34), R(1.35, 3.98, 0.15), TOOL_RUBBER, { Shape = TOOL_BALL })
+		paint("Trigger", Vector3.new(0.08, 0.18, 0.1), R(0.2, 4.45, 0.2), Color3.fromRGB(200, 40, 36))
+		led(R(-0.05, 4.4, 0.35))
+		cord({ Vector3.new(-0.1, 4.2, 0.25), Vector3.new(-1.2, 3.25, 0.7), Vector3.new(-3.05, 3.22, 1.0), Vector3.new(-3.4, 0.08, 1.5), Vector3.new(-5.2, 0.07, 2.6) })
 	elseif kind == "Compressor" then
-		main = box("Compressor", Vector3.new(3, 2, 1.8), cf * CFrame.new(0, 1.4, 0), M.Metal, Color3.fromRGB(190, 40, 35))
-		deco("CompressorTank", Vector3.new(3.4, 1.4, 1.4), cf * CFrame.new(0, 0.7, 0), M.Metal, Color3.fromRGB(170, 35, 30), { Shape = Enum.PartType.Cylinder })
-		deco("Hose", Vector3.new(0.2, 0.2, 4), cf * CFrame.new(1.8, 0.1, -2), M.Rubber, DARK)
+		-- Compresor de aire: deposito con extremos redondeados, ruedas, asa, bomba con aletas
+		main = box("Compressor", Vector3.new(2.6, 1.5, 1.5), R(0, 1.15, 0), M.SmoothPlastic, TOOL_RED, { Shape = TOOL_CYL })
+		for _, x in { -1.15, 1.15 } do
+			paint("TankEnd", Vector3.new(1.5, 1.5, 1.5), R(x, 1.15, 0), TOOL_RED, { Shape = TOOL_BALL })
+		end
+		paint("TankBand", Vector3.new(0.12, 1.54, 1.54), R(0.5, 1.15, 0), Color3.fromRGB(150, 26, 24), { Shape = TOOL_CYL })
+		paint("TankBand", Vector3.new(0.12, 1.54, 1.54), R(-0.5, 1.15, 0), Color3.fromRGB(150, 26, 24), { Shape = TOOL_CYL })
+		steel("Axle", Vector3.new(1.9, 0.14, 0.14), R(-1.25, 0.45, 0, 0, 90, 0), TOOL_FRAME, { Shape = TOOL_CYL })
+		wheel(-1.25, 0.45, -0.85, 0.9, 0.3)
+		wheel(-1.25, 0.45, 0.85, 0.9, 0.3)
+		for _, z in { -0.4, 0.4 } do
+			tube("FrontLeg", Vector3.new(1.3, 0.6, z), Vector3.new(1.45, 0.08, z), 0.14, TOOL_FRAME)
+			paint("RubberFoot", Vector3.new(0.3, 0.1, 0.3), R(1.45, 0.05, z), TOOL_RUBBER)
+			tube("Handle", Vector3.new(-1.3, 1.6, z * 1.3), Vector3.new(-1.9, 2.7, z * 1.3), 0.13, TOOL_FRAME)
+		end
+		tube("HandleGrip", Vector3.new(-1.9, 2.7, -0.62), Vector3.new(-1.9, 2.7, 0.62), 0.2, TOOL_RUBBER, M.Rubber)
+		-- Bomba y motor encima
+		steel("PumpPlate", Vector3.new(2.0, 0.08, 0.9), R(0.1, 1.94, 0), TOOL_FRAME)
+		paint("Motor", Vector3.new(1.1, 0.8, 0.8), R(0.55, 2.38, 0), Color3.fromRGB(34, 34, 38), { Shape = TOOL_CYL })
+		for i = 0, 3 do
+			paint("MotorRib", Vector3.new(0.05, 0.86, 0.86), R(0.2 + i * 0.22, 2.38, 0), Color3.fromRGB(56, 56, 62), { Shape = TOOL_CYL })
+		end
+		paint("BeltGuard", Vector3.new(0.28, 0.95, 0.85), R(1.22, 2.42, 0), TOOL_RED)
+		steel("PumpBlock", Vector3.new(0.6, 0.55, 0.6), R(-0.55, 2.25, 0), Color3.fromRGB(110, 114, 120))
+		for i = 0, 4 do
+			steel("PumpFin", Vector3.new(0.72, 0.04, 0.72), R(-0.55, 2.56 + i * 0.08, 0), Color3.fromRGB(130, 134, 140))
+		end
+		-- Manometros, valvula y manguera amarilla hasta el suelo
+		steel("Manifold", Vector3.new(0.7, 0.22, 0.22), R(-0.2, 2.1, 0.62))
+		for _, x in { -0.42, 0.02 } do
+			paint("Gauge", Vector3.new(0.08, 0.34, 0.34), R(x, 2.32, 0.76, 0, 90, 0), Color3.fromRGB(235, 235, 230), { Shape = TOOL_CYL })
+			paint("GaugeRim", Vector3.new(0.06, 0.38, 0.38), R(x, 2.32, 0.73, 0, 90, 0), DARK, { Shape = TOOL_CYL })
+			paint("GaugeNeedle", Vector3.new(0.02, 0.14, 0.02), R(x + 0.03, 2.35, 0.81, 0, 0, -35), Color3.fromRGB(200, 30, 30))
+		end
+		led(R(0.25, 2.2, 0.75))
+		tube("AirHose", Vector3.new(0.15, 2.05, 0.7), Vector3.new(0.5, 0.9, 1.2), 0.12, CAUTION, M.Rubber)
+		tube("AirHose", Vector3.new(0.5, 0.9, 1.2), Vector3.new(1.1, 0.07, 1.7), 0.12, CAUTION, M.Rubber)
+		tube("AirHose", Vector3.new(1.1, 0.07, 1.7), Vector3.new(2.8, 0.07, 2.2), 0.12, CAUTION, M.Rubber)
+		steel("HoseCoupler", Vector3.new(0.3, 0.14, 0.14), R(2.9, 0.07, 2.23, 0, -16, 0))
+		cord({ Vector3.new(0.9, 2.2, -0.45), Vector3.new(1.4, 0.08, -0.9), Vector3.new(2.6, 0.07, -2.6) })
 	else -- "Generator"
-		main = box("PortableGenerator", Vector3.new(3, 2.2, 2), cf * CFrame.new(0, 1.3, 0), M.Metal, CAUTION)
-		deco("GenFrame", Vector3.new(3.3, 2.6, 2.3), cf * CFrame.new(0, 1.3, 0), M.Metal, DARK, { Transparency = 0.6 })
-		deco("ExtensionCord", Vector3.new(0.2, 0.15, 6), cf * CFrame.new(0, 0.08, -4), M.Rubber, Color3.fromRGB(230, 120, 20))
+		-- Generador portatil: jaula tubular, motor, alternador, deposito y panel de enchufes
+		for _, z in { -0.95, 0.95 } do
+			tube("FrameSkid", Vector3.new(-1.55, 0.12, z), Vector3.new(1.55, 0.12, z), 0.16, TOOL_RUBBER)
+			tube("FrameTop", Vector3.new(-1.45, 2.35, z), Vector3.new(1.45, 2.35, z), 0.16, TOOL_RUBBER)
+			for _, x in { -1.5, 1.5 } do
+				tube("FramePost", Vector3.new(x, 0.12, z), Vector3.new(x, 2.3, z), 0.16, TOOL_RUBBER)
+			end
+		end
+		for _, x in { -1.5, 1.5 } do
+			tube("FrameCross", Vector3.new(x, 2.35, -0.95), Vector3.new(x, 2.35, 0.95), 0.16, TOOL_RUBBER)
+		end
+		-- Motor (pieza principal) con culata de aletas y arranque de tiron
+		main = box("PortableGenerator", Vector3.new(1.4, 1.2, 1.2), R(0.55, 0.85, 0), M.SmoothPlastic, Color3.fromRGB(70, 72, 78))
+		for i = 0, 4 do
+			steel("HeadFin", Vector3.new(0.06, 0.6, 0.7), R(1.0 + i * 0.1, 1.4, -0.1, 0, 0, -20), Color3.fromRGB(120, 124, 130))
+		end
+		paint("RecoilStarter", Vector3.new(0.18, 0.75, 0.75), R(1.33, 0.85, 0.05), TOOL_RUBBER, { Shape = TOOL_CYL })
+		paint("PullHandle", Vector3.new(0.12, 0.12, 0.36), R(1.47, 0.85, 0.05), Color3.fromRGB(200, 40, 36))
+		steel("Muffler", Vector3.new(0.9, 0.45, 0.45), R(0.6, 1.62, -0.6), Color3.fromRGB(150, 150, 146), { Shape = TOOL_CYL })
+		paint("MufflerShield", Vector3.new(0.95, 0.06, 0.5), R(0.6, 1.88, -0.6), TOOL_RUBBER)
+		-- Alternador y panel (enchufes, interruptor y piloto)
+		paint("Alternator", Vector3.new(1.0, 1.15, 1.15), R(-0.85, 0.85, 0), CAUTION, { Shape = TOOL_CYL })
+		for i = 0, 2 do
+			paint("AltVent", Vector3.new(0.06, 1.18, 1.18), R(-1.2 + i * 0.12, 0.85, 0), Color3.fromRGB(40, 40, 44), { Shape = TOOL_CYL })
+		end
+		paint("ControlPanel", Vector3.new(1.05, 0.8, 0.06), R(-0.85, 0.95, 0.66), Color3.fromRGB(30, 30, 34))
+		for _, x in { -1.12, -0.82 } do
+			paint("Outlet", Vector3.new(0.22, 0.26, 0.05), R(x, 0.82, 0.7), TOOL_ORANGE)
+		end
+		paint("Switch", Vector3.new(0.12, 0.2, 0.08), R(-0.5, 1.1, 0.7), Color3.fromRGB(200, 40, 36))
+		led(R(-0.55, 0.8, 0.71))
+		-- Deposito de combustible amarillo con tapon
+		paint("FuelTank", Vector3.new(2.5, 0.55, 1.5), R(0, 1.82, 0), CAUTION)
+		paint("FuelTankTop", Vector3.new(2.3, 0.12, 1.3), R(0, 2.13, 0), Color3.fromRGB(255, 210, 50))
+		paint("FuelCap", Vector3.new(0.12, 0.34, 0.34), R(0.7, 2.24, 0.25, 0, 0, 90), TOOL_RUBBER, { Shape = TOOL_CYL })
+		paint("FuelGauge", Vector3.new(0.05, 0.2, 0.2), R(-0.3, 2.2, 0.3, 0, 0, 90), Color3.fromRGB(235, 235, 230), { Shape = TOOL_CYL })
+		-- Alargador desde el enchufe hasta fuera
+		cord({ Vector3.new(-1.12, 0.82, 0.78), Vector3.new(-1.3, 0.08, 1.3), Vector3.new(-0.6, 0.07, 3.6), Vector3.new(0.4, 0.07, 6.0) })
 	end
+
+	model.PrimaryPart = main
+	currentParent = previous
 	tag(main, Tags.PowerTool, { Zone = missionZone })
 	return main
 end

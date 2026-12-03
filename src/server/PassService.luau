@@ -197,10 +197,36 @@ end
 -- Arranque
 ----------------------------------------------------------------------
 
+-- Vitrina premium del conserje (mall, tag PremiumCounter): su aviso abre la tienda de
+-- pases del mall (client/PremiumShopUI). La compra es la de siempre (RequestBuyPass).
+local function setupPremiumCounter(counter: Instance)
+	if not counter:IsA("BasePart") or counter:FindFirstChild("PremiumPrompt") then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "PremiumPrompt"
+	prompt.ActionText = "Ver vitrina premium"
+	prompt.ObjectText = "Vitrina del conserje"
+	prompt.MaxActivationDistance = Config.PremiumShop.PromptDistance
+	prompt.RequiresLineOfSight = false
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.Parent = counter
+	prompt.Triggered:Connect(function(player)
+		Remotes.event("OpenPremiumShop"):FireClient(player, counter.Position)
+	end)
+end
+
 function PassService.Start()
 	PassService.Granted:Connect(function(player: Player, passName: string)
 		task.spawn(givePassSkin, player, passName)
 	end)
+
+	local CollectionService = game:GetService("CollectionService")
+	local Tags = require(Shared.Tags)
+	for _, counter in CollectionService:GetTagged(Tags.PremiumCounter) do
+		setupPremiumCounter(counter)
+	end
+	CollectionService:GetInstanceAddedSignal(Tags.PremiumCounter):Connect(setupPremiumCounter)
 
 	Remotes.event("RequestBuyPass").OnServerEvent:Connect(function(player: Player, passName: any)
 		if type(passName) ~= "string" or Config.GamePasses[passName] == nil then

@@ -26,6 +26,9 @@ return {
 	DirtyArea = "DirtyArea",
 	-- Mostrador de la tienda del mall (abre la tienda al acercarse)
 	ShopCounter = "ShopCounter",
+	-- Vitrina premium de la Tienda del conserje (mall): abre la tienda de pases con Robux
+	-- (Config.PremiumShop, client/PremiumShopUI). El aviso lo pone PassService.
+	PremiumCounter = "PremiumCounter",
 	-- Maquina expendedora. Atributo: MachineType ("Cheap" | "Premium").
 	-- Su cara frontal (Front) muestra las probabilidades.
 	VendingMachine = "VendingMachine",

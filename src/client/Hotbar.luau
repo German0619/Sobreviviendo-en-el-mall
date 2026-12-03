@@ -15,6 +15,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -23,6 +24,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Lang = require(Shared.Lang)
 local Config = require(Shared.Config)
 local HeldModels = require(Shared.HeldModels)
+local UIKit = require(script.Parent.UIKit)
 
 local player = Players.LocalPlayer
 
@@ -411,6 +413,14 @@ local function track(tool: Instance)
 	slot.Button.Parent = bar
 	buildIcon(slot.Viewport, tool)
 
+	-- Recarga del arma dentro de su casilla (WeaponReadyAt_<id>, WeaponService): la
+	-- casilla se oscurece y se va llenando. Por encima del icono, debajo de la tecla.
+	-- (Los objetos que no son armas no tienen ese atributo: la capa no sale.)
+	local clock, clockConn = UIKit.cooldownClock(player, "WeaponReadyAt_" .. modelIdOf(tool))
+	entry.Clock = clock
+	entry.Fill = UIKit.cooldownFill(slot.Button, UDim.new(0.14, 0), 3)
+	table.insert(entry.Conns, clockConn)
+
 	slot.Button.Activated:Connect(function()
 		Hotbar.Toggle(tool)
 	end)
@@ -618,6 +628,16 @@ function Hotbar.Start()
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.DPadLeft, Enum.KeyCode.DPadRight, Enum.KeyCode.DPadDown)
+
+	-- Recarga de las armas dentro de sus casillas (cada fotograma: el relleno avanza suave)
+	RunService.RenderStepped:Connect(function()
+		for _, entry in entries do
+			if entry.Clock and entry.Fill then
+				local remaining, total = entry.Clock()
+				entry.Fill.Set(remaining, total)
+			end
+		end
+	end)
 end
 
 return Hotbar

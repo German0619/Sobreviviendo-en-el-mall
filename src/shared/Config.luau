@@ -3180,6 +3180,20 @@ Config.GamePassInfo = {
 }
 Config.GamePassOrder = { "DoubleMoney", "PremiumFlashlight", "VIP", "InfiniteTaser", "Fumigator", "Pistol", "Shotgun" }
 
+-- Vitrina premium del conserje (mall): los pases que se usan en la partida, a la venta
+-- dentro del mall (vitrina de la Tienda del conserje, tag PremiumCounter). El cliente
+-- (client/PremiumShopUI) muestra cada uno con su modelo 3D (HeldModels: ModelId) y la
+-- compra va por RequestBuyPass, como en la tienda del lobby.
+Config.PremiumShop = {
+	Passes = {
+		{ Pass = "Pistol", ModelId = "Pistol" },
+		{ Pass = "Shotgun", ModelId = "Shotgun" },
+		{ Pass = "Fumigator", ModelId = "Fumigator" },
+		{ Pass = "InfiniteTaser", ModelId = "Taser" },
+	},
+	PromptDistance = 8,
+}
+
 -- Fumigador de entidades (pase Fumigator): una vez por noche, rocia al enemigo que tengas
 -- delante (cerca) sin moverte ni recibir dano y desaparecen TODOS los de su tipo durante
 -- SuppressSeconds; luego vuelven. No sirve con jefes.

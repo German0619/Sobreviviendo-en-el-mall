@@ -271,6 +271,7 @@ local toastTop = -1
 local missionsFrame: Frame
 local clockDefaultColor: Color3 = Color3.new(1, 1, 1) -- (se copia del reloj al crearlo)
 local gui, clockLabel, nightLabel, phaseLabel, moneyLabel, zoneLabel, itemsLabel, sodaLabel, classLabel, barsFrame
+local lobbyButton: TextButton
 local diamondsLabel, deadSubtitle, reviveButton, spectateButton, missionsTitle, goalFill
 local bars = {}
 local missionList, missionEntries = nil, {}
@@ -472,6 +473,28 @@ local function build()
 	bars.Health = makeBar(vitals, "♥", Lang.t("hud.bar.health"), COLORS.Health, 1, true)
 	bars.Stamina = makeBar(vitals, "»", Lang.t("hud.bar.stamina"), COLORS.Stamina, 2)
 	bars.Battery = makeBar(vitals, "☀", Lang.t("hud.bar.battery"), COLORS.Battery, 3)
+
+	-- Tactil: volver al lobby (abre la confirmacion de RoomUI). Va aqui, bajo las barras,
+	-- y no en el arco de botones del pulgar: junto a la linterna se tocaba sin querer.
+	-- Solo se ve en tactil (con teclado es la tecla L); el tamano lo ajusta Start.
+	lobbyButton = make("TextButton", {
+		Name = "LobbyButton",
+		Size = UDim2.fromOffset(40, 40),
+		BackgroundColor3 = COLORS.Panel,
+		BackgroundTransparency = 0.3,
+		AutoButtonColor = true,
+		Font = FONT,
+		TextColor3 = COLORS.Text,
+		TextSize = 20,
+		Text = "🏠",
+		Visible = false,
+		LayoutOrder = 2,
+		Parent = barsFrame,
+	}, { corner(10) })
+	UIKit.stroke(lobbyButton, COLORS.Stroke, 1, 0.5)
+	lobbyButton.Activated:Connect(function()
+		require(script.Parent.RoomUI).Toggle()
+	end)
 
 	-- Derecha: tareas
 	missionsFrame = make("Frame", {
@@ -921,7 +944,8 @@ local function update()
 	end
 
 	-- Los objetos y las armas estan en la mochila nativa (abajo). Aqui solo el estado
-	-- del arma activa ([R]: la de la mano o la ultima que tuviste): usos, luz UV y espera.
+	-- del arma activa ([R]: la de la mano o la ultima que tuviste): usos y luz UV. La
+	-- espera no va en texto: la casilla del arma se oscurece y se va llenando (Hotbar).
 	local weaponId = player:GetAttribute("Weapon")
 	local weaponItem = if type(weaponId) == "string" then Config.ShopItems[weaponId] else nil
 	if weaponItem then
@@ -934,8 +958,6 @@ local function update()
 				weaponText ..= "  ·  " .. Lang.t("hud.weapon.uses", { n = uses })
 			end
 		end
-		local readyIn = (player:GetAttribute("WeaponReadyAt") or 0) - now
-		weaponText ..= if readyIn > 0.05 then string.format("  ·  %d s", math.ceil(readyIn)) else "  ·  " .. Lang.t("hud.weapon.ready")
 		-- Las demas armas que lleva (cada una en su casilla de la mochila)
 		local list = player:GetAttribute("Weapons")
 		local count = if type(list) == "string" then #string.split(list, ",") else 1
@@ -943,7 +965,7 @@ local function update()
 			weaponText ..= string.format("  (+%d)", count - 1)
 		end
 		itemsLabel.Text = weaponText
-		itemsLabel.TextColor3 = if readyIn > 0.05 then COLORS.Dim else COLORS.Good
+		itemsLabel.TextColor3 = COLORS.Text
 	else
 		itemsLabel.Text = ""
 	end
@@ -1119,7 +1141,17 @@ function HUD.Start()
 	-- Tactil: la columna de estado arriba a la izquierda (abajo esta el joystick)
 	local function applyLayout()
 		local layout = barsFrame:FindFirstChildOfClass("UIListLayout")
-		if InputHints.IsTouch() then
+		-- Boton 🏠: solo en tactil y en el mall; al menos 44 px reales (como los de Roblox)
+		local touch = InputHints.IsTouch()
+		lobbyButton.Visible = touch and not Place.IsLobby
+		if touch then
+			local scale = gui:FindFirstChildOfClass("UIScale")
+			local s = math.max(if scale then scale.Scale else 1, 0.01)
+			local size = math.max(40, math.ceil(44 / s))
+			lobbyButton.Size = UDim2.fromOffset(size, size)
+			UIKit.setTextSize(lobbyButton, math.floor(size * 0.5))
+		end
+		if touch then
 			barsFrame.AnchorPoint = Vector2.new(0, 0)
 			-- En telefono, pegada a la barra de Roblox
 			barsFrame.Position = UDim2.new(0, 18, 0, if UIKit.isPhone(gui) then 2 else 10)
