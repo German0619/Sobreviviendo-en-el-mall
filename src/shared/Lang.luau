@@ -196,6 +196,11 @@ function Lang.trPartsIn(language: string, text: any): any
 	if type(text) ~= "string" or language == "es" or text == "" then
 		return text
 	end
+	-- (coincidencia exacta, aunque sea igual: el cartel de tres lineas PLAZA LUNA no se parte en piezas)
+	local exact = (Content :: any)[language] and (Content :: any)[language][text]
+	if exact then
+		return exact
+	end
 	local whole = trPiece(language, text)
 	if whole ~= text then
 		return whole
