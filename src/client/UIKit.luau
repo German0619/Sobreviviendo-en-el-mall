@@ -353,7 +353,9 @@ end
 --   * por defecto se encoge entera (UIScale "Fit") hasta caber;
 --   * con scroll = true (su contenido tiene ScrollingFrame) baja de alto en vez de
 --     encogerse, para que el texto no se haga mas pequeno.
---   * en tactil el boton de cerrar mide al menos 44 px reales.
+--   * el boton de cerrar SE VE del tamano de la cabecera (en el movil, con la escala
+--     de la UI, a 44 px reales se salia de la cabecera y tapaba el texto), pero en
+--     tactil SE TOCA en una zona invisible de al menos 44 px reales a su alrededor.
 function UIKit.window(parent: Instance, title: string, size: Vector2, onClose: () -> (), scroll: boolean?)
 	local frame = UIKit.make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -423,17 +425,38 @@ function UIKit.window(parent: Instance, title: string, size: Vector2, onClose: (
 		Parent = frame,
 	})
 	UIKit.make("UITextSizeConstraint", { MaxTextSize = 24, MinTextSize = 10, Parent = titleLabel })
+	local CLOSE_SIZE = 32 -- lo que se ve: cabe en la cabecera (50 de alto) con su margen
 	local closeButton = UIKit.button({
 		Name = "Close",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -10, 0, 9),
-		Size = UDim2.fromOffset(32, 32),
+		Size = UDim2.fromOffset(CLOSE_SIZE, CLOSE_SIZE),
 		BackgroundColor3 = UIKit.COLORS.ButtonOff,
 		Text = "×",
+		Font = UIKit.FONT_BLACK,
+		TextScaled = true, -- (la "×" llena el boton: con TextSize fijo se quedaba diminuta)
 		Modal = true,
 		ZIndex = 21,
 		Parent = frame,
 	}, onClose)
+	UIKit.make("UIPadding", {
+		PaddingTop = UDim.new(0.12, 0),
+		PaddingBottom = UDim.new(0.18, 0),
+		Parent = closeButton,
+	})
+	-- Zona tactil invisible alrededor de la X (su tamano real lo pone refit)
+	local closeHit = UIKit.make("TextButton", {
+		Name = "CloseHit",
+		Text = "",
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 22,
+		Parent = closeButton,
+	})
+	closeHit.Activated:Connect(onClose)
 	-- Al abrirse: sube un poco desde abajo (los modulos solo cambian Visible)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if frame.Visible then
@@ -477,11 +500,11 @@ function UIKit.window(parent: Instance, title: string, size: Vector2, onClose: (
 		frame.Size = UDim2.fromOffset(size.X, height)
 		constraint.MaxSize = Vector2.new(size.X, size.Y)
 		fit.Scale = s
-		-- Boton de cerrar: al menos 44 px reales en tactil
+		-- Boton de cerrar: se ve igual siempre; en tactil se toca en al menos 44 px reales
 		local effective = guiScale * s
-		local closeSize = if UserInputService.TouchEnabled then math.max(32, math.ceil(44 / effective)) else 32
-		closeButton.Size = UDim2.fromOffset(closeSize, closeSize)
-		titleLabel.Size = UDim2.new(1, -(closeSize + 36), 0, 30)
+		local hitSize = if UserInputService.TouchEnabled then math.max(CLOSE_SIZE, math.ceil(44 / effective)) else CLOSE_SIZE
+		closeHit.Size = UDim2.fromOffset(hitSize, hitSize)
+		titleLabel.Size = UDim2.new(1, -(CLOSE_SIZE + 36), 0, 30)
 	end
 	refit()
 	if gui then

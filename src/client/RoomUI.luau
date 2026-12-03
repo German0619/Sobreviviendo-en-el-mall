@@ -216,9 +216,16 @@ local function build()
 		Size = UDim2.new(0.5, -6, 0, 40),
 		BackgroundColor3 = C.ButtonOff,
 		Text = Lang.tr("Seguir jugando"),
+		-- (hace de X: suelta el raton en primera persona mientras la ventana esta abierta)
+		Modal = true,
 		ZIndex = 22,
 		Parent = content,
 	}, RoomUI.Close)
+	-- Sin X: "Seguir jugando" ya cierra la ventana (en el movil la X estorbaba)
+	local closeX = window:FindFirstChild("Close")
+	if closeX then
+		closeX.Visible = false
+	end
 end
 
 function RoomUI.Start()

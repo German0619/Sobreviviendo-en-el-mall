@@ -89,6 +89,23 @@ function NativeUI.label(parent: Instance, name: string, size: UDim2, position: U
 	limit.MaxTextSize = maxSize
 	limit.MinTextSize = 9
 	limit.Parent = l
+	-- Minimo adaptado a la caja: en el movil hay cajas de menos de 9 px de alto (todo va
+	-- en escala) y con minimo 9 el texto se desbordaba encima de lo de al lado. El minimo
+	-- baja hasta el alto de la caja y, si aun asi no cabe a lo ancho, un punto mas (nunca
+	-- menos de 6). En PC las cajas son grandes y se queda en 9.
+	local function fitMin()
+		local h = l.AbsoluteSize.Y
+		if h > 0 then
+			limit.MinTextSize = math.clamp(math.floor(h), 6, 9)
+		end
+	end
+	l:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitMin)
+	l:GetPropertyChangedSignal("Text"):Connect(fitMin)
+	l:GetPropertyChangedSignal("TextFits"):Connect(function()
+		if not l.TextFits and limit.MinTextSize > 6 then
+			limit.MinTextSize -= 1
+		end
+	end)
 	return l
 end
 
@@ -540,14 +557,40 @@ function NativeUI.window(gui: ScreenGui, title: string, accent: Color3, subtitle
 	titleStroke.Thickness = 2
 	titleStroke.Parent = titleLabel
 	NativeUI.gradient(titleLabel, WHITE, accent:Lerp(WHITE, 0.45))
+	local subtitleLabel: TextLabel? = nil
 	if subtitle then
-		NativeUI.label(header, "Subtitle", UDim2.fromScale(0.62, 0.3), UDim2.fromScale(0.008, 0.68), 15, {
+		subtitleLabel = NativeUI.label(header, "Subtitle", UDim2.fromScale(0.62, 0.3), UDim2.fromScale(0.008, 0.68), 15, {
 			Text = subtitle,
 			Font = Enum.Font.GothamBold,
 			TextColor3 = accent:Lerp(WHITE, 0.55),
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
 	end
+
+	-- Cabecera baja (telefono tumbado: ~27 px): el subtitulo no cabia en su franja (le
+	-- tocaban ~8 px para un texto de 9 como minimo) y se desbordaba sobre las bombillas,
+	-- y las bombillas (7 px, centradas en la linea de la marquesina) asomaban sobre la
+	-- primera fila del contenido. En compacto: titulo y subtitulo a medias y bombillas de
+	-- 4 px. En PC (cabecera de 50 px o mas) no cambia nada.
+	local function applyCompact()
+		local h = header.AbsoluteSize.Y
+		if h <= 0 then
+			return
+		end
+		local compact = h < 42
+		if subtitleLabel then
+			titleLabel.Size = UDim2.fromScale(0.62, if compact then 0.56 else 0.68)
+			subtitleLabel.Size = UDim2.fromScale(0.62, if compact then 0.44 else 0.3)
+			subtitleLabel.Position = UDim2.fromScale(0.008, if compact then 0.56 else 0.68)
+		end
+		local bulbSize = if compact then 4 else 7
+		bulbRow.Size = UDim2.new(0.96, 0, 0, bulbSize)
+		for _, bulb in bulbs do
+			bulb.Size = UDim2.fromOffset(bulbSize, bulbSize)
+		end
+	end
+	applyCompact()
+	header:GetPropertyChangedSignal("AbsoluteSize"):Connect(applyCompact)
 
 	-- Diamantes: la misma pastilla que el contador del lobby, con su "+"
 	local pill = NativeUI.frame(header, "Wallet", UDim2.fromScale(0.21, 0.78), UDim2.fromScale(0.925, 0.5), COLORS.Ink)

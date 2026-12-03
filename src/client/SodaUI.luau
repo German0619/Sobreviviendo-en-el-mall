@@ -67,16 +67,19 @@ local function build()
 		SodaUI.Close
 	)
 
-	UIKit.text({
+	-- (TextScaled: en el movil, a tamano fijo, se salia del marco por la derecha)
+	local intro = UIKit.text({
 		Size = UDim2.new(1, 0, 0, 20),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextSize = 14,
+		TextScaled = true,
 		Font = UIKit.FONT_LIGHT,
 		TextColor3 = C.Dim,
 		Text = Lang.tr("Elige el efecto que quieres. No es aleatoria: recibes el que eliges."),
 		ZIndex = 22,
 		Parent = content,
 	})
+	UIKit.make("UITextSizeConstraint", { MaxTextSize = 14, MinTextSize = 8, Parent = intro })
 
 	for i, effectId in effects do
 		local effect = Config.SodaEffects[effectId]
