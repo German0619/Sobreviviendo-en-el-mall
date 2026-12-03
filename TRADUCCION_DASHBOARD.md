@@ -7,7 +7,9 @@ Italiano y ruso están en la sección 6, con las mismas filas que las tablas de 
 > **Estado (2026-12-02): ya cargado por API** (Open Cloud, game-internationalization) en inglés, portugués, italiano y ruso:
 > - Nombre y descripción de los **10 productos** y los **7 pases**, traducidos desde los textos en español que tienen en el Dashboard (más largos que los de estas tablas, que eran una propuesta).
 > - **Nombre del juego** («Sobreviviendo en el mall» → Surviving the Mall / Sobrevivendo no Shopping / Sopravvivere al centro commerciale / Выжить в торговом центре).
-> - **Falta:** la descripción del juego, que está vacía en español (el idioma original). Primero hay que escribirla en español; luego se traduce.
+> - **Descripción del juego** en inglés, portugués, italiano y ruso (versión ampliada con jefes y modo pesadilla).
+> - **Falta (a mano):** pegar la descripción en español, que es el idioma original, en *Configuración → Descripción* del Dashboard. La API no la deja cambiar sin el permiso `universe.place:write`. Texto:
+>   «Cooperativo de terror y supervivencia. Eres el conserje del turno de noche de Plaza Luna: haz las tareas antes de las 6 AM, no te separes del grupo y escóndete de lo que se mueve en la oscuridad. Elige clase, mejora tu equipo, enfréntate a los jefes y descubre qué le pasó al antiguo vigilante. ¿Llegaste a la noche 10? Prueba el modo pesadilla.»
 > - Los demás idiomas (alemán, francés, japonés...) siguen con la traducción automática de Roblox.
 
 > Los nombres de pases y productos salen de `Config.GamePassInfo` y de los comentarios de `Config.DevProducts`.
